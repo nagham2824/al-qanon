@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B2033">
+<meta name="description" content="مسرد مبسط للمصطلحات القانونية الهولندية بأربع لغات: العربية والهولندية والإنجليزية والتركية.">
+<title>مسرد المصطلحات القانونية | منصة القانون AQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B2033;--navy2:#102A43;--gold:#C9923E;--paper:#F5F0E7;--beige:#EAE5DA;--ink:#172B3D;--muted:#526272}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'Cairo',sans-serif;line-height:1.8}
+a{color:inherit}button,select{font:inherit}
+header{background:var(--beige);border-bottom:1px solid #d8cbb8;padding:12px clamp(16px,5vw,70px);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{font-weight:900;color:var(--navy);text-decoration:none}.brand span{color:var(--gold)}
+.header-actions{display:flex;align-items:center;gap:12px}.home-link{color:var(--navy);font-weight:700;text-decoration:none}.language{border:1px solid #d8cbb8;border-radius:22px;background:#f7f2e9;padding:7px 12px;color:var(--navy)}
+.hero{background:var(--navy);color:white;padding:clamp(35px,7vw,72px) 18px;text-align:center;border-bottom:5px solid var(--gold)}
+.kicker{color:#E5B45E;font-weight:800;font-size:.86rem;letter-spacing:.04em}.hero h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.35;margin:8px auto 10px;color:#fff}.hero p{max-width:760px;margin:0 auto;color:#e2e8ee}
+main{width:min(1120px,100% - 32px);margin:32px auto 64px}.notice{background:#fffaf0;border:1px solid #dec99e;border-inline-start:5px solid var(--gold);border-radius:12px;padding:14px 18px;margin-bottom:22px;color:#354454}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.term{background:#fff;border:1px solid #e4dccf;border-top:4px solid var(--gold);border-radius:14px;padding:19px;box-shadow:0 6px 20px #0b20330c;min-width:0}.term h2{margin:0 0 3px;color:var(--navy);font-size:1.35rem}.term .translation{color:#966b2e;font-weight:700;margin:0 0 8px}.term p{margin:0;color:#354454}.term .source{display:inline-block;margin-top:12px;color:#77551f;text-underline-offset:3px;font-size:.9rem;font-weight:700}
+footer{text-align:center;background:var(--navy);color:#e2e8ee;padding:18px}footer a{color:#E5B45E}
+:focus-visible{outline:3px solid #2872a1;outline-offset:3px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}header{justify-content:center}.hero{padding-block:36px}.term{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="index.html">AL-QANON <span>| القانون</span></a>
+<div class="header-actions">
+<a class="home-link" id="homeLink" href="index.html">العودة إلى الرئيسية</a>
+<label class="sr-only" for="languageSelect" id="languageLabel">اللغة</label>
+<select class="language" id="languageSelect" aria-labelledby="languageLabel">
+<option value="ar">العربية</option><option value="nl">Nederlands</option><option value="en">English</option><option value="tr">Türkçe</option>
+</select>
+</div>
+</header>
+<section class="hero">
+<span class="kicker" id="kicker">مرجع مبسّط بأربع لغات</span>
+<h1 id="pageTitle">مسرد المصطلحات القانونية</h1>
+<p id="intro">شرح مبسّط لمصطلحات أساسية في الإجراءات الإدارية الهولندية، مع المقابل والمعنى بأربع لغات.</p>
+</section>
+<main>
+<div class="notice" id="notice"></div>
+<div class="grid" id="terms" aria-live="polite"></div>
+</main>
+<footer><span id="footerNote"></span> · <a href="https://wetten.overheid.nl/BWBR0005537/" target="_blank" rel="noopener noreferrer" id="lawSource"></a></footer>
+<script>
+const copy={
+ ar:{
+  home:'العودة إلى الرئيسية',lang:'اللغة',kicker:'مرجع مبسّط بأربع لغات',title:'مسرد المصطلحات القانونية',intro:'شرح مبسّط لمصطلحات أساسية في الإجراءات الإدارية الهولندية، مع المقابل والمعنى بأربع لغات.',
+  notice:'هذه التعريفات للتثقيف العام بلغة مبسطة، وليست ترجمة قانونية رسمية أو نصيحة قانونية. قد يختلف تطبيق المصطلح حسب الحالة؛ راجعي القرار والمصدر الرسمي.',
+  footer:'المصدر التشريعي: قانون الإجراءات الإدارية العامة (Awb)',law:'اطّلعي على النص الهولندي الرسمي',
+  sourceAwb:'المصدر: قانون الإجراءات الإدارية العامة، المواد 1:1–1:3',sourceBezwaar:'المصدر: حكومة هولندا — الاعتراض على قرار حكومي',sourceBeroep:'المصدر: حكومة هولندا — الطعن أمام المحكمة',
+  terms:[
+   ['Bestuursorgaan','جهة إدارية عامة','Overheidsorgaan met een wettelijke publieke taak, zoals een gemeente of minister.','Public authority','Kamu kurumu','جهة عامة يمنحها القانون صلاحية ممارسة مهام أو سلطات عامة، مثل البلدية أو الوزير.','sourceAwb'],
+   ['Besluit','قرار إداري','Schriftelijke beslissing van een bestuursorgaan die een publiekrechtelijk rechtsgevolg heeft.','Administrative decision','İdari karar','قرار مكتوب تصدره جهة إدارية ويترتب عليه أثر قانوني عام.','sourceAwb'],
+   ['Beschikking','قرار فردي','Een besluit dat niet voor iedereen geldt, maar op een specifieke persoon of situatie is gericht.','Individual administrative decision','Bireysel idari karar','نوع من القرارات الإدارية يخص شخصاً أو حالة محددة، وليس قاعدة عامة للجميع.','sourceAwb'],
+   ['Aanvraag','طلب','Een verzoek van een belanghebbende aan een bestuursorgaan om een besluit te nemen.','Application / request','Başvuru','طلب يقدمه شخص معني إلى جهة إدارية لكي تصدر قراراً.','sourceAwb'],
+   ['Belanghebbende','صاحب مصلحة مباشرة','Iemand van wie het belang rechtstreeks bij een besluit betrokken is.','Interested party','İlgili kişi','شخص أو جهة تتأثر مصلحتها مباشرة بالقرار الإداري.','sourceAwb'],
+   ['Bezwaar','اعتراض إداري','Een verzoek aan de overheidsorganisatie die het besluit nam om dat besluit opnieuw te bekijken.','Administrative objection','İdari itiraz','طلب مراجعة القرار لدى الجهة الحكومية التي أصدرته. تحققي من القرار لمعرفة الجهة والموعد المحدد للاعتراض.','sourceBezwaar'],
+   ['Beroep','طعن أمام المحكمة','Een verzoek aan de bestuursrechter om een overheidsbeslissing te beoordelen. Vaak volgt dit op bezwaar, maar soms geldt een andere route.','Appeal to an administrative court','İdari yargıya başvuru','طلب من المحكمة الإدارية مراجعة قرار حكومي. غالباً يأتي بعد الاعتراض، لكن قد تختلف الإجراءات بحسب القرار.','sourceBeroep']
+  ]
+ },
+ nl:{
+  home:'Terug naar home',lang:'Taal',kicker:'Eenvoudige uitleg in vier talen',title:'Juridische begrippenlijst',intro:'Eenvoudige uitleg van basisbegrippen uit het Nederlandse bestuursrecht, met vertaling in vier talen.',
+  notice:'Deze uitleg is bedoeld voor algemene informatie en is geen officiële juridische vertaling of juridisch advies. De toepassing kan per situatie verschillen; controleer altijd het besluit en de officiële bron.',
+  footer:'Wetsbron: Algemene wet bestuursrecht (Awb)',law:'Bekijk de officiële wettekst',
+  sourceAwb:'Bron: Algemene wet bestuursrecht, artikelen 1:1–1:3',sourceBezwaar:'Bron: Rijksoverheid — bezwaar tegen een overheidsbeslissing',sourceBeroep:'Bron: Rijksoverheid — beroep bij de rechter',
+  terms:[
+   ['Bestuursorgaan','Public authority · جهة إدارية عامة · Kamu kurumu','Een orgaan met een wettelijke publieke taak of bevoegdheid, zoals een gemeente of minister.','Public authority','Kamu kurumu','جهة عامة يمنحها القانون صلاحية ممارسة مهام أو سلطات عامة، مثل البلدية أو الوزير.','sourceAwb'],
+   ['Besluit','Administrative decision · قرار إداري · İdari karar','Een schriftelijke beslissing van een bestuursorgaan met een publiekrechtelijk rechtsgevolg.','Administrative decision','İdari karar','قرار مكتوب تصدره جهة إدارية ويترتب عليه أثر قانوني عام.','sourceAwb'],
+   ['Beschikking','Individual decision · قرار فردي · Bireysel karar','Een besluit dat niet van algemene strekking is, maar op een specifieke persoon of situatie ziet.','Individual administrative decision','Bireysel idari karar','نوع من القرارات الإدارية يخص شخصاً أو حالة محددة، وليس قاعدة عامة للجميع.','sourceAwb'],
+   ['Aanvraag','Application · طلب · Başvuru','Een verzoek van een belanghebbende om een besluit te nemen.','Application / request','Başvuru','طلب يقدمه شخص معني إلى جهة إدارية لكي تصدر قراراً.','sourceAwb'],
+   ['Belanghebbende','Interested party · صاحب مصلحة مباشرة · İlgili kişi','Degene wiens belang rechtstreeks bij een besluit is betrokken.','Interested party','İlgili kişi','شخص أو جهة تتأثر مصلحتها مباشرة بالقرار الإداري.','sourceAwb'],
+   ['Bezwaar','Administrative objection · اعتراض إداري · İdari itiraz','Een verzoek aan de overheidsorganisatie die het besluit nam om het besluit opnieuw te bekijken. Controleer het besluit voor de instantie en termijn.','Administrative objection','İdari itiraz','طلب مراجعة القرار لدى الجهة الحكومية التي أصدرته. تحققي من القرار لمعرفة الجهة والموعد المحدد للاعتراض.','sourceBezwaar'],
+   ['Beroep','Appeal to court · طعن أمام المحكمة · Mahkemeye başvuru','Een verzoek aan de bestuursrechter om een overheidsbeslissing te beoordelen. Vaak na bezwaar; soms geldt een andere route.','Appeal to an administrative court','İdari yargıya başvuru','طلب من المحكمة الإدارية مراجعة قرار حكومي. غالباً يأتي بعد الاعتراض، لكن قد تختلف الإجراءات بحسب القرار.','sourceBeroep']
+  ]
+ },
+ en:{
+  home:'Back to home',lang:'Language',kicker:'A plain-language reference in four languages',title:'Legal glossary',intro:'Plain-language explanations of basic Dutch administrative-law terms, with equivalents in four languages.',
+  notice:'These explanations are for general information. They are not an official legal translation or legal advice. Meaning and procedure can depend on the case; check the decision and official source.',
+  footer:'Legislative source: General Administrative Law Act (Awb)',law:'Read the official Dutch text',
+  sourceAwb:'Source: General Administrative Law Act, Articles 1:1–1:3',sourceBezwaar:'Source: Government of the Netherlands — objecting to a government decision',sourceBeroep:'Source: Government of the Netherlands — appealing to a court',
+  terms:[
+   ['Bestuursorgaan','جهة إدارية عامة · Public authority · Kamu kurumu','A body with a statutory public task or authority, such as a municipality or minister.','Public authority','Kamu kurumu','جهة عامة يمنحها القانون صلاحية ممارسة مهام أو سلطات عامة، مثل البلدية أو الوزير.','sourceAwb'],
+   ['Besluit','قرار إداري · Administrative decision · İdari karar','A written decision by a public authority that creates a legal effect under public law.','Administrative decision','İdari karar','قرار مكتوب تصدره جهة إدارية ويترتب عليه أثر قانوني عام.','sourceAwb'],
+   ['Beschikking','قرار فردي · Individual decision · Bireysel karar','A decision directed at a specific person or situation rather than a general rule for everyone.','Individual administrative decision','Bireysel idari karar','نوع من القرارات الإدارية يخص شخصاً أو حالة محددة، وليس قاعدة عامة للجميع.','sourceAwb'],
+   ['Aanvraag','طلب · Application · Başvuru','A request by an interested party asking a public authority to make a decision.','Application / request','Başvuru','طلب يقدمه شخص معني إلى جهة إدارية لكي تصدر قراراً.','sourceAwb'],
+   ['Belanghebbende','صاحب مصلحة مباشرة · Interested party · İlgili kişi','A person or organisation whose interest is directly affected by a decision.','Interested party','İlgili kişi','شخص أو جهة تتأثر مصلحتها مباشرة بالقرار الإداري.','sourceAwb'],
+   ['Bezwaar','اعتراض إداري · Administrative objection · İdari itiraz','A request asking the government organisation that made a decision to reconsider it. Check the decision for where and when to object.','Administrative objection','İdari itiraz','طلب مراجعة القرار لدى الجهة الحكومية التي أصدرته. تحققي من القرار لمعرفة الجهة والموعد المحدد للاعتراض.','sourceBezwaar'],
+   ['Beroep','طعن أمام المحكمة · Appeal to court · Mahkemeye başvuru','A request for an administrative court to review a government decision. This often follows an objection, but routes can differ.','Appeal to an administrative court','İdari yargıya başvuru','طلب من المحكمة الإدارية مراجعة قرار حكومي. غالباً يأتي بعد الاعتراض، لكن قد تختلف الإجراءات بحسب القرار.','sourceBeroep']
+  ]
+ },
+ tr:{
+  home:'Ana sayfaya dön',lang:'Dil',kicker:'Dört dilde sade hukuk rehberi',title:'Hukuki terimler sözlüğü',intro:'Hollanda idare hukukundaki temel terimlerin sade açıklamaları ve dört dilde karşılıkları.',
+  notice:'Bu açıklamalar genel bilgilendirme içindir; resmî hukuki çeviri veya hukuki danışmanlık değildir. Uygulama duruma göre değişebilir; karar metnini ve resmî kaynağı kontrol edin.',
+  footer:'Mevzuat kaynağı: Genel İdare Hukuku Kanunu (Awb)',law:'Resmî Hollandaca metni görüntüle',
+  sourceAwb:'Kaynak: Genel İdare Hukuku Kanunu, 1:1–1:3 maddeleri',sourceBezwaar:'Kaynak: Hollanda Hükümeti — devlet kararına itiraz',sourceBeroep:'Kaynak: Hollanda Hükümeti — mahkemeye başvuru',
+  terms:[
+   ['Bestuursorgaan','جهة إدارية عامة · Public authority · Kamu kurumu','Belediye veya bakan gibi, kanunla kamu görevi ya da yetkisi verilmiş kurum.','Public authority','Kamu kurumu','جهة عامة يمنحها القانون صلاحية ممارسة مهام أو سلطات عامة، مثل البلدية أو الوزير.','sourceAwb'],
+   ['Besluit','قرار إداري · Administrative decision · İdari karar','Bir kamu kurumunun kamu hukuku kapsamında hukuki sonuç doğuran yazılı kararı.','Administrative decision','İdari karar','قرار مكتوب تصدره جهة إدارية ويترتب عليه أثر قانوني عام.','sourceAwb'],
+   ['Beschikking','قرار فردي · Individual decision · Bireysel karar','Herkes için genel bir kural değil, belirli bir kişi veya durum için verilen karar.','Individual administrative decision','Bireysel idari karar','نوع من القرارات الإدارية يخص شخصاً أو حالة محددة، وليس قاعدة عامة للجميع.','sourceAwb'],
+   ['Aanvraag','طلب · Application · Başvuru','Bir ilgili kişinin kamu kurumundan karar vermesini isteyen talebi.','Application / request','Başvuru','طلب يقدمه شخص معني إلى جهة إدارية لكي تصدر قراراً.','sourceAwb'],
+   ['Belanghebbende','صاحب مصلحة مباشرة · Interested party · İlgili kişi','Bir karardan menfaati doğrudan etkilenen kişi veya kuruluş.','Interested party','İlgili kişi','شخص أو جهة تتأثر مصلحتها مباشرة بالقرار الإداري.','sourceAwb'],
+   ['Bezwaar','اعتراض إداري · Administrative objection · İdari itiraz','Kararı veren kamu kurumundan kararı yeniden incelemesini isteme. Başvuru yeri ve süresi için karar metnini kontrol edin.','Administrative objection','İdari itiraz','طلب مراجعة القرار لدى الجهة الحكومية التي أصدرته. تحققي من القرار لمعرفة الجهة والموعد المحدد للاعتراض.','sourceBezwaar'],
+   ['Beroep','طعن أمام المحكمة · Appeal to court · Mahkemeye başvuru','Bir kamu kararının idare mahkemesince incelenmesini isteme. Genellikle itirazdan sonra gelir; bazı durumlarda yol farklı olabilir.','Appeal to an administrative court','İdari yargıya başvuru','طلب من المحكمة الإدارية مراجعة قرار حكومي. غالباً يأتي بعد الاعتراض، لكن قد تختلف الإجراءات بحسب القرار.','sourceBeroep']
+  ]
+ }
+};
+const sources={
+ sourceAwb:'https://wetten.overheid.nl/BWBR0005537/',
+ sourceBezwaar:'https://www.rijksoverheid.nl/themas/recht-veiligheid-en-defensie/rechtspraak-en-geschiloplossing/vraag-en-antwoord/bezwaar-en-beroep/bezwaar-tegen-beslissing-overheid',
+ sourceBeroep:'https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/bezwaar-en-beroep/in-hoger-beroep-tegen-beslissing-overheid'
+};
+function renderLanguage(lang){
+ const t=copy[lang]||copy.ar, rtl=lang==='ar';
+ document.documentElement.lang=lang;document.documentElement.dir=rtl?'rtl':'ltr';
+ document.getElementById('homeLink').textContent=t.home;
+ document.getElementById('languageLabel').textContent=t.lang;
+ document.getElementById('kicker').textContent=t.kicker;
+ document.getElementById('pageTitle').textContent=t.title;
+ document.getElementById('intro').textContent=t.intro;
+ document.getElementById('notice').textContent=t.notice;
+ document.getElementById('footerNote').textContent=t.footer;
+ document.getElementById('lawSource').textContent=t.law;
+ const container=document.getElementById('terms');container.replaceChildren();
+ for(const [term,translation,description,en,tr,ar,sourceKey] of t.terms){
+  const card=document.createElement('article');card.className='term';
+  const heading=document.createElement('h2');heading.textContent=term;
+  const equivalent=document.createElement('p');equivalent.className='translation';equivalent.textContent=translation;
+  const body=document.createElement('p');body.textContent=description;
+  const source=document.createElement('a');source.className='source';source.href=sources[sourceKey];source.target='_blank';source.rel='noopener noreferrer';source.textContent=t[sourceKey];
+  card.append(heading,equivalent,body,source);container.append(card);
+ }
+}
+const select=document.getElementById('languageSelect');
+const initial=new URLSearchParams(location.search).get('lang');
+select.value=['ar','nl','en','tr'].includes(initial)?initial:'ar';
+select.addEventListener('change',()=>renderLanguage(select.value));
+renderLanguage(select.value);
+</script>
+</body>
+</html>
