@@ -89,6 +89,13 @@ alter table public.reader_profiles enable row level security;
 alter table public.reader_bookmarks enable row level security;
 alter table public.reader_reading_history enable row level security;
 alter table public.article_reviews enable row level security;
+revoke all on public.reader_profiles, public.reader_bookmarks, public.reader_reading_history, public.article_reviews from anon;
+grant select,insert,update on public.reader_profiles to authenticated;
+grant select,insert,delete on public.reader_bookmarks to authenticated;
+grant select,insert,update,delete on public.reader_reading_history to authenticated;
+grant select,insert,update,delete on public.article_reviews to authenticated;
+grant select on public.article_reviews to anon;
+
 alter table public.newsletter_subscriptions enable row level security;
 
 drop policy if exists reader_profiles_select_own on public.reader_profiles;
