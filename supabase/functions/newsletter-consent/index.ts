@@ -3,7 +3,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const URL=Deno.env.get("SUPABASE_URL")!;
 const SECRET=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")??"{}").default??Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const allowed=new Set(["https://aq-law.nl","https://www.aq-law.nl","https://nagham2824.github.io"]);
-const cors=(origin:string|null)=>({"Access-Control-Allow-Origin":origin&&allowed.has(origin)?origin:"https://aq-law.nl","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"});
+const previewOrigin=(origin:string|null)=>!!origin&&/^https:\/\/al-qanon-[a-z0-9-]+-mahmoodnagham1-8896\.vercel\.app$/.test(origin);
+const cors=(origin:string|null)=>({"Access-Control-Allow-Origin":origin&&(allowed.has(origin)||previewOrigin(origin))?origin:"https://aq-law.nl","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"});
 const reply=(body:unknown,status=200,origin:string|null=null)=>new Response(JSON.stringify(body),{status,headers:{...cors(origin),"Content-Type":"application/json","Cache-Control":"no-store"}});
 const admin=createClient(URL,SECRET,{auth:{autoRefreshToken:false,persistSession:false}});
 async function hash(v:string){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}

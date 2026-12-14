@@ -56,6 +56,22 @@ create table if not exists public.newsletter_subscriptions (
   unsubscribed_at timestamptz
 );
 
+create or replace function public.rate_limit_article_reviews()
+returns trigger language plpgsql security definer set search_path=public as $
+declare recent_count integer;
+begin
+  perform pg_advisory_xact_lock(hashtext(new.user_id::text));
+  select count(*) into recent_count from public.article_reviews
+   where user_id=new.user_id and created_at > now() - interval '1 hour';
+  if recent_count >= 5 then raise exception 'Review rate limit reached'; end if;
+  return new;
+end $;
+revoke all on function public.rate_limit_article_reviews() from public;
+create index if not exists article_reviews_user_recent_idx on public.article_reviews(user_id,created_at desc);
+drop trigger if exists article_reviews_rate_limit on public.article_reviews;
+create trigger article_reviews_rate_limit before insert on public.article_reviews
+for each row execute function public.rate_limit_article_reviews();
+
 create or replace function public.set_article_review_display_name()
 returns trigger language plpgsql security definer set search_path=public,auth as $$
 begin

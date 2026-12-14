@@ -8,9 +8,10 @@ const ANON = publishableKeys.default ?? Deno.env.get("SUPABASE_ANON_KEY")!;
 const SECRET = secretKeys.default ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ADMIN_ID = "04a0788a-6043-4383-875e-8edd68c9adf3";
 const ORIGINS = new Set(["https://aq-law.nl", "https://www.aq-law.nl", "https://nagham2824.github.io"]);
+const previewOrigin = (origin: string | null) => !!origin && /^https:\/\/al-qanon-[a-z0-9-]+-mahmoodnagham1-8896\.vercel\.app$/.test(origin);
 
 const cors = (origin: string | null) => ({
-  "Access-Control-Allow-Origin": origin && ORIGINS.has(origin) ? origin : "https://aq-law.nl",
+  "Access-Control-Allow-Origin": origin && (ORIGINS.has(origin) || previewOrigin(origin)) ? origin : "https://aq-law.nl",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
