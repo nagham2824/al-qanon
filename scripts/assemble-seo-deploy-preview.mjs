@@ -4,7 +4,7 @@ import { readdir, cp, mkdir, copyFile, readFile, writeFile } from 'node:fs/promi
 import { join } from 'node:path';
 const output='seo-deploy-preview';
 // Publish only browser-facing assets; never copy backend source, SQL, or build configs.
-const skip=new Set(['.git','.github','node_modules','scripts','seo-preview-output','seo-deploy-preview','supabase','wrangler.jsonc','vercel.json','README.md','CNAME']);
+const skip=new Set(['.git','.github','node_modules','api','tests','WEB-PUSH-PREVIEW.md','package.json','package-lock.json','supabase','scripts','seo-preview-output','seo-deploy-preview','supabase','wrangler.jsonc','vercel.json','README.md','CNAME']);
 await mkdir(output,{recursive:true});
 for(const entry of await readdir('.',{withFileTypes:true})){
   if(skip.has(entry.name)||entry.name.startsWith('.')) continue;
@@ -23,6 +23,7 @@ if(indexableHeaders===originalHeaders)throw Error('Expected preview noindex head
 if(/X-Robots-Tag:\s*noindex/i.test(indexableHeaders))throw Error('Indexing still blocked in assembled headers');
 await writeFile(headersPath,indexableHeaders);
 await copyFile('seo-preview-output/sitemap.xml',join(output,'sitemap.xml'));
+await copyFile('seo-preview-output/published-preview.json',join(output,'published-preview.json'));
 const sitemap=await readFile(join(output,'sitemap.xml'),'utf8');
 if(!sitemap.includes('https://aq-law.nl/articles/')) throw Error('Missing article in assembled sitemap');
 console.log('Static asset preview assembled in '+output+' (not deployed).');

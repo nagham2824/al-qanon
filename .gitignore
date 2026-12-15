@@ -1,0 +1,6 @@
+node_modules/
+seo-deploy-preview/
+seo-preview-output/
+supabase/.temp/
+.env*
+!.env.example

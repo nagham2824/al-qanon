@@ -150,6 +150,7 @@ const G=[
 {ar:['المهلة القانونية','الفترة المحددة قانوناً لاتخاذ إجراء أو تقديم طلب.'],nl:['Wettelijke termijn','De wettelijk bepaalde periode om een stap te zetten of aanvraag in te dienen.'],tr:['Yasal süre','Bir işlem yapmak veya başvuru sunmak için kanunda belirlenen süre.'],en:['Legal time limit','The period set by law to take a step or submit an application.']},
 {ar:['البيانات الشخصية','معلومات تتعلق بشخص معروف أو يمكن التعرف عليه.'],nl:['Persoonsgegevens','Informatie over een geïdentificeerde of identificeerbare persoon.'],tr:['Kişisel veriler','Kimliği belirli veya belirlenebilir bir kişi hakkındaki bilgiler.'],en:['Personal data','Information relating to an identified or identifiable person.']}
 ];
+window.aqGlossaryTerms=G;
 const t=k=>(X[currentLang]||X.ar)[k]||(X.en[k]||k);
 const newsletterCopy={
  ar:['اشترك في النشرة','بالضغط على «اشترك في النشرة» أوافق على حفظ بريدي لتلقي تحديثات المقالات والتغييرات القانونية ذات الصلة. لا ترسل المعاينة رسائل فعلية.','النشرة غير مفعّلة للإرسال حالياً.'],

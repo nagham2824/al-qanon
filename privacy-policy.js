@@ -77,7 +77,10 @@ en:["Introduction","Controller and contact","Data we process","Purposes and lega
 tr:["Giriş","Veri sorumlusu ve iletişim","İşlediğimiz veriler","Amaçlar ve hukuki dayanak","Makaleler, inceleme ve yayımlama","Gönüllü başvuruları ve üyelikleri","Üçüncü taraf hizmetler ve veri paylaşımı","Çerezler ve yerel depolama","Verilerin saklanma süresi","Haklarınız","Şikâyetler","Veri güvenliği","Politika değişiklikleri"]
 };
 function render(lang){
- const d=content[lang]||content.ar;
+ const original=content[lang]||content.ar;
+ const cookies=location.pathname.endsWith('/cookies.html');
+ const cookieTitle={ar:'سياسة الكوكيز',nl:'Cookiebeleid',tr:'Çerez politikası',en:'Cookie policy'};
+ const d=cookies?{...original,title:cookieTitle[lang],sections:original.sections.filter(s=>s[0]==='cookies')}:original;
  document.documentElement.lang=lang;
  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
  document.title=d.title+" | AQ Law";
@@ -99,7 +102,7 @@ function render(lang){
  hero.appendChild(wave);root.appendChild(hero);
  const updated=document.createElement("p");updated.className="notice";updated.textContent=d.updated;root.appendChild(updated);
  d.sections.forEach((section,index)=>{
-   const heading=document.createElement("h2");heading.textContent=headings[lang][index];root.appendChild(heading);
+   const heading=document.createElement("h2");heading.textContent=headings[lang][original.sections.findIndex(s=>s[0]===section[0])];root.appendChild(heading);
    const paragraph=document.createElement("p");paragraph.textContent=section[1];
    if(section[0]==="complaint"){
      paragraph.textContent=section[1].replace("https://autoriteitpersoonsgegevens.nl/","");
@@ -108,6 +111,11 @@ function render(lang){
      paragraph.appendChild(document.createTextNode("."));
    }
    root.appendChild(paragraph);
+   if(!cookies&&section[0]==='cookies'){
+    const draft=document.createElement('p');draft.className='aq-push-privacy-note';
+    draft.textContent=({ar:'ملاحظة للمراجعة قبل التفعيل: عند اختيار التنبيهات، يرسل المتصفح عنوان اشتراك Push ومفاتيحه ولغة العرض إلى خدمة المنصة. يمكن إيقاف التنبيهات من الموقع أو إعدادات المتصفح. تُحذف الاشتراكات الملغاة أو المنتهية عند معالجتها. يلزم اعتماد تفاصيل الاحتفاظ ومزودي الخدمة قبل الإطلاق.',nl:'Voor activering te beoordelen: bij toestemming worden het push-abonnementsadres, de sleutels en de taal naar de platformdienst gestuurd. Meldingen kunnen via de site of browser worden uitgeschakeld. Geannuleerde of verlopen abonnementen worden bij verwerking verwijderd. Bewaartermijnen en dienstverleners moeten vóór lancering worden goedgekeurd.',en:'Review before activation: opting in sends the push subscription endpoint, keys and display language to the platform service. Alerts can be disabled on the site or in browser settings. Cancelled or expired subscriptions are removed when processed. Retention and service providers require review before launch.',tr:'Etkinleştirmeden önce incelenmelidir: izin verildiğinde push abonelik adresi, anahtarlar ve dil platform hizmetine gönderilir. Bildirimler siteden veya tarayıcı ayarlarından kapatılabilir. İptal edilen veya süresi dolan abonelikler işlendiğinde silinir. Saklama süreleri ve sağlayıcılar yayımdan önce onaylanmalıdır.'})[lang];
+    root.appendChild(draft);
+   }
  });
  const languageSelect=document.getElementById("language");
  languageSelect.value=lang;
