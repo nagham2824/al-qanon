@@ -23,12 +23,23 @@ else {
  header.classList.add('aq-request-legal-header');
  header.append(button);
 }
-if(main){
- const mobile=matchMedia('(max-width:900px)');
- const placeMenu=()=>{if(mobile.matches){document.body.append(button);button.classList.add('aq-request-floating')}else{header.querySelector('.wrap.nav').append(button);button.classList.remove('aq-request-floating')}};
- mobile.addEventListener('change',placeMenu);placeMenu();
+const mobile=matchMedia('(max-width:900px)');
+const placeMenu=()=>{
+ if(mobile.matches){document.body.append(button);button.classList.add('aq-request-floating');button.classList.toggle('aq-request-legal-floating',!main)}
+ else{(main?header.querySelector('.wrap.nav'):header).append(button);button.classList.remove('aq-request-floating','aq-request-legal-floating')}
+};
+mobile.addEventListener('change',placeMenu);placeMenu();
+if(!main){
+ const footer=document.querySelector('footer'),brand=footer?.querySelector('.policy-footer-brand'),logo=header.querySelector('.brand-wrap img,.terms-brand img');
+ if(footer&&brand&&logo){
+  footer.classList.add('aq-legal-footer');
+  const img=logo.cloneNode(true);img.removeAttribute('id');img.alt='Al-Qanun AQ';img.className='aq-footer-logo';
+  brand.querySelector('strong')?.remove();brand.prepend(img);
+ }
 }
 function refresh(){
+ document.body.dataset.aqDirection=lang()==='ar'?'rtl':'ltr';
+ const footerHome=document.querySelector('.aq-legal-footer .policy-footer-home');if(footerHome)footerHome.href='/?lang='+lang();
  const w=words();button.setAttribute('aria-label',w[0]);drawer.dir=lang()==='ar'?'rtl':'ltr';drawer.querySelector('strong').textContent=w[0];drawer.querySelector('button').setAttribute('aria-label',w[1]);
  const nav=drawer.querySelector('nav');nav.replaceChildren();
  routes.forEach((route,i)=>{
