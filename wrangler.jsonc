@@ -1,12 +1,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "al-qanon",
+  "main": "aq-worker.js",
   "compatibility_date": "2026-11-01",
-  "build": {
-    "command": "node scripts/build-vercel-seo-preview.mjs"
-  },
+  "build": { "command": "node scripts/build-vercel-seo-preview.mjs" },
   "assets": {
-    "directory": "./seo-deploy-preview"
+    "directory": "./seo-deploy-preview",
+    "binding": "ASSETS",
+    "run_worker_first": true
   },
   "previews": {}
 }
