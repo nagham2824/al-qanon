@@ -1,3 +1,130 @@
+// Isolated, synthetic-only browser database for review deployments. Never used on the official domain.
+(function(){
+'use strict';
+const host=location.hostname;
+if(!(host==='localhost'||host==='127.0.0.1'||host.endsWith('.vercel.app')||host.endsWith('.workers.dev')))return;
+const now=()=>new Date().toISOString();
+const sampleArticles=[
+ {article_id:-101,language:'ar',title:'مقال تجريبي للمعاينة',status:'published'},
+ {article_id:-101,language:'nl',title:'Voorbeeldartikel voor de preview',status:'published'},
+ {article_id:-101,language:'tr',title:'Önizleme örnek yazısı',status:'published'},
+ {article_id:-101,language:'en',title:'Preview sample article',status:'published'}
+];
+const database=new Promise((resolve,reject)=>{
+ const request=indexedDB.open('aq-qanon-synthetic-preview-v1',1);
+ request.onupgradeneeded=()=>request.result.createObjectStore('state');
+ request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+});
+let chain=Promise.resolve();
+function stateWork(fn){
+ const operation=chain.then(async()=>{
+  const db=await database;
+  return new Promise((resolve,reject)=>{
+   const tx=db.transaction('state','readwrite'), store=tx.objectStore('state'), req=store.get('data');
+   let result;
+   req.onsuccess=()=>{try{const state=req.result||{users:[],tables:{},newsletter:[]};result=fn(state);store.put(state,'data')}catch(e){tx.abort();reject(e)}};
+   tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Preview database error'));
+  });
+ });chain=operation.catch(()=>{});return operation;
+}
+const sid='aq-synthetic-preview-session';
+let session=null;
+try{session=JSON.parse(sessionStorage.getItem(sid)||'null')}catch{}
+function setSession(s){session=s;if(s)sessionStorage.setItem(sid,JSON.stringify(s));else sessionStorage.removeItem(sid);return s}
+function publicSession(u){return {user:{id:u.id,email:u.email},access_token:'synthetic-preview-only'}}
+function fail(message){return {data:null,error:{message}}}
+async function digest(password,salt){
+ const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+ const bytes=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},key,256);
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function authAction(kind,args={}){
+ try{
+  if(kind==='getSession')return {data:{session},error:null};
+  if(kind==='signOut'){setSession(null);return {error:null}}
+  if(kind==='updateUser'){
+   if(!session||!args.password||args.password.length<12)return fail('A signed-in preview account and 12-character password are required.');
+   const salt=crypto.randomUUID(),hash=await digest(args.password,salt);
+   await stateWork(s=>{const u=s.users.find(u=>u.id===session.user.id);if(!u)throw Error('Account not found');Object.assign(u,{salt,hash})});
+   return {data:{user:session.user},error:null};
+  }
+  const email=String(args.email||'').trim().toLowerCase(),password=String(args.password||'');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<12)return fail('Use a valid test email and at least 12 password characters.');
+  if(kind==='signUp'){
+   const salt=crypto.randomUUID(),hash=await digest(password,salt),id=crypto.randomUUID();
+   const user=await stateWork(s=>{if(s.users.some(u=>u.email===email))throw Error('Test account already exists.');const u={id,email,salt,hash,role:'reader'};s.users.push(u);return u});
+   const result=setSession(publicSession(user));return {data:{session:result,user:result.user},error:null};
+  }
+  const u=await stateWork(s=>s.users.find(u=>u.email===email));
+  if(!u||await digest(password,u.salt)!==u.hash)return fail('Invalid test credentials.');
+  const result=setSession(publicSession(u));return {data:{session:result,user:result.user},error:null};
+ }catch(e){return fail(e.message)}
+}
+const auth=Object.fromEntries(['getSession','signOut','signUp','signInWithPassword','updateUser'].map(k=>[k,a=>authAction(k,a)]));
+const allowed=new Set(['reader_profiles','reader_bookmarks','reader_reading_history','article_reviews']);
+class Query{
+ constructor(table){this.table=table;this.filters=[];this.op='select';this.values=null;this.maximum=Infinity;this.single=false}
+ select(){return this} eq(k,v){this.filters.push(r=>String(r[k])===String(v));return this}
+ in(k,v){this.filters.push(r=>v.map(String).includes(String(r[k])));return this}
+ order(k,o={}){this.sort=[k,o.ascending!==false];return this}
+ limit(n){this.maximum=n;return this} maybeSingle(){this.single=true;return this}
+ insert(v){this.op='insert';this.values=v;return this} upsert(v){this.op='upsert';this.values=v;return this}
+ update(v){this.op='update';this.values=v;return this} delete(){this.op='delete';return this}
+ then(resolve,reject){return this.run().then(resolve,reject)}
+ async run(){try{return await stateWork(s=>{
+  const uid=session?.user.id,role=s.users.find(u=>u.id===uid)?.role;
+  const published=typeof publishedTranslations!=='undefined'&&Array.isArray(publishedTranslations)?publishedTranslations.filter(r=>r.status==='published'):[];
+  const available=[...sampleArticles,...published];
+  if(this.table==='article_translations')return {data:available.filter(r=>this.filters.every(f=>f(r))),error:null};
+  if(!allowed.has(this.table))throw Error('Unsupported preview table');
+  const rows=s.tables[this.table]||=([]);
+  const visible=r=>this.table==='article_reviews'?(r.status==='approved'||r.user_id===uid||role==='admin'):!!uid&&r.user_id===uid;
+  const matches=r=>this.filters.every(f=>f(r));
+  if(this.op==='select'){
+   let data=rows.filter(r=>visible(r)&&matches(r));
+   if(this.sort){const [k,asc]=this.sort;data.sort((a,b)=>String(a[k]||'').localeCompare(String(b[k]||''))*(asc?1:-1))}
+   data=data.slice(0,this.maximum);return {data:this.single?(data[0]||null):data,error:null};
+  }
+  if(!uid)throw Error('Sign in to the synthetic preview first.');
+  if(this.op==='insert'||this.op==='upsert'){
+   const r={...this.values};r.user_id??=uid;
+   if(r.user_id!==uid)throw Error('Access denied.');
+   if(this.table==='article_reviews'){
+    if(this.op!=='insert'||String(r.body||'').trim().length<5||r.body.length>500||!available.some(a=>a.article_id===r.article_id))throw Error('Invalid review.');
+    if(rows.some(x=>x.user_id===uid&&x.article_id===r.article_id))throw Error('A review already exists for this article.');
+    Object.assign(r,{id:crypto.randomUUID(),status:'pending',display_name_at_post:'Preview reader',created_at:now()});
+   }else r.created_at??=now();
+   const keys=this.table==='reader_profiles'?['user_id']:['user_id','article_id'];
+   const i=rows.findIndex(x=>keys.every(k=>x[k]===r[k]));
+   if(i>=0){if(this.op!=='upsert')throw Error('Already exists.');Object.assign(rows[i],r)}else rows.push(r);
+   return {data:r,error:null};
+  }
+  if(this.op==='delete'){for(let i=rows.length-1;i>=0;i--)if(visible(rows[i])&&matches(rows[i])&&rows[i].user_id===uid)rows.splice(i,1);return {data:null,error:null}}
+  if(this.op==='update'){
+   if(this.table!=='article_reviews'||role!=='admin'||!['approved','rejected'].includes(this.values.status))throw Error('Access denied.');
+   rows.filter(matches).forEach(r=>Object.assign(r,this.values));return {data:null,error:null};
+  }
+  throw Error('Unsupported operation');
+ })}catch(e){return fail(e.message)}}
+}
+async function newsletter(b){
+ try{return await stateWork(s=>{
+  const email=String(b.email||'').trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw Error('Invalid test email.');
+  if(b.action==='subscribe'&&b.consent===true){const manageToken=crypto.randomUUID()+crypto.randomUUID();s.newsletter=s.newsletter.filter(x=>x.email!==email);s.newsletter.push({email,manageToken,consent_at:now(),status:'active'});return {manageToken}}
+  if(b.action==='unsubscribe'){const row=s.newsletter.find(x=>x.email===email&&x.manageToken===b.manageToken);if(row)row.status='unsubscribed';return {ok:true}}
+  throw Error('Consent is required.');
+ })}catch(e){throw e}
+}
+// Explicit demo identities are local to this browser and never grant real project privileges.
+async function demoRole(role){
+ if(!['volunteer','admin'].includes(role))throw Error('Invalid demo role.');
+ const u=await stateWork(s=>{let u=s.users.find(x=>x.role===role);if(!u){u={id:crypto.randomUUID(),email:role+'@example.invalid',role};s.users.push(u)}return u});
+ return setSession(publicSession(u));
+}
+window.AQ_PREVIEW_STORE={auth,from:t=>new Query(t),newsletter,demoRole,stateWork,getRole:()=>stateWork(s=>s.users.find(u=>u.id===session?.user.id)?.role||null)};
+})();
+
 (function(){
 'use strict';
 const X={
@@ -18,18 +145,29 @@ const G=[
 {ar:['البيانات الشخصية','معلومات تتعلق بشخص معروف أو يمكن التعرف عليه.'],nl:['Persoonsgegevens','Informatie over een geïdentificeerde of identificeerbare persoon.'],tr:['Kişisel veriler','Kimliği belirli veya belirlenebilir bir kişi hakkındaki bilgiler.'],en:['Personal data','Information relating to an identified or identifiable person.']}
 ];
 const t=k=>(X[currentLang]||X.ar)[k]||(X.en[k]||k);
-function applyX(){document.querySelectorAll('[data-aq-x]').forEach(n=>{const k=n.dataset.aqX;if(t(k))n.textContent=t(k)});document.querySelectorAll('[data-aq-placeholder]').forEach(n=>n.placeholder=t(n.dataset.aqPlaceholder));document.documentElement.dir=currentLang==='ar'?'rtl':'ltr';document.documentElement.lang=currentLang}
-window.aqApplyExtraTranslations=applyX;
+function applyX(){const search=document.querySelector('.aq-sidebar-search');if(search)search.textContent=({ar:'البحث في الموقع',nl:'Zoeken op de site',tr:'Sitede ara',en:'Search the site'})[currentLang];document.querySelectorAll('[data-aq-x]').forEach(n=>{const k=n.dataset.aqX;if(t(k))n.textContent=t(k)});document.querySelectorAll('[data-aq-placeholder]').forEach(n=>n.placeholder=t(n.dataset.aqPlaceholder));document.documentElement.dir=currentLang==='ar'?'rtl':'ltr';document.documentElement.lang=currentLang}
+
 const main=document.getElementById('main');
 if(!main)return;
 const sidebar=document.createElement('div');sidebar.innerHTML='<button id="aqSidebarToggle" type="button" aria-expanded="false" aria-controls="aqFeatureSidebar"><span data-aq-x="openMenu"></span></button><div id="aqSidebarBackdrop"></div><aside id="aqFeatureSidebar" aria-label="Site navigation"><p class="aq-sidebar-label" data-aq-x="side"></p><nav><a href="#home" data-page="home" data-aq-x="home"></a><a href="#public-law" data-page="public-law" data-aq-x="laws"></a><a href="#private-law" data-page="private-law" data-aq-x="privateLaw"></a><a href="#general" data-page="general" data-aq-x="general"></a><a href="#student" data-page="student" data-aq-x="student"></a><a href="#refugee" data-page="refugee" data-aq-x="refugee"></a><a href="#resident" data-page="resident" data-aq-x="resident"></a><a href="#articles" data-page="articles" data-aq-x="articles"></a><a href="#about" data-page="about" data-aq-x="about"></a><a href="#volunteer" data-page="volunteer" data-aq-x="volunteer"></a><a href="#faq" data-page="faq" data-aq-x="faq"></a><a href="#glossary" data-page="glossary" data-aq-x="glossary"></a><a href="#newsletter" data-page="newsletter" data-aq-x="newsletter"></a><a href="#reader-account" data-page="reader-account" data-aq-x="account"></a></nav></aside>';
+const navBar=document.createElement('div');navBar.id='aqNavBar';
+navBar.append(sidebar.firstElementChild);
+document.querySelector('header.aq-reference-header').insertAdjacentElement('afterend',navBar);
 document.body.append(sidebar);
+const searchButton=document.createElement('button');searchButton.type='button';searchButton.className='aq-sidebar-search';
+searchButton.textContent=({ar:'البحث في الموقع',nl:'Zoeken op de site',tr:'Sitede ara',en:'Search the site'})[currentLang];
+searchButton.addEventListener('click',()=>{document.body.classList.remove('aq-sidebar-open');document.getElementById('aqFloatingSearch')?.click()});
+const memberLink=document.createElement('a');memberLink.href='#volunteer-login';memberLink.dataset.page='volunteer-login';
+memberLink.dataset.aqX='login';memberLink.textContent=t('login');sidebar.querySelector('nav').append(memberLink,searchButton);
 const vol=document.getElementById('volunteerWorkspace');
-if(vol){const panel=document.createElement('section');panel.className='aq-feature-card';panel.id='aqVolunteerProfile';panel.innerHTML='<h3 data-aq-x="volProfile"></h3><form class="aq-feature-form" id="aqVolunteerProfileForm"><label for="aqVolunteerName" data-aq-x="displayName"></label><input id="aqVolunteerName" maxlength="100"/><label for="aqVolunteerBio" data-aq-x="bio"></label><textarea id="aqVolunteerBio" maxlength="1000"></textarea><label for="aqVolunteerLang" data-aq-x="preferredLanguage"></label><select id="aqVolunteerLang"><option value="ar">العربية</option><option value="nl">Nederlands</option><option value="tr">Türkçe</option><option value="en">English</option></select><label for="aqVolunteerAvatar" data-aq-x="avatar"></label><input id="aqVolunteerAvatar" type="file" accept="image/png,image/jpeg,image/webp"/><img id="aqVolunteerAvatarPreview" alt="" hidden style="max-width:120px;border-radius:50%"/><button class="aq-feature-btn" type="submit" data-aq-x="save"></button><p class="aq-feature-status" id="aqVolunteerProfileStatus" aria-live="polite"></p></form>';vol.insertAdjacentElement('afterbegin',panel)}
+if(vol&&!window.AQ_PREVIEW_STORE){const panel=document.createElement('section');panel.className='aq-feature-card';panel.id='aqVolunteerProfile';panel.innerHTML='<h3 data-aq-x="volProfile"></h3><form class="aq-feature-form" id="aqVolunteerProfileForm"><label for="aqVolunteerName" data-aq-x="displayName"></label><input id="aqVolunteerName" maxlength="100"/><label for="aqVolunteerBio" data-aq-x="bio"></label><textarea id="aqVolunteerBio" maxlength="1000"></textarea><label for="aqVolunteerLang" data-aq-x="preferredLanguage"></label><select id="aqVolunteerLang"><option value="ar">العربية</option><option value="nl">Nederlands</option><option value="tr">Türkçe</option><option value="en">English</option></select><label for="aqVolunteerAvatar" data-aq-x="avatar"></label><input id="aqVolunteerAvatar" type="file" accept="image/png,image/jpeg,image/webp"/><img id="aqVolunteerAvatarPreview" alt="" hidden style="max-width:120px;border-radius:50%"/><button class="aq-feature-btn" type="submit" data-aq-x="save"></button><p class="aq-feature-status" id="aqVolunteerProfileStatus" aria-live="polite"></p></form>';vol.insertAdjacentElement('afterbegin',panel)}
 const glossaryInput=document.getElementById('aqGlossarySearch'),glossaryList=document.getElementById('aqGlossaryList');
-function drawGlossary(){const q=(glossaryInput.value||'').trim().toLocaleLowerCase();glossaryList.replaceChildren();const lang=currentLang;G.filter(x=>!q||x[lang][0].toLocaleLowerCase().includes(q)||Object.values(x).some(y=>y[0].toLocaleLowerCase().includes(q))).forEach(x=>{const card=document.createElement('article');card.className='aq-feature-item';const h=document.createElement('h3');h.textContent=x[lang][0];card.append(h);const p=document.createElement('p');p.textContent=x[lang][1];card.append(p);const other=document.createElement('p');other.className='aq-feature-meta';other.textContent=Object.keys(x).filter(k=>k!==lang).map(k=>x[k][0]).join(' · ');card.append(other);glossaryList.append(card)})}
+function drawGlossary(){const q=(glossaryInput.value||'').trim().toLocaleLowerCase();glossaryList.replaceChildren();const lang=currentLang;G.filter(x=>!q||x[lang][0].toLocaleLowerCase().includes(q)||Object.values(x).some(y=>y[0].toLocaleLowerCase().includes(q))).forEach(x=>{const card=document.createElement('article');card.className='aq-feature-item';const h=document.createElement('h3');h.textContent=x[lang][0];card.append(h);const p=document.createElement('p');p.textContent=x[lang][1];card.append(p);const other=document.createElement('p');other.className='aq-feature-meta';other.textContent=Object.keys(x).filter(k=>k!==lang).map(k=>x[k][0]).join(' · ');card.append(other);const review=document.createElement('p');review.className='aq-feature-meta';review.textContent=({ar:'شرح تعليمي بانتظار المراجعة القانونية',nl:'Educatieve uitleg, juridische controle vereist',tr:'Eğitsel açıklama, hukuki inceleme bekliyor',en:'Educational explanation, pending legal review'})[lang];card.append(review);glossaryList.append(card)});if(!glossaryList.children.length){const p=document.createElement('p');p.textContent=({ar:'لا توجد نتائج مطابقة.',nl:'Geen resultaten.',tr:'Sonuç bulunamadı.',en:'No matching terms.'})[lang];glossaryList.append(p)}}
 glossaryInput.addEventListener('input',drawGlossary);
-const featureConfig=window.AQ_FEATURE_BACKEND||((location.hostname==='aq-law.nl'||location.hostname==='www.aq-law.nl')?{url:SUPABASE_URL,key:SUPABASE_PUBLISHABLE_KEY}:null);const featureDb=featureConfig&&window.supabase?window.supabase.createClient(featureConfig.url,featureConfig.key,{auth:{storageKey:'aq-reader-auth',persistSession:true,autoRefreshToken:true}}):null;const readerDb=featureDb;
+const previewStore=window.AQ_PREVIEW_STORE||null;
+const featureConfig=window.AQ_FEATURE_BACKEND||((location.hostname==='aq-law.nl'||location.hostname==='www.aq-law.nl')?{url:SUPABASE_URL,key:SUPABASE_PUBLISHABLE_KEY}:null);
+const featureDb=previewStore||(featureConfig&&window.supabase?window.supabase.createClient(featureConfig.url,featureConfig.key,{auth:{storageKey:'aq-reader-auth',persistSession:true,autoRefreshToken:true}}):null);
+const readerDb=featureDb;
 let readerSession=null,bookmarks=new Set();
 function status(id,msg,error=false){const n=document.getElementById(id);if(n){n.textContent=msg||'';n.classList.toggle('error',!!error)}}
 function langName(l){return ({ar:'العربية',nl:'Nederlands',tr:'Türkçe',en:'English'})[l]||l}
@@ -38,7 +176,7 @@ async function loadReaderData(){if(!readerSession||!featureDb)return;const uid=r
 async function articleCardsFromIds(rootId,rows){const root=document.getElementById(rootId);root.replaceChildren();if(!rows.length){const p=document.createElement('p');p.textContent=t(rootId==='aqSavedList'?'emptySaved':'emptyHistory');root.append(p);return}const ids=[...new Set(rows.map(x=>Number(x.article_id)))];if(!featureDb)return;const {data}=await featureDb.from('article_translations').select('article_id,language,title').in('article_id',ids).eq('status','published');const preferred=(document.getElementById('aqReaderLang')?.value||currentLang);const order=new Map(rows.map((r,i)=>[Number(r.article_id),{...r,i}]));const best=new Map();(data||[]).forEach(a=>{const prev=best.get(a.article_id);if(!prev||a.language===preferred)best.set(a.article_id,a)});const out=[...best.values()].sort((a,b)=>(order.get(a.article_id)?.i||0)-(order.get(b.article_id)?.i||0));articleCards(root,out.map(a=>({...a,...order.get(a.article_id)})))}
 function setReaderView(session){readerSession=session;document.getElementById('aqReaderAuth').hidden=!!session;document.getElementById('aqReaderProfile').hidden=!session;if(session){document.getElementById('aqReaderSignedIn').textContent=session.user.email||'';loadReaderData()}else{bookmarks.clear();document.getElementById('aqSavedList').replaceChildren();document.getElementById('aqHistoryList').replaceChildren()}decorateArticles()}
 if(readerDb)readerDb.auth.getSession().then(({data})=>setReaderView(data.session));
-async function authAction(which){if(!readerDb){status('aqReaderAuthStatus',t('backendNotConfigured'),true);return}const email=document.getElementById('aqReaderEmail').value.trim(),password=document.getElementById('aqReaderPassword').value;status('aqReaderAuthStatus','');let r;if(which==='login')r=await readerDb.auth.signInWithPassword({email,password});else r=await readerDb.auth.signUp({email,password,options:{data:{account_type:'reader'}}});if(r.error){status('aqReaderAuthStatus',r.error.message,true);return}if(which==='signup'&&!r.data.session){status('aqReaderAuthStatus','Check your email to confirm the reader account.');return}setReaderView(r.data.session)}
+async function authAction(which){const form=document.getElementById('aqReaderAuthForm');if(!form.reportValidity())return;if(!readerDb){status('aqReaderAuthStatus',t('backendNotConfigured'),true);return}const email=document.getElementById('aqReaderEmail').value.trim(),password=document.getElementById('aqReaderPassword').value;status('aqReaderAuthStatus','');let r;if(which==='login')r=await readerDb.auth.signInWithPassword({email,password});else r=await readerDb.auth.signUp({email,password,options:{data:{account_type:'reader'}}});if(r.error){status('aqReaderAuthStatus',r.error.message,true);return}if(which==='signup'&&!r.data.session){status('aqReaderAuthStatus','Check your email to confirm the reader account.');return}setReaderView(r.data.session)}
 document.getElementById('aqReaderLogin').addEventListener('click',()=>authAction('login'));
 document.getElementById('aqReaderSignup').addEventListener('click',()=>authAction('signup'));
 document.getElementById('aqReaderLogout').addEventListener('click',async()=>{await readerDb.auth.signOut();setReaderView(null)});
@@ -48,21 +186,81 @@ function decorateArticles(){document.querySelectorAll('#allArticles .article-ite
 document.addEventListener('click',async e=>{const b=e.target.closest('.aq-bookmark-btn');if(!b)return;e.preventDefault();e.stopPropagation();if(!readerSession){status('aqReaderAuthStatus',t('signInFirst'),true);showPage('reader-account');return}const id=Number(b.dataset.bookmarkId);if(bookmarks.has(String(id))){const {error}=await readerDb.from('reader_bookmarks').delete().eq('article_id',id);if(!error)bookmarks.delete(String(id))}else{const {error}=await readerDb.from('reader_bookmarks').insert({article_id:id});if(!error)bookmarks.add(String(id))}b.textContent=t(bookmarks.has(String(id))?'removeBookmark':'saveArticle');loadReaderData()});
 const observer=new MutationObserver(()=>{decorateArticles();watchCards()});const archive=document.getElementById('allArticles');if(archive)observer.observe(archive,{childList:true,subtree:true});
 const seen=new WeakSet();function watchCards(){if(!readerSession||!('IntersectionObserver'in window))return;document.querySelectorAll('#allArticles .article-item[data-article-id]').forEach(card=>{if(seen.has(card))return;seen.add(card);const io=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting&&!card.dataset.readRecorded){clearTimeout(card._readTimer);card._readTimer=setTimeout(()=>{if(readerSession){card.dataset.readRecorded='1';readerDb.from('reader_reading_history').upsert({user_id:readerSession.user.id,article_id:Number(card.dataset.articleId),last_read_at:new Date().toISOString()}).then(()=>loadReaderData())}},1800)}else clearTimeout(card._readTimer)})},{threshold:.45});io.observe(card)})}
-async function populateArticleSelect(){const sels=[document.getElementById('aqReviewArticle'),document.getElementById('aqPublicReviewArticle')].filter(Boolean);if(!sels.length)return;const {data}=await featureDb.from('article_translations').select('article_id,language,title').eq('status','published').order('title');sels.forEach(sel=>{sel.replaceChildren();const opt=document.createElement('option');opt.value='';opt.textContent='—';sel.append(opt)});const best=new Map();(data||[]).forEach(a=>{if(a.language===currentLang||!best.has(a.article_id))best.set(a.article_id,a)});best.forEach(a=>sels.forEach(sel=>{const o=document.createElement('option');o.value=a.article_id;o.textContent=a.title;sel.append(o)}))}
+async function populateArticleSelect(){if(!featureDb)return;const sels=[document.getElementById('aqReviewArticle'),document.getElementById('aqPublicReviewArticle')].filter(Boolean);if(!sels.length)return;const {data}=await featureDb.from('article_translations').select('article_id,language,title').eq('status','published').order('title');sels.forEach(sel=>{sel.replaceChildren();const opt=document.createElement('option');opt.value='';opt.textContent='—';sel.append(opt)});const best=new Map();(data||[]).forEach(a=>{if(a.language===currentLang||!best.has(a.article_id))best.set(a.article_id,a)});best.forEach(a=>sels.forEach(sel=>{const o=document.createElement('option');o.value=a.article_id;o.textContent=a.title;sel.append(o)}));const publicSelect=document.getElementById('aqPublicReviewArticle');if(publicSelect&&best.size)publicSelect.selectedIndex=1}
 async function loadPublicReviews(){const id=Number(document.getElementById('aqPublicReviewArticle')?.value||document.getElementById('aqReviewArticle')?.value);const root=document.getElementById('aqReviewList');if(!root)return;root.replaceChildren();if(!id||!featureDb)return;const {data,error}=await featureDb.from('article_reviews').select('display_name_at_post,body,created_at').eq('article_id',id).eq('status','approved').order('created_at',{ascending:false}).limit(30);if(error)return; if(!data?.length){const p=document.createElement('p');p.textContent=t('noReviews');root.append(p);return}data.forEach(r=>{const c=document.createElement('article');c.className='aq-feature-item';const p=document.createElement('p');p.textContent=r.body;c.append(p);const m=document.createElement('p');m.className='aq-feature-meta';m.innerHTML='<span class="aq-review-source"></span> · <time></time>';m.querySelector('.aq-review-source').textContent=t('reviewSource');m.querySelector('time').dateTime=r.created_at;m.querySelector('time').textContent=t('publishedOn')+' '+new Date(r.created_at).toLocaleDateString(currentLang);c.append(m);root.append(c)})}
 document.getElementById('aqReviewArticle').addEventListener('change',loadPublicReviews);document.getElementById('aqPublicReviewArticle').addEventListener('change',loadPublicReviews);populateArticleSelect().then(loadPublicReviews);
 document.getElementById('aqReviewForm').addEventListener('submit',async e=>{e.preventDefault();if(!readerSession){status('aqReviewStatus',t('onlyReaders'),true);return}const body=document.getElementById('aqReviewBody').value.trim();if(body.length<5||body.length>500){status('aqReviewStatus',t('reviewError'),true);return}const {error}=await readerDb.from('article_reviews').insert({user_id:readerSession.user.id,article_id:Number(document.getElementById('aqReviewArticle').value),body});if(error)status('aqReviewStatus',error.message,true);else{status('aqReviewStatus',t('reviewPending'));e.target.reset();loadPublicReviews()}});
 async function loadReviewQueue(){if(!isAdmin||!featureDb)return;const root=document.getElementById('aqReviewQueue');if(!root)return;const {data,error}=await featureDb.from('article_reviews').select('id,article_id,body,created_at').eq('status','pending').order('created_at');root.replaceChildren();if(error)return;(data||[]).forEach(r=>{const c=document.createElement('article');c.className='aq-feature-item';const p=document.createElement('p');p.textContent=r.body;c.append(p);const m=document.createElement('p');m.className='aq-feature-meta';m.textContent='Article '+r.article_id+' · '+new Date(r.created_at).toLocaleDateString(currentLang);c.append(m);for(const [state,label] of [['approved',t('approve')],['rejected',t('reject')]]){const b=document.createElement('button');b.type='button';b.className='aq-feature-btn secondary';b.textContent=label;b.addEventListener('click',async()=>{await featureDb.from('article_reviews').update({status:state,moderated_at:new Date().toISOString()}).eq('id',r.id);loadReviewQueue()});c.append(b)}root.append(c)})}
 const admin=document.getElementById('page-admin');if(admin){const q=document.createElement('section');q.className='panel';q.innerHTML='<h2 data-aq-x="pendingReviews"></h2><div class="aq-feature-list" id="aqReviewQueue"></div>';admin.append(q)}
-document.getElementById('aqNewsletterForm').addEventListener('submit',async e=>{e.preventDefault();if(!document.getElementById('aqNewsConsent').checked){status('aqNewsStatus',t('consentRequired'),true);return}if(!featureDb){status('aqNewsStatus',t('backendNotConfigured'),true);return}status('aqNewsStatus',t('newsletterDisabled'),true);try{const r=await fetch(featureConfig.url+'/functions/v1/newsletter-consent',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action:'subscribe',email:document.getElementById('aqNewsEmail').value.trim(),consent:true})});const d=await r.json();if(!r.ok)throw Error(d.error||t('reviewError'));document.getElementById('aqNewsToken').value=d.manageToken;document.getElementById('aqNewsTokenRow').hidden=false;document.getElementById('aqUnsubEmail').value=document.getElementById('aqNewsEmail').value;status('aqNewsStatus',t('newsletterOk'))}catch(err){status('aqNewsStatus',err.message||t('reviewError'),true)}});
-document.getElementById('aqUnsubscribeForm').addEventListener('submit',async e=>{e.preventDefault();try{if(!featureDb){status('aqUnsubStatus',t('backendNotConfigured'),true);return}const r=await fetch(featureConfig.url+'/functions/v1/newsletter-consent',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action:'unsubscribe',email:document.getElementById('aqUnsubEmail').value.trim(),manageToken:document.getElementById('aqUnsubToken').value})});const d=await r.json();if(!r.ok)throw Error(d.error||t('reviewError'));status('aqUnsubStatus',t('unsubOk'))}catch(err){status('aqUnsubStatus',err.message||t('reviewError'),true)}});
+document.getElementById('aqNewsletterForm').addEventListener('submit',async e=>{e.preventDefault();if(!document.getElementById('aqNewsConsent').checked){status('aqNewsStatus',t('consentRequired'),true);return}if(!featureDb){status('aqNewsStatus',t('backendNotConfigured'),true);return}status('aqNewsStatus',t('newsletterDisabled'),true);try{const payload={action:'subscribe',email:document.getElementById('aqNewsEmail').value.trim(),consent:true};
+let d;if(previewStore)d=await previewStore.newsletter(payload);else{const r=await fetch(featureConfig.url+'/functions/v1/newsletter-consent',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify(payload)});d=await r.json();if(!r.ok)throw Error(d.error||t('reviewError'));}document.getElementById('aqNewsToken').value=d.manageToken;document.getElementById('aqNewsTokenRow').hidden=false;document.getElementById('aqUnsubEmail').value=document.getElementById('aqNewsEmail').value;status('aqNewsStatus',t('newsletterOk'))}catch(err){status('aqNewsStatus',err.message||t('reviewError'),true)}});
+document.getElementById('aqUnsubscribeForm').addEventListener('submit',async e=>{e.preventDefault();try{if(!featureDb){status('aqUnsubStatus',t('backendNotConfigured'),true);return}const payload={action:'unsubscribe',email:document.getElementById('aqUnsubEmail').value.trim(),manageToken:document.getElementById('aqUnsubToken').value};
+if(previewStore)await previewStore.newsletter(payload);else{const r=await fetch(featureConfig.url+'/functions/v1/newsletter-consent',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw Error(d.error||t('reviewError'));}status('aqUnsubStatus',t('unsubOk'))}catch(err){status('aqUnsubStatus',err.message||t('reviewError'),true)}});
 const toggle=document.getElementById('aqSidebarToggle'),backdrop=document.getElementById('aqSidebarBackdrop');
 function closeSide(){document.body.classList.remove('aq-sidebar-open');toggle.setAttribute('aria-expanded','false');toggle.querySelector('span').textContent=t('openMenu')}
-toggle.addEventListener('click',()=>{const open=!document.body.classList.contains('aq-sidebar-open');document.body.classList.toggle('aq-sidebar-open',open);toggle.setAttribute('aria-expanded',String(open));toggle.querySelector('span').textContent=t(open?'closeMenu':'openMenu')});backdrop.addEventListener('click',closeSide);document.getElementById('aqFeatureSidebar').addEventListener('click',e=>{const link=e.target.closest('[data-page]');if(link){e.preventDefault();showPage(link.dataset.page);closeSide()}});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSide()});
+toggle.addEventListener('click',()=>{const open=!document.body.classList.contains('aq-sidebar-open');document.body.classList.toggle('aq-sidebar-open',open);toggle.setAttribute('aria-expanded',String(open));if(open)document.querySelector('#aqFeatureSidebar a')?.focus();else toggle.focus();toggle.querySelector('span').textContent=t(open?'closeMenu':'openMenu')});backdrop.addEventListener('click',closeSide);document.getElementById('aqFeatureSidebar').addEventListener('click',e=>{const link=e.target.closest('[data-page]');if(link){e.preventDefault();showPage(link.dataset.page);closeSide()}});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSide()});
 const profile=document.getElementById('aqVolunteerProfileForm');
 async function volunteerToken(){if(!featureDb)return null;const {data,error}=await volunteerDb.auth.getSession();if(error||!data.session||!volunteerExpiresAt||Date.now()>=volunteerExpiresAt)return null;return data.session}
 async function loadVolunteerProfile(){if(!featureDb){status('aqVolunteerProfileStatus',t('backendNotConfigured'),true);return}const session=await volunteerToken();if(!session)return;try{const p=await volunteerRequest('get_profile',{},session.access_token);document.getElementById('aqVolunteerName').value=p.profile.display_name||'';document.getElementById('aqVolunteerBio').value=p.profile.bio||'';document.getElementById('aqVolunteerLang').value=p.profile.preferred_language||currentLang;if(p.profile.avatar_path){const {data}=await volunteerDb.storage.from('aq-volunteer-avatars').createSignedUrl(p.profile.avatar_path,900);if(data?.signedUrl){const img=document.getElementById('aqVolunteerAvatarPreview');img.src=data.signedUrl;img.hidden=false}}}catch{}}
 if(profile){document.querySelectorAll('[data-aq-x]').forEach(()=>{});profile.addEventListener('submit',async e=>{e.preventDefault();if(!featureDb){status('aqVolunteerProfileStatus',t('backendNotConfigured'),true);return}const session=await volunteerToken();if(!session)return;const file=document.getElementById('aqVolunteerAvatar').files[0];let avatarPath=undefined;if(file){if(file.size>2*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type)){status('aqVolunteerProfileStatus',t('reviewError'),true);return}const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';avatarPath=session.user.id+'/avatar.'+ext;const {error}=await volunteerDb.storage.from('aq-volunteer-avatars').upload(avatarPath,file,{upsert:true,contentType:file.type});if(error){status('aqVolunteerProfileStatus',error.message,true);return}}const payload={displayName:document.getElementById('aqVolunteerName').value.trim(),bio:document.getElementById('aqVolunteerBio').value.trim(),preferredLanguage:document.getElementById('aqVolunteerLang').value};if(avatarPath)payload.avatarPath=avatarPath;try{await volunteerRequest('update_profile',payload,session.access_token);status('aqVolunteerProfileStatus',t('profileSaved'));if(avatarPath){const {data}=await volunteerDb.storage.from('aq-volunteer-avatars').createSignedUrl(avatarPath,900);if(data?.signedUrl){const img=document.getElementById('aqVolunteerAvatarPreview');img.src=data.signedUrl;img.hidden=false}}}catch(err){status('aqVolunteerProfileStatus',err.message||t('reviewError'),true)}});const vp=document.getElementById('volunteerWorkspace');if(vp)new MutationObserver(()=>{if(!vp.classList.contains('hidden'))loadVolunteerProfile()}).observe(vp,{attributes:true,attributeFilter:['class']})}
-const originalApply=window.aqApplyExtraTranslations;applyX();drawGlossary();
+window.aqApplyExtraTranslations=()=>{applyX();drawGlossary();populateArticleSelect().then(loadPublicReviews)};
+applyX();drawGlossary();
+
+if(previewStore){
+ const words={
+ ar:['معاينة تجريبية معزولة','استخدم بيانات وهمية فقط. الحسابات محفوظة في هذا المتصفح وحده، ولا تُرسل رسائل.','مقال تجريبي','قراءة المثال','حفظ المثال','إدارة تجريبية','تطوع تجريبي','بدء جلسة متطوع تجريبية','حفظ ملف المتطوع','الاسم','نبذة','الصورة','اللغة','تم الحفظ محلياً.','بدء مراجعة تجريبية','إنهاء الجلسة'],
+ nl:['Geïsoleerde testpreview','Gebruik alleen fictieve gegevens. Accounts blijven in deze browser. Er worden geen e-mails verstuurd.','Voorbeeldartikel','Voorbeeld lezen','Voorbeeld opslaan','Testbeheer','Vrijwilligersvoorbeeld','Start testsessie vrijwilliger','Vrijwilligersprofiel opslaan','Naam','Over mij','Foto','Taal','Lokaal opgeslagen.','Start testmoderatie','Sessie beëindigen'],
+ tr:['Yalıtılmış test önizlemesi','Yalnızca test verisi kullanın. Hesaplar bu tarayıcıda kalır. E-posta gönderilmez.','Örnek yazı','Örneği oku','Örneği kaydet','Test yönetimi','Gönüllü örneği','Test gönüllü oturumu başlat','Gönüllü profilini kaydet','Ad','Hakkımda','Fotoğraf','Dil','Yerel olarak kaydedildi.','Test incelemesini başlat','Oturumu kapat'],
+ en:['Isolated test preview','Use synthetic data only. Accounts stay in this browser. No emails are sent.','Sample article','Read sample','Save sample','Test moderation','Volunteer example','Start test volunteer session','Save volunteer profile','Name','About','Photo','Language','Saved locally.','Start test moderation','End session']};
+ const w=()=>words[currentLang]||words.ar;
+ const banner=document.createElement('p');banner.className='aq-preview-notice';banner.dataset.previewNotice='';document.getElementById('aqNavBar').append(banner);
+ const box=document.createElement('section');box.className='aq-feature-card aq-preview-tools';box.id='aqPreviewTools';
+ const authPanel=document.getElementById('aqReaderAuth');
+ const profilePanel=document.getElementById('aqReaderProfile');
+ const publicReviews=document.getElementById('aqPublicReviewsTitle').closest('section');
+ authPanel.after(box);profilePanel.after(publicReviews);
+ document.querySelectorAll('#aqReviewList').forEach((el,i)=>{if(i>0)el.remove()});
+ function button(label,fn){const b=document.createElement('button');b.type='button';b.className='aq-feature-btn secondary';b.textContent=label;b.onclick=fn;return b}
+ const volunteer=document.createElement('section');volunteer.id='aqPreviewVolunteer';volunteer.className='aq-feature-card aq-preview-tools';
+ document.getElementById('page-volunteer-login').prepend(volunteer);
+ document.body.classList.add('aq-synthetic-preview');
+ const moderation=document.createElement('section');moderation.id='aqPreviewModeration';moderation.className='aq-feature-card aq-preview-tools';box.after(moderation);
+ function refresh(){
+  banner.textContent=w()[0]+' · '+w()[1];box.replaceChildren();volunteer.replaceChildren();
+  const heading=document.createElement('h2');heading.textContent=w()[2];box.append(heading);
+  const passage=document.createElement('p');passage.hidden=true;passage.textContent=({ar:'هذا نص اصطناعي لاختبار سجل القراءة وحفظ المقالات.',nl:'Dit is fictieve tekst om leesgeschiedenis en opgeslagen artikelen te testen.',tr:'Bu, okuma geçmişini ve kaydetmeyi test eden yapay bir metindir.',en:'This synthetic text tests reading history and bookmarks.'})[currentLang];box.append(passage);
+  box.append(button(w()[3],async()=>{passage.hidden=false;if(readerSession)await readerDb.from('reader_reading_history').upsert({user_id:readerSession.user.id,article_id:-101,last_read_at:new Date().toISOString()});await loadReaderData()}));
+  box.append(button(w()[4],async()=>{if(!readerSession){status('aqReaderAuthStatus',t('signInFirst'),true);return}const result=await readerDb.from('reader_bookmarks').insert({article_id:-101});status('aqReaderAuthStatus',result.error?result.error.message:t('profileSaved'),!!result.error);await loadReaderData()}));
+  box.append(button(w()[14],async()=>{await previewStore.demoRole('admin');moderation.hidden=false;await renderModeration()}));
+  const h=document.createElement('h2');h.textContent=w()[6];volunteer.append(h,button(w()[7],async()=>{await previewStore.demoRole('volunteer');await renderVolunteer()}));
+ }
+ async function renderModeration(){
+  moderation.replaceChildren();const h=document.createElement('h2');h.textContent=w()[5];moderation.append(h);
+  const {data}=await previewStore.from('article_reviews').select().eq('status','pending');
+  for(const r of data||[]){const p=document.createElement('p');p.textContent=r.body;moderation.append(p);for(const [state,key] of [['approved','approve'],['rejected','reject']])moderation.append(button(t(key),async()=>{await previewStore.from('article_reviews').update({status:state}).eq('id',r.id);await renderModeration();await loadPublicReviews()}))}
+  moderation.append(button(w()[14],async()=>{await previewStore.auth.signOut();setReaderView(null);moderation.hidden=true}));
+ }
+ async function renderVolunteer(){
+  const data=await previewStore.stateWork(s=>s.volProfile||{});const form=document.createElement('form');form.className='aq-feature-form';
+  for(const [key,label,type] of [['name',w()[9],'text'],['bio',w()[10],'text'],['photo',w()[11],'file'],['lang',w()[12],'select']]){
+   const l=document.createElement('label');l.textContent=label;const el=document.createElement(type==='select'?'select':'input');el.name=key;el.id='aqDemoVol'+key;l.htmlFor=el.id;if(type!=='select')el.type=type;else for(const code of ['ar','nl','tr','en']){const o=document.createElement('option');o.value=code;o.textContent=langName(code);el.append(o)}
+   if(type==='file')el.accept='image/png,image/jpeg,image/webp';else el.value=data[key]||'';form.append(l,el)
+  }
+  if(data.photo){const img=document.createElement('img');img.src=data.photo;img.alt=w()[11];img.width=90;form.append(img)}
+  const save=document.createElement('button');save.type='submit';save.className='aq-feature-btn';save.textContent=w()[8];const msg=document.createElement('p');msg.setAttribute('role','status');form.append(save,msg);
+  form.onsubmit=async e=>{e.preventDefault();if(await previewStore.getRole()!=='volunteer')return;const f=form.elements.photo.files[0];if(f&&(f.size>2097152||!['image/png','image/jpeg','image/webp'].includes(f.type))){msg.textContent=t('reviewError');return}let photo=data.photo;if(f)photo=await new Promise(r=>{const reader=new FileReader();reader.onload=()=>r(reader.result);reader.readAsDataURL(f)});await previewStore.stateWork(s=>{s.volProfile={name:form.elements.name.value,bio:form.elements.bio.value,lang:form.elements.lang.value,photo}});msg.textContent=w()[13]};
+  const passwordForm=document.createElement('form');passwordForm.className='aq-feature-form';
+  const pl=document.createElement('label');pl.textContent=t('newPassword');pl.htmlFor='aqDemoVolPassword';
+  const pw=document.createElement('input');pw.id='aqDemoVolPassword';pw.type='password';pw.minLength=12;pw.required=true;pw.autocomplete='new-password';
+  const change=document.createElement('button');change.type='submit';change.className='aq-feature-btn secondary';change.textContent=t('changePassword');
+  const ps=document.createElement('p');ps.setAttribute('role','status');passwordForm.append(pl,pw,change,ps);
+  passwordForm.onsubmit=async e=>{e.preventDefault();const result=await previewStore.auth.updateUser({password:pw.value});ps.textContent=result.error?result.error.message:t('profileSaved');passwordForm.reset()};
+  volunteer.append(form,passwordForm,button(w()[15],async()=>{await previewStore.auth.signOut();setReaderView(null);refresh()}))
+ }
+ moderation.hidden=true;refresh();
+ document.addEventListener('submit',e=>{if(['adminLoginForm','volunteerLoginForm','volunteerClaimForm','volunteerPasswordChangeForm'].includes(e.target.id)){e.preventDefault();e.stopImmediatePropagation()}},true);
+ const original=window.aqApplyExtraTranslations;window.aqApplyExtraTranslations=()=>{original();refresh()};
+}
+
 if(admin){new MutationObserver(()=>{if(isAdmin)loadReviewQueue()}).observe(document.getElementById('adminWorkspace'),{attributes:true,attributeFilter:['class']});if(isAdmin)loadReviewQueue()}
 })();

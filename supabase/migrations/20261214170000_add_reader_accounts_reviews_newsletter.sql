@@ -57,7 +57,7 @@ create table if not exists public.newsletter_subscriptions (
 );
 
 create or replace function public.rate_limit_article_reviews()
-returns trigger language plpgsql security definer set search_path=public as $
+returns trigger language plpgsql security definer set search_path=public as $$
 declare recent_count integer;
 begin
   perform pg_advisory_xact_lock(hashtext(new.user_id::text));
@@ -65,7 +65,7 @@ begin
    where user_id=new.user_id and created_at > now() - interval '1 hour';
   if recent_count >= 5 then raise exception 'Review rate limit reached'; end if;
   return new;
-end $;
+end $$;
 revoke all on function public.rate_limit_article_reviews() from public;
 create index if not exists article_reviews_user_recent_idx on public.article_reviews(user_id,created_at desc);
 drop trigger if exists article_reviews_rate_limit on public.article_reviews;
@@ -116,7 +116,7 @@ drop policy if exists reviews_insert_self_pending on public.article_reviews;
 create policy reviews_insert_self_pending on public.article_reviews for insert to authenticated with check (user_id=auth.uid() and status='pending');
 drop policy if exists reviews_moderate_admin on public.article_reviews;
 create policy reviews_moderate_admin on public.article_reviews for update to authenticated using (auth.uid()='04a0788a-6043-4383-875e-8edd68c9adf3') with check (auth.uid()='04a0788a-6043-4383-875e-8edd68c9adf3');
-drop policy if exists reviews_no_public_delete on public.article_reviews;
+drop policy if exists reviews_delete_own_pending on public.article_reviews;
 create policy reviews_delete_own_pending on public.article_reviews for delete to authenticated using (user_id=auth.uid() and status='pending');
 
 -- Newsletter rows are accessible only to the service role through the edge function.
