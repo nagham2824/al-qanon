@@ -59,3 +59,83 @@ header.aq-request-legal-header .aq-request-menu{margin:0!important;flex:none;col
 body:has(.aq-request-legal-header) > .aq-legal-burger,
 body:has(.aq-request-legal-header) > .aq-legal-nav{display:none!important}
 .aq-request-drawer-language{margin-block-start:18px;border-top:1px solid #ffffff33;padding-block-start:14px}
+
+/* Navigation placement and focused reading layouts */
+.aq-reference-header.aq-request-nav-active #aqMemberMenu{display:none!important}
+@media(min-width:901px){
+ .aq-reference-header.aq-request-nav-active .wrap.nav{
+  display:flex!important;align-items:center!important;direction:rtl!important;gap:16px!important
+ }
+ html:not([dir=rtl]) .aq-reference-header.aq-request-nav-active .wrap.nav{direction:ltr!important}
+ .aq-reference-header.aq-request-nav-active .brand{
+  order:0!important;margin:0!important;margin-inline-end:auto!important
+ }
+ .aq-reference-header.aq-request-nav-active .aq-request-menu{order:1!important;flex:none}
+ .aq-reference-header.aq-request-nav-active .navside{order:2!important;margin:0!important}
+}
+header.aq-request-legal-header .legal-desktop-home{display:none!important}
+header.aq-request-legal-header :is(.brand-wrap,.terms-brand){order:0;margin-inline-end:auto!important}
+header.aq-request-legal-header :is(.policy-header-actions,.terms-header-actions){order:1;margin-inline-start:0!important}
+header.aq-request-legal-header .aq-request-menu{order:2}
+header.aq-request-legal-header .aq-legal-language-trigger{
+ border:1px solid #c9923e!important;border-radius:8px!important;background:transparent!important;
+ color:#f3d48f!important;box-shadow:none!important
+}
+.aq-request-drawer .aq-request-member-link{border-block-start:1px solid #c9923e66;border-radius:0;margin-block-start:8px;padding-block-start:15px}
+@media(max-width:900px){
+ .aq-request-menu.aq-request-floating{
+  position:fixed!important;left:calc(16px + env(safe-area-inset-left,0px))!important;
+  bottom:calc(20px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  margin:0!important;transform:none!important;z-index:1100!important;
+  border:1px solid #c9923e!important;border-radius:10px!important;
+  color:#e2b765!important;background:#102a43!important;box-shadow:0 4px 14px #07152235!important
+ }
+ .aq-request-drawer{inset:auto auto calc(74px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));
+  height:auto;max-height:min(65dvh,520px);width:min(310px,calc(100vw - 24px));
+  border:1px solid #c9923e;border-radius:14px;padding:14px
+ }
+ .aq-request-drawer::backdrop{background:#07152255}
+}
+#page-glossary .aq-feature-card,#page-reader-account .aq-feature-card{
+ text-align:start!important;box-sizing:border-box;min-width:0;color:#172e42
+}
+#page-glossary .aq-feature-card>h1,#page-reader-account .aq-feature-card>h1{
+ color:#172e42!important;line-height:1.35!important;margin:0 0 10px!important;
+ font-size:clamp(1.65rem,4vw,2.4rem)!important;text-align:start!important
+}
+#page-glossary .aq-lead,#page-reader-account .aq-lead{margin:0 0 24px!important;line-height:1.8!important;color:#435766}
+#page-glossary label,#page-reader-account label{display:block;text-align:start!important;font-weight:700;line-height:1.6;margin-block:0 6px}
+#page-glossary .aq-glossary-search,#page-reader-account :is(input,select,textarea){
+ display:block;box-sizing:border-box;width:100%!important;max-width:100%;min-width:0;
+ min-height:46px;padding:10px 12px;border:1px solid #9aabb7;border-radius:8px;
+ background:#fff;color:#172e42;font:inherit;text-align:start
+}
+#page-glossary .aq-feature-list{margin-block:20px 0;gap:12px}
+#page-glossary .aq-feature-item,#page-reader-account .aq-feature-item{
+ text-align:start!important;border:1px solid #b9c6cf;border-radius:10px;background:#fff;padding:16px;min-width:0
+}
+#page-glossary .aq-feature-item h3{margin:0 0 7px!important;color:#172e42;line-height:1.5}
+#page-glossary .aq-feature-item p,#page-reader-account .aq-feature-item p{margin:0 0 6px!important;line-height:1.75!important}
+#page-reader-account .aq-feature-card>section,#page-reader-account #aqReaderAuth,#page-reader-account #aqReaderProfile{
+ border-top:1px solid #b9c6cf;padding-block-start:18px;margin-block-start:20px
+}
+#page-reader-account h2{font-size:clamp(1.25rem,3vw,1.65rem)!important;line-height:1.4;margin:0 0 8px!important;color:#172e42}
+#page-reader-account .aq-feature-form{max-width:560px;margin-block:12px;gap:8px}
+#page-reader-account .aq-feature-actions{gap:10px;margin-block-start:10px}
+#page-glossary :focus-visible,#page-reader-account :focus-visible{outline:2px solid #a97727;outline-offset:2px}
+@media(max-width:600px){
+ #page-glossary,#page-reader-account{width:calc(100% - 24px)!important;margin:16px auto 42px!important}
+ #page-glossary .aq-feature-card,#page-reader-account .aq-feature-card{padding:18px!important;border-radius:12px!important}
+ #page-glossary .aq-feature-list{grid-template-columns:1fr!important}
+ #page-reader-account .aq-feature-actions{display:flex;flex-wrap:wrap}
+}
+.aq-terms-footer{position:relative;text-align:start!important;padding:0!important;background:radial-gradient(ellipse at 85% 0,#173651,#0a1d30 68%)!important;border-top:1px solid #b78d47!important;color:#e5ebee!important}
+.aq-terms-footer::before{content:"";position:absolute;inset-block-start:-4px;inset-inline-start:calc(50% - 4px);width:7px;height:7px;background:#deb66a;transform:rotate(45deg);box-shadow:0 0 0 5px #0d2237}
+.aq-terms-footer .policy-footer-inner{width:min(900px,calc(100% - 36px));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px}
+.aq-terms-footer .policy-footer-brand{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;color:#e5ebee}
+.aq-terms-footer .policy-footer-brand strong{color:#e9c786;letter-spacing:.06em}
+.aq-terms-footer .policy-footer-home{display:inline-flex;align-items:center;gap:9px;border:1px solid #d6ad6373;border-radius:7px;padding:6px 12px;text-decoration:none;color:#f7deb0}
+.aq-terms-footer .policy-footer-home svg{width:16px;height:16px;flex:none;color:#e2b86d}
+html[dir=rtl] .aq-terms-footer .policy-footer-home svg{transform:scaleX(-1)}
+@media(max-width:440px){.aq-terms-footer .policy-footer-inner{align-items:flex-start;flex-direction:column;gap:10px}}
