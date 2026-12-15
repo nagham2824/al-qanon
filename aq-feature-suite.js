@@ -145,7 +145,7 @@ const G=[
 {ar:['البيانات الشخصية','معلومات تتعلق بشخص معروف أو يمكن التعرف عليه.'],nl:['Persoonsgegevens','Informatie over een geïdentificeerde of identificeerbare persoon.'],tr:['Kişisel veriler','Kimliği belirli veya belirlenebilir bir kişi hakkındaki bilgiler.'],en:['Personal data','Information relating to an identified or identifiable person.']}
 ];
 const t=k=>(X[currentLang]||X.ar)[k]||(X.en[k]||k);
-function applyX(){const search=document.querySelector('.aq-sidebar-search');if(search)search.textContent=({ar:'البحث في الموقع',nl:'Zoeken op de site',tr:'Sitede ara',en:'Search the site'})[currentLang];document.querySelectorAll('[data-aq-x]').forEach(n=>{const k=n.dataset.aqX;if(t(k))n.textContent=t(k)});document.querySelectorAll('[data-aq-placeholder]').forEach(n=>n.placeholder=t(n.dataset.aqPlaceholder));document.documentElement.dir=currentLang==='ar'?'rtl':'ltr';document.documentElement.lang=currentLang}
+function applyX(){const navSearch=document.getElementById('aqNavSearch');if(navSearch)navSearch.textContent=({ar:'بحث',nl:'Zoeken',tr:'Ara',en:'Search'})[currentLang];const search=document.querySelector('.aq-sidebar-search');if(search)search.textContent=({ar:'البحث في المقالات',nl:'Artikelen zoeken',tr:'Makalelerde ara',en:'Search articles'})[currentLang];document.querySelectorAll('[data-aq-x]').forEach(n=>{const k=n.dataset.aqX;if(t(k))n.textContent=t(k)});document.querySelectorAll('[data-aq-placeholder]').forEach(n=>n.placeholder=t(n.dataset.aqPlaceholder));document.documentElement.dir=currentLang==='ar'?'rtl':'ltr';document.documentElement.lang=currentLang}
 
 const main=document.getElementById('main');
 if(!main)return;
@@ -155,10 +155,18 @@ navBar.append(sidebar.firstElementChild);
 document.querySelector('header.aq-reference-header').insertAdjacentElement('afterend',navBar);
 document.body.append(sidebar);
 const searchButton=document.createElement('button');searchButton.type='button';searchButton.className='aq-sidebar-search';
-searchButton.textContent=({ar:'البحث في الموقع',nl:'Zoeken op de site',tr:'Sitede ara',en:'Search the site'})[currentLang];
-searchButton.addEventListener('click',()=>{document.body.classList.remove('aq-sidebar-open');document.getElementById('aqFloatingSearch')?.click()});
+searchButton.textContent=({ar:'البحث في المقالات',nl:'Artikelen zoeken',tr:'Makalelerde ara',en:'Search articles'})[currentLang];
+searchButton.addEventListener('click',()=>{closeSide();document.getElementById('aqFloatingSearch')?.click()});
 const memberLink=document.createElement('a');memberLink.href='#volunteer-login';memberLink.dataset.page='volunteer-login';
 memberLink.dataset.aqX='login';memberLink.textContent=t('login');sidebar.querySelector('nav').append(memberLink,searchButton);
+const navSearch=document.createElement('button');navSearch.type='button';navSearch.id='aqNavSearch';
+const searchLabel=()=>({ar:'بحث',nl:'Zoeken',tr:'Ara',en:'Search'})[currentLang];
+navSearch.textContent=searchLabel();navSearch.addEventListener('click',()=>document.getElementById('aqFloatingSearch')?.click());
+navBar.insertBefore(navSearch,navBar.querySelector('.aq-preview-notice'));
+for(const event of ['click','keydown'])document.addEventListener(event,e=>{
+ if((event==='click'&&e.target.closest('#aqSearchClose'))||(event==='keydown'&&e.key==='Escape'&&!document.getElementById('aqSearchOverlay')?.hidden))queueMicrotask(()=>navSearch.focus());
+});
+
 const vol=document.getElementById('volunteerWorkspace');
 if(vol&&!window.AQ_PREVIEW_STORE){const panel=document.createElement('section');panel.className='aq-feature-card';panel.id='aqVolunteerProfile';panel.innerHTML='<h3 data-aq-x="volProfile"></h3><form class="aq-feature-form" id="aqVolunteerProfileForm"><label for="aqVolunteerName" data-aq-x="displayName"></label><input id="aqVolunteerName" maxlength="100"/><label for="aqVolunteerBio" data-aq-x="bio"></label><textarea id="aqVolunteerBio" maxlength="1000"></textarea><label for="aqVolunteerLang" data-aq-x="preferredLanguage"></label><select id="aqVolunteerLang"><option value="ar">العربية</option><option value="nl">Nederlands</option><option value="tr">Türkçe</option><option value="en">English</option></select><label for="aqVolunteerAvatar" data-aq-x="avatar"></label><input id="aqVolunteerAvatar" type="file" accept="image/png,image/jpeg,image/webp"/><img id="aqVolunteerAvatarPreview" alt="" hidden style="max-width:120px;border-radius:50%"/><button class="aq-feature-btn" type="submit" data-aq-x="save"></button><p class="aq-feature-status" id="aqVolunteerProfileStatus" aria-live="polite"></p></form>';vol.insertAdjacentElement('afterbegin',panel)}
 const glossaryInput=document.getElementById('aqGlossarySearch'),glossaryList=document.getElementById('aqGlossaryList');

@@ -132,3 +132,10 @@ body.aq-sidebar-open #aqSidebarBackdrop{opacity:1;visibility:visible}
 }
 /* The shared navigation replaces the old floating mobile hamburger. */
 #aqMobileToggle{display:none!important}
+#aqNavSearch{border:1px solid #d2b167;border-radius:10px;background:#102a43;color:#fff;padding:7px 14px;min-height:38px;font:inherit;cursor:pointer}
+#aqFloatingSearch{display:none!important}
+#aqNavBar .aq-preview-notice{margin-inline-start:auto}
+@media(max-width:600px){
+ #aqNavBar{flex-wrap:wrap;justify-content:flex-start;align-items:center}
+ #aqNavBar .aq-preview-notice{flex-basis:100%;margin:0}
+}
