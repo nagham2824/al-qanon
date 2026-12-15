@@ -11,15 +11,20 @@ const routes=['home','public-law','private-law','articles','glossary','newslette
 const main=!!document.getElementById('page-home');
 const header=document.querySelector('header.aq-reference-header')||document.querySelector('body > header');
 if(!header)return;
-const lang=()=>document.getElementById('langSelect')?.value||new URLSearchParams(location.search).get('lang')||document.documentElement.lang||'ar';
+const lang=()=>document.getElementById('langSelect')?.value||document.getElementById('language')?.value||document.getElementById('lang')?.value||new URLSearchParams(location.search).get('lang')||document.documentElement.lang||'ar';
 const words=()=>labels[lang()]||labels.ar;
 const button=document.createElement('button');button.type='button';button.className='aq-request-menu';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','aqRequestDrawer');button.setAttribute('aria-expanded','false');
 button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>';
 const drawer=document.createElement('dialog');drawer.id='aqRequestDrawer';drawer.className='aq-request-drawer';drawer.setAttribute('aria-labelledby','aqRequestDrawerTitle');
 drawer.innerHTML='<div class="aq-request-drawer-head"><strong id="aqRequestDrawerTitle"></strong><button type="button" class="aq-request-close">×</button></div><nav></nav>';
 document.body.append(drawer);
-if(main){const old=header.querySelector('#aqMobileToggle');if(!old)return;old.before(button);header.classList.add('aq-request-nav-active')}
-else header.append(button);
+if(main){const old=header.querySelector('#aqMobileToggle');if(!old)return;header.querySelector('.wrap.nav').append(button);header.classList.add('aq-request-nav-active')}
+else {
+ header.classList.add('aq-request-legal-header');
+ header.append(button);
+ const languageControl=header.querySelector('.language-control,.terms-language-control');
+ if(languageControl){const holder=document.createElement('div');holder.className='aq-request-drawer-language';holder.append(languageControl);drawer.append(holder)}
+}
 function refresh(){
  const w=words();button.setAttribute('aria-label',w[0]);drawer.dir=lang()==='ar'?'rtl':'ltr';drawer.querySelector('strong').textContent=w[0];drawer.querySelector('button').setAttribute('aria-label',w[1]);
  const nav=drawer.querySelector('nav');nav.replaceChildren();
@@ -38,5 +43,5 @@ button.addEventListener('click',()=>{refresh();drawer.showModal();button.setAttr
 drawer.querySelector('button').addEventListener('click',()=>drawer.close());
 drawer.addEventListener('click',e=>{if(e.target===drawer)drawer.close()});
 drawer.addEventListener('close',()=>{button.setAttribute('aria-expanded','false');button.focus({preventScroll:true})});
-document.getElementById('langSelect')?.addEventListener('change',refresh);window.addEventListener('hashchange',refresh);refresh();
+['langSelect','language','lang'].forEach(id=>document.getElementById(id)?.addEventListener('change',refresh));window.addEventListener('hashchange',refresh);refresh();
 })();
