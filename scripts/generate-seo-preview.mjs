@@ -28,7 +28,7 @@ await mkdir(out + '/articles', { recursive:true });
 let rows = [], offset = 0;
 while (true) {
   const url = new URL('/rest/v1/articles',base);
-  url.searchParams.set('select','id,title,content,language,author_name,updated_at');
+  url.searchParams.set('select','id,title,content,language,author_name,updated_at,created_at,status,category,source_url,legal_area,legal_branch,legal_subject');
   url.searchParams.set('status','eq.published');
   url.searchParams.set('order','id.asc');
   url.searchParams.set('limit','500');
@@ -41,6 +41,7 @@ while (true) {
   if (page.length < 500) break;
   offset += page.length;
 }
+await writeFile(out+'/published-preview.json',JSON.stringify(rows.filter(a=>a.status==='published')),'utf8');
 const urls = ['https://aq-law.nl/','https://aq-law.nl/privacy-policy.html','https://aq-law.nl/general-conditions.html','https://aq-law.nl/public-law.html'];
 for (const a of rows) {
   if (!/^[1-9][0-9]*$/.test(String(a.id))) continue;

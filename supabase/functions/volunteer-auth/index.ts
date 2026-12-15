@@ -8,9 +8,10 @@ const ANON = publishableKeys.default ?? Deno.env.get("SUPABASE_ANON_KEY")!;
 const SECRET = secretKeys.default ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ADMIN_ID = "04a0788a-6043-4383-875e-8edd68c9adf3";
 const ORIGINS = new Set(["https://aq-law.nl", "https://www.aq-law.nl", "https://nagham2824.github.io"]);
+const previewOrigin = (origin: string | null) => !!origin && /^https:\/\/al-qanon-[a-z0-9-]+-mahmoodnagham1-8896\.vercel\.app$/.test(origin);
 
 const cors = (origin: string | null) => ({
-  "Access-Control-Allow-Origin": origin && ORIGINS.has(origin) ? origin : "https://aq-law.nl",
+  "Access-Control-Allow-Origin": origin && (ORIGINS.has(origin) || previewOrigin(origin)) ? origin : "https://aq-law.nl",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
@@ -151,6 +152,44 @@ Deno.serve(async (req: Request) => {
       }).eq("id", volunteer.id);
       await clearAuthAttempts([ipBucket, codeBucket]);
       return json({ session: signed.session, expiresAt: expires.toISOString(), displayName: volunteer.display_name, mustChangePassword: signed.user?.app_metadata?.must_change_password === true }, 200, origin);
+    }
+
+    if (action === "get_profile" || action === "update_profile") {
+      const user = await identify(token);
+      if (!user) return json({ error: "انتهت الجلسة. سجّل الدخول مجدداً." }, 401, origin);
+      const volunteer = await volunteerFor(user.id);
+      if (!volunteer || volunteer.status !== "active") return json({ error: "غير مصرح" }, 403, origin);
+      if (volunteer.session_expires_at && new Date(volunteer.session_expires_at).getTime() <= Date.now()) {
+        return json({ error: "انتهت الجلسة. سجّل الدخول مجدداً." }, 401, origin);
+      }
+      if (action === "get_profile") {
+        return json({ profile: {
+          display_name: volunteer.display_name ?? "",
+          bio: volunteer.bio ?? "",
+          preferred_language: volunteer.preferred_language ?? "ar",
+          avatar_path: volunteer.avatar_path ?? null,
+        } }, 200, origin);
+      }
+      const displayName = String(body.displayName ?? "").trim();
+      const bio = String(body.bio ?? "").trim();
+      const preferredLanguage = String(body.preferredLanguage ?? "ar");
+      const avatarPath = body.avatarPath === undefined ? volunteer.avatar_path : String(body.avatarPath);
+      if (!displayName || displayName.length > 100 || bio.length > 1000 ||
+          !["ar", "nl", "tr", "en"].includes(preferredLanguage)) {
+        return json({ error: "تحقق من الاسم والنبذة واللغة." }, 400, origin);
+      }
+      if (avatarPath && !new RegExp("^" + user.id.replaceAll("-", "\\-") + "/avatar\\.(png|jpg|webp)$").test(avatarPath)) {
+        return json({ error: "مسار الصورة غير صالح." }, 400, origin);
+      }
+      const { data, error } = await admin.from("volunteers").update({
+        display_name: displayName,
+        bio,
+        preferred_language: preferredLanguage,
+        avatar_path: avatarPath,
+        profile_updated_at: new Date().toISOString(),
+      }).eq("auth_user_id", user.id).select("display_name,bio,preferred_language,avatar_path").single();
+      if (error) throw error;
+      return json({ profile: data }, 200, origin);
     }
 
     if (action === "create_volunteer" || action === "set_volunteer_status" || action === "list_volunteers" || action === "reset_volunteer_password" || action === "reset_volunteer_code" || action === "delete_volunteer") {
