@@ -4,7 +4,7 @@ import { readdir, cp, mkdir, copyFile, readFile, writeFile } from 'node:fs/promi
 import { join } from 'node:path';
 const output='seo-deploy-preview';
 // Publish only browser-facing assets; never copy backend source, SQL, or build configs.
-const skip=new Set(['.git','.github','node_modules','scripts','seo-preview-output','seo-deploy-preview','supabase','api','wrangler.jsonc','vercel.json','README.md','CNAME']);
+const skip=new Set(['.git','.github','node_modules','scripts','seo-preview-output','seo-deploy-preview','supabase','api','wrangler.jsonc','vercel.json','README.md','CNAME','aq-worker.js','REQUESTED-FEATURES-REVIEW.md','WEB-PUSH-PREVIEW.md','package.json','package-lock.json']);
 await mkdir(output,{recursive:true});
 for(const entry of await readdir('.',{withFileTypes:true})){
   if(skip.has(entry.name)||entry.name.startsWith('.')) continue;
