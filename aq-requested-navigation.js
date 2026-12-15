@@ -2,10 +2,10 @@
 (()=>{
 'use strict';
 const labels={
-ar:['القائمة','إغلاق القائمة','الرئيسية','القانون العام','القانون الخاص','المقالات','مسرد المصطلحات','التنبيهات القانونية','حساب القارئ','تطوع معنا','من نحن','الأسئلة الشائعة','دخول المتطوعين','سياسة الخصوصية','الشروط العامة'],
-nl:['Menu','Menu sluiten','Home','Publiekrecht','Privaatrecht','Artikelen','Begrippenlijst','Juridische meldingen','Lezersaccount','Vrijwilligers','Over ons','Veelgestelde vragen','Vrijwilligerslogin','Privacybeleid','Algemene voorwaarden'],
-tr:['Menü','Menüyü kapat','Ana sayfa','Kamu hukuku','Özel hukuk','Makaleler','Terimler sözlüğü','Hukuki bildirimler','Okur hesabı','Gönüllü ol','Hakkımızda','Sık sorulan sorular','Gönüllü girişi','Gizlilik politikası','Genel şartlar'],
-en:['Menu','Close menu','Home','Public law','Private law','Articles','Legal glossary','Legal alerts','Reader account','Volunteer','About us','FAQ','Volunteer login','Privacy policy','General conditions']
+ar:['القائمة','إغلاق القائمة','الرئيسية','القانون العام','القانون الخاص','المقالات','مسرد المصطلحات','التنبيهات القانونية','حساب القارئ','تطوع معنا','من نحن','الأسئلة الشائعة','دخول الأعضاء','سياسة الخصوصية','الشروط العامة'],
+nl:['Menu','Menu sluiten','Home','Publiekrecht','Privaatrecht','Artikelen','Begrippenlijst','Juridische meldingen','Lezersaccount','Vrijwilligers','Over ons','Veelgestelde vragen','Ledenlogin','Privacybeleid','Algemene voorwaarden'],
+tr:['Menü','Menüyü kapat','Ana sayfa','Kamu hukuku','Özel hukuk','Makaleler','Terimler sözlüğü','Hukuki bildirimler','Okur hesabı','Gönüllü ol','Hakkımızda','Sık sorulan sorular','Üye girişi','Gizlilik politikası','Genel şartlar'],
+en:['Menu','Close menu','Home','Public law','Private law','Articles','Legal glossary','Legal alerts','Reader account','Volunteer','About us','FAQ','Member login','Privacy policy','General conditions']
 };
 const routes=['home','public-law','private-law','articles','glossary','newsletter','reader-account','volunteer','about','faq','volunteer-login','/privacy-policy.html','/general-conditions.html'];
 const main=!!document.getElementById('page-home');
@@ -22,14 +22,17 @@ if(main){const old=header.querySelector('#aqMobileToggle');if(!old)return;header
 else {
  header.classList.add('aq-request-legal-header');
  header.append(button);
- const languageControl=header.querySelector('.language-control,.terms-language-control');
- if(languageControl){const holder=document.createElement('div');holder.className='aq-request-drawer-language';holder.append(languageControl);drawer.append(holder)}
+}
+if(main){
+ const mobile=matchMedia('(max-width:900px)');
+ const placeMenu=()=>{if(mobile.matches){document.body.append(button);button.classList.add('aq-request-floating')}else{header.querySelector('.wrap.nav').append(button);button.classList.remove('aq-request-floating')}};
+ mobile.addEventListener('change',placeMenu);placeMenu();
 }
 function refresh(){
  const w=words();button.setAttribute('aria-label',w[0]);drawer.dir=lang()==='ar'?'rtl':'ltr';drawer.querySelector('strong').textContent=w[0];drawer.querySelector('button').setAttribute('aria-label',w[1]);
  const nav=drawer.querySelector('nav');nav.replaceChildren();
  routes.forEach((route,i)=>{
-  const a=document.createElement('a');a.textContent=w[i+2];
+  const a=document.createElement('a');a.textContent=w[i+2];if(route==='volunteer-login')a.classList.add('aq-request-member-link');
   a.href=route.startsWith('/')?route+'?lang='+lang():'/?lang='+lang()+'#'+route;
   const active=main?document.querySelector('.page.active')?.id==='page-'+route:location.pathname===route;
   if(active)a.setAttribute('aria-current','page');
