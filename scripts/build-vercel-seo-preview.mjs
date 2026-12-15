@@ -5,4 +5,5 @@ await import('./generate-seo-preview.mjs');
 await import('./apply-approved-article-logo.mjs');
 await import('./verify-seo-preview.mjs');
 await import('./assemble-seo-deploy-preview.mjs');
+await import('./apply-visual-theme.mjs');
 await import('./smoke-test-seo-preview.mjs');
