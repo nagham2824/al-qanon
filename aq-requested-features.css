@@ -207,34 +207,70 @@ footer.aq-legal-footer .aq-footer-logo{display:block;width:130px;height:auto;obj
 footer.aq-legal-footer .policy-footer-home{display:inline-flex;align-items:center;gap:8px;border:1px solid #d6ad6373;border-radius:8px;padding:8px 12px;color:#f7deb0;text-decoration:none}
 footer.aq-legal-footer .policy-footer-home svg{width:16px;height:16px;color:#e2b86d}
 @media(max-width:440px){footer.aq-legal-footer .policy-footer-inner{align-items:flex-start;flex-direction:column;gap:12px}}
-/* Reading pages use the site's navy headings and restrained gold accents. */
-#page-glossary .aq-feature-card,#page-reader-account .aq-feature-card{
- min-height:0!important;transform:none!important;box-sizing:border-box;background:#fff!important;
- border:1px solid #c5d0d8!important;border-block-start:2px solid #c9923e!important;
- box-shadow:0 8px 24px #102a4314!important;padding:clamp(20px,3vw,34px)!important;
- text-align:start!important
-}
-#page-glossary .aq-feature-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px!important}
-#page-glossary .aq-feature-item,#page-reader-account .aq-feature-item{
- display:block!important;width:auto!important;max-width:none!important;margin:0!important;
- background:#fff!important;border:1px solid #c5d0d8!important;border-inline-start:3px solid #c9923e!important;
- border-radius:10px!important;padding:16px!important;box-shadow:none!important;transform:none!important
-}
-#page-glossary .aq-feature-meta,#page-reader-account .aq-feature-meta{font-size:.88rem!important;color:#435766!important;line-height:1.6!important}
-#page-reader-account #aqReaderAuth,#page-reader-account #aqReaderProfile{max-width:600px;margin-inline:0!important}
-#page-reader-account .aq-feature-form{display:grid!important;width:100%;max-width:560px!important}
+
+/* Match the existing Legal Journal panel and article cards. */
+:is(#page-glossary,#page-reader-account) .aq-feature-card,
 #page-newsletter.aq-alert-page .aq-alert-card{
- box-sizing:border-box;width:min(1080px,calc(100% - 32px));margin:24px auto!important;
- background:#fff!important;border:1px solid #c5d0d8!important;border-block-start:2px solid #c9923e!important;
- border-radius:12px!important;box-shadow:0 8px 24px #102a4314;padding:clamp(20px,3vw,34px)!important;
+ box-sizing:border-box;background:#f8f6f0!important;color:var(--ink,#1c2b39);
+ border:1px solid rgba(201,146,62,.4)!important;border-radius:18px!important;
+ box-shadow:0 7px 22px rgba(16,42,67,.07)!important;
+ min-height:0!important;transform:none!important;padding:clamp(18px,3vw,28px)!important;
  text-align:start!important
 }
-#page-newsletter .aq-alert-title{justify-content:flex-start;direction:inherit}
-#page-newsletter .aq-alert-title h2{color:#172e42!important;font-size:clamp(1.65rem,4vw,2.4rem)!important}
-#page-newsletter .aq-alert-card p,#page-newsletter .aq-alert-card small{color:#435766!important;line-height:1.8!important}
+:is(#page-glossary,#page-reader-account,#page-newsletter) :is(h1,h2,h3){
+ font-family:inherit!important;color:#102a43!important;line-height:1.45!important;
+}
+:is(#page-glossary,#page-reader-account) .aq-feature-card>h1,
+#page-newsletter .aq-alert-title h2{
+ font-size:clamp(21px,2.4vw,31px)!important;margin:3px 0 8px!important
+}
+:is(#page-glossary,#page-reader-account,#page-newsletter) :is(p,label,small,input,select,textarea,button){
+ font-family:'Cairo',sans-serif!important
+}
+:is(#page-glossary,#page-reader-account,#page-newsletter) :is(p,small){
+ color:#435766;line-height:1.8!important
+}
+#page-glossary .aq-feature-list{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px!important;margin-block:18px 0
+}
+:is(#page-glossary,#page-reader-account) .aq-feature-item{
+ display:block!important;width:auto!important;max-width:none!important;margin:0!important;
+ background:#fff!important;border:1px solid rgba(16,42,67,.1)!important;
+ border-radius:17px!important;padding:clamp(14px,2vw,22px)!important;
+ box-shadow:0 7px 22px rgba(16,42,67,.05)!important;transform:none!important;text-align:start!important
+}
+:is(#page-glossary,#page-reader-account) :is(input,select,textarea){
+ box-sizing:border-box;display:block;width:100%!important;max-width:100%;min-width:0;
+ min-height:44px;background:#fff;color:#102a43;border:1px solid rgba(16,42,67,.24);
+ border-radius:10px;padding:8px 12px;text-align:start
+}
+:is(#page-glossary,#page-reader-account) label{
+ display:block;text-align:start!important;font-weight:700;color:#102a43;margin-block:0 6px
+}
+#page-reader-account .aq-feature-card>section,
+#page-reader-account :is(#aqReaderAuth,#aqReaderProfile){
+ border-top:1px solid rgba(201,146,62,.4);padding-block-start:18px;margin-block-start:20px
+}
+#page-reader-account :is(#aqReaderAuth,#aqReaderProfile){max-width:600px;margin-inline:0!important}
+#page-reader-account .aq-feature-form{display:grid!important;width:100%;max-width:560px;gap:8px}
+#page-newsletter.aq-alert-page .aq-alert-card{
+ width:min(1080px,calc(100% - 32px));margin:24px auto!important
+}
+:is(#page-glossary,#page-reader-account,#page-newsletter) :focus-visible{
+ outline:2px solid #c9923e;outline-offset:3px
+}
 @media(max-width:600px){
  #page-glossary .aq-feature-list{grid-template-columns:1fr!important}
- #page-glossary .aq-feature-card,#page-reader-account .aq-feature-card{padding:18px!important}
- #page-newsletter.aq-alert-page .aq-alert-card{width:calc(100% - 24px);margin:16px auto!important;padding:18px!important}
+ #page-newsletter.aq-alert-page .aq-alert-card{width:calc(100% - 24px);margin:16px auto!important}
  #page-newsletter .aq-alert-actions,#page-newsletter .aq-alert-actions button{width:100%}
+}
+/* The supplied courthouse photograph keeps the existing hero and text layout. */
+#page-home .aq-hero-visual img{object-position:left center!important}
+#page-home .aq-hero-visual::after{
+ background:linear-gradient(90deg,rgba(11,32,51,.08),transparent 40%,rgba(11,32,51,.22) 70%,rgba(11,32,51,.34)),
+ linear-gradient(0deg,rgba(11,32,51,.28),transparent 35%)!important
+}
+@media(max-width:900px){
+ #page-home .aq-hero-visual img{object-position:24% center!important}
+ #page-home .aq-hero-visual::after{background:linear-gradient(0deg,rgba(11,32,51,.52),rgba(11,32,51,.65) 65%,rgba(11,32,51,.42))!important}
 }
