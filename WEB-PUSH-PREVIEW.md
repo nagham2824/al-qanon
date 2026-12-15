@@ -1,0 +1,3 @@
+# Legal alerts setup
+
+Use an isolated staging Supabase project for integration. Review migrations before applying them. Configure AQ_PUSH_ENABLED, AQ_PUSH_SUPABASE_URL, AQ_PUSH_SERVICE_ROLE_KEY, AQ_PUSH_VAPID_PUBLIC, AQ_PUSH_VAPID_PRIVATE, AQ_PUSH_VAPID_SUBJECT, AQ_PUSH_ORIGIN and AQ_PUSH_ADMIN_ID as server variables. Keep private keys and the service role key off the client. Preview delivery is disabled. Production delivery additionally requires AQ_PUSH_SEND_ENABLED=true and explicit administrator confirmation. Review retention and privacy disclosures before activation. A durable queue is required for large audiences.

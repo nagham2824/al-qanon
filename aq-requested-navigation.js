@@ -1,0 +1,42 @@
+/* Add a side navigation without replacing the site's visual identity. */
+(()=>{
+'use strict';
+const labels={
+ar:['القائمة','إغلاق القائمة','الرئيسية','القانون العام','القانون الخاص','المقالات','مسرد المصطلحات','التنبيهات القانونية','حساب القارئ','تطوع معنا','من نحن','الأسئلة الشائعة','دخول المتطوعين','سياسة الخصوصية','الشروط العامة'],
+nl:['Menu','Menu sluiten','Home','Publiekrecht','Privaatrecht','Artikelen','Begrippenlijst','Juridische meldingen','Lezersaccount','Vrijwilligers','Over ons','Veelgestelde vragen','Vrijwilligerslogin','Privacybeleid','Algemene voorwaarden'],
+tr:['Menü','Menüyü kapat','Ana sayfa','Kamu hukuku','Özel hukuk','Makaleler','Terimler sözlüğü','Hukuki bildirimler','Okur hesabı','Gönüllü ol','Hakkımızda','Sık sorulan sorular','Gönüllü girişi','Gizlilik politikası','Genel şartlar'],
+en:['Menu','Close menu','Home','Public law','Private law','Articles','Legal glossary','Legal alerts','Reader account','Volunteer','About us','FAQ','Volunteer login','Privacy policy','General conditions']
+};
+const routes=['home','public-law','private-law','articles','glossary','newsletter','reader-account','volunteer','about','faq','volunteer-login','/privacy-policy.html','/general-conditions.html'];
+const main=!!document.getElementById('page-home');
+const header=document.querySelector('header.aq-reference-header')||document.querySelector('body > header');
+if(!header)return;
+const lang=()=>document.getElementById('langSelect')?.value||new URLSearchParams(location.search).get('lang')||document.documentElement.lang||'ar';
+const words=()=>labels[lang()]||labels.ar;
+const button=document.createElement('button');button.type='button';button.className='aq-request-menu';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','aqRequestDrawer');button.setAttribute('aria-expanded','false');
+button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>';
+const drawer=document.createElement('dialog');drawer.id='aqRequestDrawer';drawer.className='aq-request-drawer';drawer.setAttribute('aria-labelledby','aqRequestDrawerTitle');
+drawer.innerHTML='<div class="aq-request-drawer-head"><strong id="aqRequestDrawerTitle"></strong><button type="button" class="aq-request-close">×</button></div><nav></nav>';
+document.body.append(drawer);
+if(main){const old=header.querySelector('#aqMobileToggle');if(!old)return;old.before(button);header.classList.add('aq-request-nav-active')}
+else header.append(button);
+function refresh(){
+ const w=words();button.setAttribute('aria-label',w[0]);drawer.dir=lang()==='ar'?'rtl':'ltr';drawer.querySelector('strong').textContent=w[0];drawer.querySelector('button').setAttribute('aria-label',w[1]);
+ const nav=drawer.querySelector('nav');nav.replaceChildren();
+ routes.forEach((route,i)=>{
+  const a=document.createElement('a');a.textContent=w[i+2];
+  a.href=route.startsWith('/')?route+'?lang='+lang():'/?lang='+lang()+'#'+route;
+  const active=main?document.querySelector('.page.active')?.id==='page-'+route:location.pathname===route;
+  if(active)a.setAttribute('aria-current','page');
+  a.addEventListener('click',e=>{
+   drawer.close();
+   if(main&&!route.startsWith('/')&&typeof showPage==='function'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();showPage(route);refresh()}
+  });nav.append(a);
+ });
+}
+button.addEventListener('click',()=>{refresh();drawer.showModal();button.setAttribute('aria-expanded','true')});
+drawer.querySelector('button').addEventListener('click',()=>drawer.close());
+drawer.addEventListener('click',e=>{if(e.target===drawer)drawer.close()});
+drawer.addEventListener('close',()=>{button.setAttribute('aria-expanded','false');button.focus({preventScroll:true})});
+document.getElementById('langSelect')?.addEventListener('change',refresh);window.addEventListener('hashchange',refresh);refresh();
+})();
