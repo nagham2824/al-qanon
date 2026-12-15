@@ -274,3 +274,44 @@ footer.aq-legal-footer .policy-footer-home svg{width:16px;height:16px;color:#e2b
  #page-home .aq-hero-visual img{object-position:24% center!important}
  #page-home .aq-hero-visual::after{background:linear-gradient(0deg,rgba(11,32,51,.52),rgba(11,32,51,.65) 65%,rgba(11,32,51,.42))!important}
 }
+
+/* Remove the extra strip above the homepage hero. */
+#main #page-home .aq-hero{padding-block-start:0!important;margin-block-start:0!important}
+#main :is(#page-glossary,#page-reader-account,#page-newsletter){margin-block-start:12px!important}
+/* Use the site's gold on navy for the three feature headings. */
+#main :is(#page-glossary,#page-reader-account) .aq-feature-card>h1,
+#main #page-newsletter .aq-alert-title{
+ box-sizing:border-box;background:#163758!important;color:#f8dfab!important;
+ border-inline-start:3px solid #c9923e;border-radius:8px;
+ padding:10px 16px!important;margin:0 0 16px!important;text-align:start!important
+}
+#main #page-newsletter .aq-alert-title h2{
+ color:#f8dfab!important;margin:0!important;padding:0!important;background:none!important
+}
+#main #page-newsletter .aq-alert-title svg{color:#d9ab59!important}
+#main :is(#page-glossary,#page-reader-account,#page-newsletter) :is(h2,h3){
+ color:#946522!important
+}
+#main #page-newsletter .aq-alert-title h2{color:#f8dfab!important}
+#main :is(#page-glossary,#page-reader-account,#page-newsletter) :is(p,label,small){
+ color:#1c2b39!important
+}
+#main :is(#page-glossary,#page-reader-account,#page-newsletter) :is(h1,h2,h3){
+ font-family:inherit!important
+}
+@media(max-width:900px){
+ body[data-aq-direction] .aq-request-menu.aq-request-floating{
+  top:calc(18px + env(safe-area-inset-top,0px))!important;bottom:auto!important
+ }
+ body[data-aq-direction] .aq-request-legal-floating{
+  top:calc(10px + env(safe-area-inset-top,0px))!important
+ }
+ body[data-aq-direction] .aq-request-drawer{
+  inset-block-start:calc(66px + env(safe-area-inset-top,0px))!important
+ }
+}
+
+@media(max-width:900px){
+ body[data-aq-direction] header.aq-request-legal-header{height:68px!important;min-height:68px!important}
+ body[data-aq-direction] .aq-request-legal-floating{top:calc(14px + env(safe-area-inset-top,0px))!important}
+}
