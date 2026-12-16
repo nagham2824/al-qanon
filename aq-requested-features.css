@@ -352,3 +352,32 @@ footer.aq-legal-footer .policy-footer-home svg{width:16px;height:16px;color:#e2b
 .aq-alert-card :is(.aq-alert-lead,small){color:#435766!important}
 .aq-alert-card [role=status]{color:#8e662c;line-height:1.75}
 .aq-alert-card button:disabled{opacity:.62;cursor:not-allowed}
+
+
+/* AQ visual polish: readable middle-size type and an alert card that belongs on its own page. */
+#page-home .aq-alert-card{display:none!important}
+#page-newsletter .aq-alert-card{background:#f8f6f0!important;color:#102a43!important;border:1px solid rgba(201,146,62,.55)!important;border-radius:16px!important;box-shadow:0 8px 24px rgba(16,42,67,.09)!important}
+#page-newsletter .aq-alert-card .aq-alert-title{color:#102a43!important}
+#page-newsletter .aq-alert-card .aq-alert-title h2{color:#102a43!important}
+#page-newsletter .aq-alert-card :is(.aq-alert-lead,small){color:#435766!important}
+#page-newsletter .aq-alert-card button{background:#102a43!important;color:#f5dfb1!important;border:1px solid #c9923e!important}
+#page-home .aq-reference-stat b{font-size:clamp(27px,2vw,30px)!important;font-weight:500!important}
+#page-home .aq-reference-stat span{font-size:clamp(16px,1.2vw,18px)!important;line-height:1.55!important}
+#page-home .aq-section-head>span{font-size:13px!important}
+#page-home .section-title{font-size:clamp(30px,2.5vw,36px)!important;line-height:1.38!important}
+#page-home .aq-section-head p{font-size:clamp(17px,1.3vw,19px)!important;line-height:1.85!important}
+#page-home .card h3{font-size:19px!important;line-height:1.5!important}
+#page-home .card p{font-size:16px!important;line-height:1.8!important}
+#page-home .card .btn{font-size:15px!important}
+.aq-feature-card strong{font-size:16px!important}
+.aq-feature-card small{font-size:14px!important;line-height:1.7!important}
+@media(max-width:720px){
+ #page-home .aq-reference-stat b{font-size:26px!important}
+ #page-home .aq-reference-stat span{font-size:16px!important}
+ #page-home .section-title{font-size:clamp(29px,7vw,34px)!important}
+ #page-home .aq-section-head p{font-size:17px!important}
+ #page-home .card h3{font-size:18px!important}
+ #page-home .card p{font-size:16px!important}
+ .aq-feature-card strong{font-size:16px!important}
+ .aq-feature-card small{font-size:14px!important}
+}
