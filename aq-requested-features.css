@@ -315,3 +315,29 @@ footer.aq-legal-footer .policy-footer-home svg{width:16px;height:16px;color:#e2b
  body[data-aq-direction] header.aq-request-legal-header{height:68px!important;min-height:68px!important}
  body[data-aq-direction] .aq-request-legal-floating{top:calc(14px + env(safe-area-inset-top,0px))!important}
 }
+
+
+/* Readable, balanced type scale for the homepage */
+#page-home .aq-reference-stats-grid{padding-block:20px}
+#page-home .aq-reference-stat{gap:12px;padding-inline:clamp(12px,1.8vw,22px)}
+#page-home .aq-reference-stat b{font-size:clamp(22px,1.8vw,26px);line-height:1.2;font-weight:400}
+#page-home .aq-reference-stat span{font-size:clamp(13px,1.05vw,15px);line-height:1.7;font-weight:600}
+#page-home .aq-section-head>span{font-size:12px;line-height:1.6}
+#page-home .section-title{font-size:clamp(26px,2.2vw,31px);line-height:1.45}
+#page-home .aq-section-head p{font-size:clamp(15px,1.2vw,17px);line-height:1.85}
+#page-home .card h3{font-size:16px;line-height:1.55}
+#page-home .card p{font-size:14px;line-height:1.85}
+#page-home .card .btn{font-size:13px}
+.aq-feature-card strong{font-size:clamp(15px,1.15vw,17px)}
+.aq-feature-card small{font-size:clamp(12px,.95vw,14px);line-height:1.7}
+@media(max-width:720px){
+ #page-home .aq-reference-stats-grid{padding-block:8px}
+ #page-home .aq-reference-stat{padding-block:11px}
+ #page-home .aq-reference-stat b{font-size:24px}
+ #page-home .aq-reference-stat span{font-size:14px}
+ #page-home .aq-section-head p{font-size:16px}
+ #page-home .card h3{font-size:15px}
+ #page-home .card p{font-size:14px}
+ .aq-feature-card strong{font-size:15px}
+ .aq-feature-card small{font-size:12px}
+}
