@@ -16,7 +16,7 @@ const api=async(body,token)=>{
  const d=await r.json();if(!r.ok)throw Error(d.error||'Push request failed');return d;
 };
 const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));
-let registration=null,subscription=null,enabled=false,busy=false,configuration=null;
+let registration=null,subscription=null,enabled=false,busy=false,configuration={enabled:false,publicKey:null};
 const supported=()=>isSecureContext&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 async function sync(){
  if(!supported())return;
@@ -30,8 +30,11 @@ function draw(){
  document.querySelectorAll('a[href="#newsletter"],a[href*="#newsletter"] .aq-home-cta-label').forEach(a=>{a.textContent=t()[0]});
  for(const card of cards){
   card.querySelector('h2 span').textContent=t()[0];card.querySelector('.aq-alert-lead').textContent=t()[1];
-  card.querySelector('button').textContent=t()[enabled?4:2];
+  const button=card.querySelector('button'),status=card.querySelector('[role=status]');
+  button.textContent=t()[enabled?4:2];
+  button.disabled=!enabled&&(!supported()||!configuration.enabled);
   card.querySelector('.aq-alert-state').textContent=enabled?t()[3]:'';
+  status.textContent=enabled?'':!supported()?t()[6]:!configuration.enabled?t()[7]:'';
   card.querySelector('small').textContent=t()[9];
  }
 }
@@ -66,14 +69,13 @@ function card(){
  el.innerHTML='<div><div class="aq-alert-title"><h2><span></span></h2>'+bell+'</div><p class="aq-alert-lead"></p><small></small></div><div class="aq-alert-actions"><button type="button"></button><span class="aq-alert-state"></span><span role="status" aria-live="polite"></span></div>';
  el.querySelector('button').addEventListener('click',()=>toggle(el));cards.push(el);return el;
 }
-const home=document.querySelector('#page-home .aq-latest');if(home)home.after(card());
 const page=document.getElementById('page-newsletter');
 if(page){page.replaceChildren(card());page.classList.add('aq-alert-page')}
 
 draw();
 document.getElementById('langSelect')?.addEventListener('change',()=>{cards.forEach(c=>c.querySelector('[role=status]').textContent='');draw()});
 sync().catch(()=>{});
-if(supported())api({action:'config'}).then(d=>configuration=d).catch(()=>{});
+if(supported())api({action:'config'}).then(d=>{configuration=d;draw()}).catch(()=>{configuration={enabled:false,publicKey:null};draw()});
 if(!page)return;
 // Admin controls use the existing authenticated administrator session.
 const adminCopy={
