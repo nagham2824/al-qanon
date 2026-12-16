@@ -341,3 +341,14 @@ footer.aq-legal-footer .policy-footer-home svg{width:16px;height:16px;color:#e2b
  .aq-feature-card strong{font-size:15px}
  .aq-feature-card small{font-size:12px}
 }
+
+/* Warm the legal alerts card to match AQ navy, gold and ivory. */
+.aq-alert-card{
+ background:#f8f6f0!important;color:#172e42!important;
+ border:1px solid rgba(201,146,62,.45)!important;
+ box-shadow:0 7px 22px rgba(16,42,67,.07)!important
+}
+.aq-alert-card .aq-alert-title{color:#102a43}
+.aq-alert-card :is(.aq-alert-lead,small){color:#435766!important}
+.aq-alert-card [role=status]{color:#8e662c;line-height:1.75}
+.aq-alert-card button:disabled{opacity:.62;cursor:not-allowed}
