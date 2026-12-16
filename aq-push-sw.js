@@ -1,3 +1,7 @@
+// Activate updates immediately so phones do not keep an old push handler.
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
+
 // Only display notifications pointing to the same site.
 self.addEventListener('push',event=>{
  let data;try{data=event.data?.json()}catch{return}
