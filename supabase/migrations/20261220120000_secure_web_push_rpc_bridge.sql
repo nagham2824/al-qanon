@@ -22,7 +22,7 @@ alter table public.web_push_dispatches enable row level security;
 alter table public.web_push_rate_windows enable row level security;
 revoke all on public.web_push_subscriptions, public.web_push_dispatches, public.web_push_rate_windows from public, anon, authenticated;
 grant all on public.web_push_subscriptions, public.web_push_dispatches, public.web_push_rate_windows to service_role;
-do $ begin if to_regprocedure('public.web_push_allow_request(text,integer)') is not null then execute 'revoke execute on function public.web_push_allow_request(text,integer) from public,anon,authenticated'; end if; end $;
+do $block$ begin if to_regprocedure('public.web_push_allow_request(text,integer)') is not null then execute 'revoke execute on function public.web_push_allow_request(text,integer) from public,anon,authenticated'; end if; end $block$;
 create table if not exists private.web_push_settings (
  singleton boolean primary key default true check(singleton),
  token_hash text,
