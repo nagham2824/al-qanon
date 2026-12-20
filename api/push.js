@@ -37,16 +37,18 @@ function validAlert(b){
  if(!title||title.length>120||!/^\/(?:articles\/[0-9]+\.html|\?lang=(?:ar|nl|tr|en)#articles\?article=[0-9]+)$/.test(path))return null;
  return {title,path};
 }
+async function publicConfig(){
+ if(!configured())return {enabled:false,publicKey:null,previewTestEnabled:false};
+ try{const ready=await rpc('web_push_ready',{});return {enabled:ready===true,publicKey:ready===true?env.AQ_PUSH_VAPID_PUBLIC:null,previewTestEnabled:ready===true&&env.VERCEL_ENV==='preview'&&env.AQ_PUSH_PREVIEW_TEST_ENABLED==='true'}}
+ catch{return {enabled:false,publicKey:null,previewTestEnabled:false}}
+}
 module.exports=async function handler(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
+ if(req.method==='GET'&&req.query?.action==='config')return res.status(200).json(await publicConfig());
  if(req.method!=='POST')return res.status(405).json({error:'Method not allowed'});
  if(!originAllowed(req))return res.status(403).json({error:'Origin rejected'});
  const b=req.body&&typeof req.body==='object'?req.body:{};
- if(b.action==='config'){
-  if(!configured())return res.status(200).json({enabled:false,publicKey:null,previewTestEnabled:false});
-  try{const ready=await rpc('web_push_ready',{});return res.status(200).json({enabled:ready===true,publicKey:ready===true?env.AQ_PUSH_VAPID_PUBLIC:null,previewTestEnabled:ready===true&&env.VERCEL_ENV==='preview'&&env.AQ_PUSH_PREVIEW_TEST_ENABLED==='true'})}
-  catch{return res.status(200).json({enabled:false,publicKey:null,previewTestEnabled:false})}
- }
+ if(b.action==='config')return res.status(200).json(await publicConfig());
  if(!configured())return res.status(503).json({error:'Push is not configured'});
  try{
   const ip=String(req.headers['x-forwarded-for']||req.socket?.remoteAddress||'unknown').split(',')[0].trim();
