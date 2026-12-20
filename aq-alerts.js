@@ -2,10 +2,10 @@
 (()=>{
 'use strict';
 const copy={
- ar:['التنبيهات القانونية','فعّل التنبيهات ليصلك إشعار عند نشر مقالات وتحديثات قانونية جديدة.','تفعيل التنبيهات','التنبيهات مفعّلة','إيقاف التنبيهات','لم يتم تفعيل التنبيهات. يمكنك مراجعة إعدادات الإشعارات في متصفحك.','متصفحك لا يدعم تنبيهات الموقع حالياً.','خدمة التنبيهات غير مهيأة حالياً. لم يتم تفعيلها.','تعذر إكمال العملية. حاولي مجدداً.','تحتاج التنبيهات إلى اتصال آمن ومتصفح يدعم Web Push. على iPhone قد يلزم إضافة الموقع إلى الشاشة الرئيسية.','عنوان التنبيه','رابط المقال داخل المنصة','معاينة التنبيه','الإرسال العام غير مفعّل في المعاينة.'],
- nl:['Juridische meldingen','Ontvang een melding bij nieuwe artikelen en juridische updates.','Meldingen activeren','Meldingen actief','Meldingen uitschakelen','Meldingen zijn niet geactiveerd. Controleer uw browserinstellingen.','Uw browser ondersteunt deze meldingen momenteel niet.','De meldingsdienst is nog niet ingesteld.','De bewerking is mislukt. Probeer het opnieuw.','Vereist een veilige verbinding en Web Push. Op iPhone kan toevoegen aan het beginscherm nodig zijn.','Titel van melding','Interne artikellink','Melding vooraf bekijken','Verzending is uitgeschakeld in de preview.'],
- en:['Legal alerts','Enable alerts for new articles and legal updates.','Enable alerts','Alerts enabled','Disable alerts','Alerts were not enabled. Check your browser notification settings.','Your browser does not currently support site alerts.','The alert service is not configured. Alerts are not enabled.','The operation could not be completed. Try again.','Requires a secure connection and Web Push support. On iPhone, adding the site to the Home Screen may be required.','Alert title','Internal article link','Preview alert','Sending is disabled in this preview.'],
- tr:['Hukuki bildirimler','Yeni makaleler ve hukuki güncellemeler için bildirimleri açın.','Bildirimleri aç','Bildirimler açık','Bildirimleri kapat','Bildirimler açılmadı. Tarayıcı ayarlarınızı kontrol edin.','Tarayıcınız şu anda site bildirimlerini desteklemiyor.','Bildirim hizmeti yapılandırılmadı.','İşlem tamamlanamadı. Tekrar deneyin.','Güvenli bağlantı ve Web Push desteği gerekir. iPhone’da siteyi ana ekrana eklemek gerekebilir.','Bildirim başlığı','Site içi makale bağlantısı','Bildirimi önizle','Önizlemede gönderim kapalıdır.']
+ ar:['التنبيهات القانونية','فعّل التنبيهات ليصلك إشعار عند نشر مقالات وتحديثات قانونية جديدة.','تفعيل التنبيهات','التنبيهات مفعّلة','إيقاف التنبيهات','لم يتم تفعيل التنبيهات. يمكنك مراجعة إعدادات الإشعارات في متصفحك.','متصفحك لا يدعم تنبيهات الموقع حالياً.','خدمة التنبيهات غير مهيأة حالياً. لم يتم تفعيلها.','تعذر إكمال العملية. حاولي مجدداً.','تحتاج التنبيهات إلى اتصال آمن ومتصفح يدعم Web Push. على iPhone قد يلزم إضافة الموقع إلى الشاشة الرئيسية.','عنوان التنبيه','رابط المقال داخل المنصة','معاينة التنبيه','الإرسال العام غير مفعّل في المعاينة.','إرسال تنبيه تجريبي لهذا الجهاز','وصل التنبيه التجريبي لهذا الجهاز.','اختبار تنبيهات AQ'],
+ nl:['Juridische meldingen','Ontvang een melding bij nieuwe artikelen en juridische updates.','Meldingen activeren','Meldingen actief','Meldingen uitschakelen','Meldingen zijn niet geactiveerd. Controleer uw browserinstellingen.','Uw browser ondersteunt deze meldingen momenteel niet.','De meldingsdienst is nog niet ingesteld.','De bewerking is mislukt. Probeer het opnieuw.','Vereist een veilige verbinding en Web Push. Op iPhone kan toevoegen aan het beginscherm nodig zijn.','Titel van melding','Interne artikellink','Melding vooraf bekijken','Verzending is uitgeschakeld in de preview.','Stuur een testmelding naar dit apparaat','Testmelding verzonden naar dit apparaat.','AQ-melding testen'],
+ en:['Legal alerts','Enable alerts for new articles and legal updates.','Enable alerts','Alerts enabled','Disable alerts','Alerts were not enabled. Check your browser notification settings.','Your browser does not currently support site alerts.','The alert service is not configured. Alerts are not enabled.','The operation could not be completed. Try again.','Requires a secure connection and Web Push support. On iPhone, adding the site to the Home Screen may be required.','Alert title','Internal article link','Preview alert','Sending is disabled in this preview.','Send a test alert to this device','Test alert sent to this device.','AQ alert test'],
+ tr:['Hukuki bildirimler','Yeni makaleler ve hukuki güncellemeler için bildirimleri açın.','Bildirimleri aç','Bildirimler açık','Bildirimleri kapat','Bildirimler açılmadı. Tarayıcı ayarlarınızı kontrol edin.','Tarayıcınız şu anda site bildirimlerini desteklemiyor.','Bildirim hizmeti yapılandırılmadı.','İşlem tamamlanamadı. Tekrar deneyin.','Güvenli bağlantı ve Web Push desteği gerekir. iPhone’da siteyi ana ekrana eklemek gerekebilir.','Bildirim başlığı','Site içi makale bağlantısı','Bildirimi önizle','Önizlemede gönderim kapalıdır.','Bu cihaza test bildirimi gönder','Test bildirimi bu cihaza gönderildi.','AQ bildirim testi']
 };
 const lang=()=>document.getElementById('langSelect')?.value||document.documentElement.lang||'ar';
 const t=()=>copy[lang()]||copy.ar;
@@ -34,6 +34,7 @@ function draw(){
   button.textContent=t()[enabled?4:2];
   button.disabled=!enabled&&(!supported()||!configuration.enabled);
   card.querySelector('.aq-alert-state').textContent=enabled?t()[3]:'';
+  const testButton=card.querySelector('.aq-alert-test');testButton.hidden=!(enabled&&configuration.previewTestEnabled===true);testButton.textContent=t()[14];
   status.textContent=enabled?'':!supported()?t()[6]:!configuration.enabled?t()[7]:'';
   card.querySelector('small').textContent=t()[9];
  }
@@ -64,10 +65,15 @@ async function toggle(card){
  }catch{status.textContent=t()[8]}
  finally{busy=false}
 }
+async function testSend(card){
+ if(busy||!subscription)return;busy=true;const status=card.querySelector('[role=status]');status.textContent='';
+ try{const result=await api({action:'test-send',subscription:subscription.toJSON(),token:localStorage.getItem(key),title:t()[16],path:'/articles/1.html'});status.textContent=result.delivered===1?t()[15]:t()[8]}
+ catch{status.textContent=t()[8]}finally{busy=false}
+}
 function card(){
  const el=document.createElement('section');el.className='aq-alert-card';
- el.innerHTML='<div><div class="aq-alert-title"><h2><span></span></h2>'+bell+'</div><p class="aq-alert-lead"></p><small></small></div><div class="aq-alert-actions"><button type="button"></button><span class="aq-alert-state"></span><span role="status" aria-live="polite"></span></div>';
- el.querySelector('button').addEventListener('click',()=>toggle(el));cards.push(el);return el;
+ el.innerHTML='<div><div class="aq-alert-title"><h2><span></span></h2>'+bell+'</div><p class="aq-alert-lead"></p><small></small></div><div class="aq-alert-actions"><button class="aq-alert-toggle" type="button"></button><button class="aq-alert-test hidden" type="button"></button><span class="aq-alert-state"></span><span role="status" aria-live="polite"></span></div>';
+ el.querySelector('.aq-alert-toggle').addEventListener('click',()=>toggle(el));el.querySelector('.aq-alert-test').addEventListener('click',()=>testSend(el));cards.push(el);return el;
 }
 const page=document.getElementById('page-newsletter');
 if(page){page.replaceChildren(card());page.classList.add('aq-alert-page')}

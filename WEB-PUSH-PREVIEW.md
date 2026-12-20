@@ -1,3 +1,19 @@
-# Legal alerts setup
+# AQ legal alerts
 
-Use an isolated staging Supabase project for integration. Review migrations before applying them. Configure AQ_PUSH_ENABLED, AQ_PUSH_SUPABASE_URL, AQ_PUSH_SERVICE_ROLE_KEY, AQ_PUSH_VAPID_PUBLIC, AQ_PUSH_VAPID_PRIVATE, AQ_PUSH_VAPID_SUBJECT, AQ_PUSH_ORIGIN and AQ_PUSH_ADMIN_ID as server variables. Keep private keys and the service role key off the client. Preview delivery is disabled. Production delivery additionally requires AQ_PUSH_SEND_ENABLED=true and explicit administrator confirmation. Review retention and privacy disclosures before activation. A durable queue is required for large audiences.
+This integration uses separate Supabase projects for preview and production. The database is accessed through token-checked RPCs; the Supabase service-role key is not stored in Vercel.
+
+Preview:
+- Browser consent creates a subscription in the isolated preview database.
+- A subscribed device may send a test alert only to its own subscription.
+- Preview deployments cannot send a broadcast.
+- The production admin auth project is used only to validate the existing administrator session.
+
+Production:
+- Public subscriptions are stored only after browser consent.
+- Broadcast delivery is limited to the configured administrator and published articles.
+- The server-side VAPID private key and database bridge token are encrypted Vercel variables.
+
+User controls and privacy:
+- The visitor can unsubscribe from the same alerts page.
+- Push endpoints and authentication material stay server-side; only a one-way endpoint hash and consent language are indexed.
+- The preview deployment is the first acceptance target before production activation.
