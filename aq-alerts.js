@@ -11,8 +11,9 @@ const lang=()=>document.getElementById('langSelect')?.value||document.documentEl
 const t=()=>copy[lang()]||copy.ar;
 const bell='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 20a2 2 0 0 0 4 0"/></svg>';
 const key='aq-web-push-unsubscribe';
+const apiBase='https://al-qanon.vercel.app';
 const api=async(body,token)=>{
- const r=await fetch('/api/push',{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
+ const r=await fetch(apiBase+'/api/push',{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
  const d=await r.json();if(!r.ok)throw Error(d.error||'Push request failed');return d;
 };
 const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));
