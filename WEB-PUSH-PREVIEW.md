@@ -2,6 +2,10 @@
 
 This integration uses separate Supabase projects for preview and production. The database is accessed through token-checked RPCs; the Supabase service-role key is not stored in Vercel.
 
+API routing:
+- The GitHub Pages front end calls the Vercel API origin directly; it does not call `/api/push` on the static site.
+- The Vercel API returns CORS headers only to the exact production origin or a Vercel preview origin.
+
 Preview:
 - Browser consent creates a subscription in the isolated preview database.
 - A subscribed device may send a test alert only to its own subscription.
