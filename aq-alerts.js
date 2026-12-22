@@ -11,8 +11,10 @@ const lang=()=>document.getElementById('langSelect')?.value||document.documentEl
 const t=()=>copy[lang()]||copy.ar;
 const bell='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 20a2 2 0 0 0 4 0"/></svg>';
 const key='aq-web-push-unsubscribe';
-const apiBase='https://api.aq-law.nl';
+const isolatedPreview=location.hostname.endsWith('.vercel.app');
+const apiBase=isolatedPreview?null:'https://api.aq-law.nl';
 const api=async(body,token)=>{
+ if(!apiBase)throw Error('Live push is disabled in this preview.');
  const r=await fetch(apiBase+'/api/push',{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
  const d=await r.json();if(!r.ok)throw Error(d.error||'Push request failed');return d;
 };
@@ -82,7 +84,7 @@ if(page){page.replaceChildren(card());page.classList.add('aq-alert-page')}
 draw();
 document.getElementById('langSelect')?.addEventListener('change',()=>{cards.forEach(c=>c.querySelector('[role=status]').textContent='');draw()});
 sync().catch(()=>{});
-if(supported())api({action:'config'}).then(d=>{configuration=d;draw()}).catch(()=>{configuration={enabled:false,publicKey:null};draw()});
+if(supported()&&!isolatedPreview)api({action:'config'}).then(d=>{configuration=d;draw()}).catch(()=>{configuration={enabled:false,publicKey:null};draw()});
 if(!page)return;
 // Admin controls use the existing authenticated administrator session.
 const adminCopy={
@@ -101,7 +103,7 @@ function mount(root){
  form.onsubmit=async e=>{
   e.preventDefault();status.textContent='';preview.textContent='';
   const body={action:'preview',title:form.elements.title.value.trim(),path:form.elements.path.value.trim()};
-  const previewOnly=!!window.AQ_PREVIEW_STORE;
+  const previewOnly=isolatedPreview||!!window.AQ_PREVIEW_STORE;
   if(!body.title||!/^\/(?:articles\/\d+\.html|\?lang=(?:ar|nl|tr|en)#articles\?article=\d+)$/.test(body.path)){status.textContent=t()[8];return}
   try{
    if(previewOnly){preview.textContent=body.title+' · '+body.path;status.textContent=t()[13];return}
