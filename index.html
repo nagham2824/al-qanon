@@ -2,6 +2,8 @@
 
 <html dir="rtl" lang="ar">
 <head>
+<script id="aq-preview-isolation-bootstrap">(()=>{if(!location.hostname.endsWith('.vercel.app'))return;window.AQ_PREVIEW_BACKEND={url:'https://lpzcheracvlenxdfjozj.supabase.co',key:'sb_publishable_4BUtpMsDq0DDiIoEEGeUOw_fl4Gj5p4'};const nativeFetch=window.fetch.bind(window);window.fetch=(input,init)=>{const raw=typeof input==='string'?input:(input&&input.url)||'';let target;try{target=new URL(raw,location.href)}catch{return Promise.reject(new TypeError('Invalid request URL'))}if(target.hostname==='vmrhohvvdapvebxxiilu.supabase.co'||target.hostname==='api.aq-law.nl')return Promise.reject(new TypeError('Production services are blocked in isolated preview.'));return nativeFetch(input,init)};const nativeOpen=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(method,url,...rest){const target=new URL(url,location.href);if(target.hostname==='vmrhohvvdapvebxxiilu.supabase.co'||target.hostname==='api.aq-law.nl')throw new DOMException('Production services are blocked in isolated preview.','NetworkError');return nativeOpen.call(this,method,url,...rest)};})();</script>
+
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#0B2033" name="theme-color"/>
@@ -2652,8 +2654,8 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   'use strict';
-  const SUPABASE_URL = 'https://vmrhohvvdapvebxxiilu.supabase.co';
-  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_00z1UqTfpp_24yZf3-_KKA_l2sa41-3';
+  const SUPABASE_URL = (location.hostname.endsWith('.vercel.app')&&window.AQ_PREVIEW_BACKEND?.url) || 'https://vmrhohvvdapvebxxiilu.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = (location.hostname.endsWith('.vercel.app')&&window.AQ_PREVIEW_BACKEND?.key) || 'sb_publishable_00z1UqTfpp_24yZf3-_KKA_l2sa41-3';
   const ADMIN_USER_ID = '04a0788a-6043-4383-875e-8edd68c9adf3';
   const VOLUNTEER_EMAIL = 'info@aq-law.nl';
   const db = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) || null;
