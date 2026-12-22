@@ -19,6 +19,16 @@ function originAllowed(req){
  if(env.VERCEL_ENV!=='preview'||!origin)return false;
  try{const u=new URL(origin);return u.protocol==='https:'&&u.hostname.startsWith('al-qanon-')&&u.hostname.endsWith('.vercel.app')}catch{return false}
 }
+function setCors(req,res){
+ const origin=String(req.headers.origin||'');
+ if(origin&&originAllowed(req)){
+  res.setHeader('Access-Control-Allow-Origin',origin);
+  res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type');
+  res.setHeader('Access-Control-Max-Age','600');
+  res.setHeader('Vary','Origin');
+ }
+}
 async function rpc(name,body){
  const r=await fetch(env.AQ_PUSH_SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/'+name,{
   method:'POST',headers:{apikey:env.AQ_PUSH_API_KEY,Authorization:'Bearer '+env.AQ_PUSH_API_KEY,'Content-Type':'application/json'},
@@ -44,6 +54,8 @@ async function publicConfig(){
 }
 module.exports=async function handler(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
+ setCors(req,res);
+ if(req.method==='OPTIONS')return originAllowed(req)?res.status(204).end():res.status(403).json({error:'Origin rejected'});
  if(req.method==='GET'&&req.query?.action==='config')return res.status(200).json(await publicConfig());
  if(req.method!=='POST')return res.status(405).json({error:'Method not allowed'});
  if(!originAllowed(req))return res.status(403).json({error:'Origin rejected'});
