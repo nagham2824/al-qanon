@@ -35,7 +35,7 @@ function draw(){
   button.textContent=t()[enabled?4:2];
   button.disabled=!enabled&&(!supported()||!configuration.enabled);
   card.querySelector('.aq-alert-state').textContent=enabled?t()[3]:'';
-  const testButton=card.querySelector('.aq-alert-test');testButton.hidden=!(enabled&&configuration.previewTestEnabled===true);testButton.textContent=t()[14];
+  const testButton=card.querySelector('.aq-alert-test');testButton.hidden=!(enabled&&configuration.deviceTestEnabled===true);testButton.textContent=t()[14];
   status.textContent=enabled?'':!supported()?t()[6]:!configuration.enabled?t()[7]:'';
   card.querySelector('small').textContent=t()[9];
  }
