@@ -6,7 +6,8 @@ document.documentElement.classList.add('aq-preview-only');
 const aqNativeFetch=window.fetch.bind(window);
 window.fetch=function(input,init){
  const url=typeof input==='string'?input:(input&&input.url)||'';
- if(/\/functions\/v1\/volunteer-auth(?:[?#]|$)/i.test(url))return Promise.resolve(new Response(JSON.stringify({error:'The isolated preview has no synthetic volunteer backend; no request was sent.'}),{status:503,headers:{'Content-Type':'application/json'}}));
+ let parsed;try{parsed=new URL(url,location.href)}catch{return Promise.reject(new TypeError('Invalid request URL'))}
+ if(parsed.hostname==='vmrhohvvdapvebxxiilu.supabase.co'||parsed.hostname==='api.aq-law.nl')return Promise.reject(new TypeError('Production services are blocked in this isolated preview.'));
  return aqNativeFetch(input,init);
 };
 const langSelect=document.getElementById('langSelect');
