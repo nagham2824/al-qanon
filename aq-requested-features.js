@@ -3,6 +3,7 @@
 'use strict';
 const host=location.hostname;
 if(!(host==='localhost'||host==='127.0.0.1'||host.endsWith('.vercel.app')||host.endsWith('.workers.dev')))return;
+if(window.AQ_PREVIEW_BACKEND)return;
 const now=()=>new Date().toISOString();
 const sampleArticles=[
  {article_id:-101,language:'ar',title:'مقال تجريبي للمعاينة',status:'published'},
@@ -163,7 +164,7 @@ const glossaryInput=document.getElementById('aqGlossarySearch'),glossaryList=doc
 function drawGlossary(){const q=(glossaryInput.value||'').trim().toLocaleLowerCase();glossaryList.replaceChildren();const lang=currentLang;G.filter(x=>!q||x[lang][0].toLocaleLowerCase().includes(q)||Object.values(x).some(y=>y[0].toLocaleLowerCase().includes(q))).forEach(x=>{const card=document.createElement('article');card.className='aq-feature-item';const h=document.createElement('h3');h.textContent=x[lang][0];card.append(h);const p=document.createElement('p');p.textContent=x[lang][1];card.append(p);const other=document.createElement('p');other.className='aq-feature-meta';other.textContent=Object.keys(x).filter(k=>k!==lang).map(k=>x[k][0]).join(' · ');card.append(other);const review=document.createElement('p');review.className='aq-feature-meta';review.textContent=({ar:'شرح تعليمي بانتظار المراجعة القانونية',nl:'Educatieve uitleg, juridische controle vereist',tr:'Eğitsel açıklama, hukuki inceleme bekliyor',en:'Educational explanation, pending legal review'})[lang];card.append(review);glossaryList.append(card)});if(!glossaryList.children.length){const p=document.createElement('p');p.textContent=({ar:'لا توجد نتائج مطابقة.',nl:'Geen resultaten.',tr:'Sonuç bulunamadı.',en:'No matching terms.'})[lang];glossaryList.append(p)}}
 glossaryInput.addEventListener('input',drawGlossary);
 const previewStore=window.AQ_PREVIEW_STORE||null;
-const featureConfig=window.AQ_FEATURE_BACKEND||((location.hostname==='aq-law.nl'||location.hostname==='www.aq-law.nl')?{url:SUPABASE_URL,key:SUPABASE_PUBLISHABLE_KEY}:null);
+const featureConfig=window.AQ_FEATURE_BACKEND||window.AQ_PREVIEW_BACKEND||((location.hostname==='aq-law.nl'||location.hostname==='www.aq-law.nl')?{url:SUPABASE_URL,key:SUPABASE_PUBLISHABLE_KEY}:null);
 const featureDb=previewStore||(featureConfig&&window.supabase?window.supabase.createClient(featureConfig.url,featureConfig.key,{auth:{storageKey:'aq-reader-auth',persistSession:true,autoRefreshToken:true}}):null);
 const readerDb=featureDb;
 let readerSession=null,bookmarks=new Set();
