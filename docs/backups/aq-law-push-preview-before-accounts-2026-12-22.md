@@ -1,14 +1,35 @@
-# AQ Law isolated preview database restore point
+# AQ Law isolated preview restore point
 
-Captured before the reader/volunteer test schema work on 2026-12-22.
+Restore point created before the account and translation preview work on 2026-12-22.
 
-- Supabase project: `aq-law-push-preview` (`lpzcheracvlenxdfjozj`), region `eu-west-1`, status `ACTIVE_HEALTHY`.
-- Applied migration: `20261218151609_create_web_push_preview_tables`.
-- Existing public tables and row counts at capture: `web_push_subscriptions` 0, `web_push_dispatches` 0, `web_push_rate_windows` 0. RLS was enabled on all three.
-- No production project or production database was accessed for this snapshot.
+## Repository restore point
 
-## Restore
+- Repository: `nagham2824/al-qanon`
+- Protected restore branch: `backup/pre-work-review-2026-12-22`
+- Restore commit: `efab98f2bb180788feb8f7d9a9e09fb9a04afeb6`
+- The preview work is on `work/aq-review-preview-2026-12-22`; it is not the restore branch.
+- To restore the site source, check out or redeploy the restore branch/commit. The latest official production deployment is still based on this restore commit.
 
-All subsequent test schema work is additive. To return to this baseline, apply the rollback SQL in reverse migration order from the corresponding `preview_test_*` migration(s), then verify the three baseline tables above remain and each is empty. Do not restore or edit `vmrhohvvdapvebxxiilu`.
+## Supabase preview baseline
 
-Because this project held no subscriber rows at capture time, this schema-and-count snapshot is sufficient to recreate the recorded test baseline. The original preview push migration remains the source of truth for its three tables and RLS policies.
+- Project: `aq-law-push-preview` (`lpzcheracvlenxdfjozj`), EU West, `ACTIVE_HEALTHY`.
+- Baseline migration: `20261218151609_create_web_push_preview_tables`.
+- At baseline, `web_push_subscriptions`, `web_push_dispatches`, and `web_push_rate_windows` each had 0 rows and RLS enabled.
+- Production project `vmrhohvvdapvebxxiilu` was not changed. Its schema was inspected read-only after this restore point to check deployment compatibility.
+
+## Preview-only migrations applied after baseline
+
+1. `20261222132835_preview_test_accounts_base`
+2. `20261222132848_preview_test_article_translations`
+3. `20261222132911_preview_test_reader_accounts_reviews`
+4. `20261222133909_preview_runtime_compatibility_fix`
+5. `20261222134001_preview_auth_string_defaults`
+6. `20261222134502_preview_volunteer_identity_alignment`
+
+A test-only identity sequence was aligned after an initial insert collision. This did not change production.
+
+## Scope and recovery
+
+All account, article, translation, and moderation test records are synthetic or preview-only. The latest source changes are isolated on the work branch. Use the repository restore branch above to restore the prior source snapshot. Do not merge this preview branch into production until production schema/backups and required migrations have been reviewed.
+
+No production data export or database restore was performed. The preview-only Supabase project can be rebuilt from the baseline migration and the listed migrations; the production project must not be used as a restore target.
