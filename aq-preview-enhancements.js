@@ -1,6 +1,7 @@
 (()=>{'use strict';
 const host=location.hostname.toLowerCase();
 if(!(host==='localhost'||host==='127.0.0.1'||host.endsWith('.vercel.app')||host.endsWith('.workers.dev')))return;
+document.documentElement.classList.add('aq-preview-only');
 const langSelect=document.getElementById('langSelect');
 const lang=()=>['ar','nl','tr','en'].includes(langSelect?.value)?langSelect.value:'ar';
 const copy={
@@ -15,10 +16,10 @@ function applyClosedRegistration(){
  const cta=document.querySelector('#page-home .aq-volunteer-copy .aq-home-cta');
  const label=cta?.querySelector('.aq-home-cta-label');
  const description=document.querySelector('#page-home .aq-volunteer-copy p');
- if(label){label.textContent=c.button;cta.href='#volunteer';cta.removeAttribute('data-page');cta.setAttribute('aria-disabled','false');}
- if(description)description.textContent=c.closed;
+ if(label&&label.textContent!==c.button)label.textContent=c.button;if(cta){cta.href='#volunteer';cta.removeAttribute('data-page');cta.setAttribute('aria-disabled','false');}
+ if(description&&description.textContent!==c.closed)description.textContent=c.closed;
  const faq=document.querySelector('#page-faq [data-aq-faq="11"]');
- if(faq)faq.textContent=c.closed;
+ if(faq&&faq.textContent!==c.closed)faq.textContent=c.closed;
 }
 function identity(){
  for(const area of [localStorage,sessionStorage]){
