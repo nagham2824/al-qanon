@@ -1,0 +1,25 @@
+/* Isolated preview refinements: preserve AQ palette, typefaces, animation and navigation. */
+.aq-volunteer-layout{display:grid;grid-template-columns:minmax(185px,230px) minmax(0,1fr);gap:clamp(16px,2.4vw,28px);align-items:start}
+.aq-volunteer-side-nav{position:sticky;top:calc(var(--aq-mobile-header-bottom,80px) + 18px);display:grid;gap:8px;padding:12px;background:#f7f2e9;border:1px solid #d8c397;border-radius:14px}
+.aq-volunteer-side-nav a{display:block;padding:11px 13px;border-radius:9px;color:#102a43;background:#fffdf8;border:1px solid #e4d8c5;font-weight:700;line-height:1.55}
+.aq-volunteer-side-nav a:hover,.aq-volunteer-side-nav a:focus-visible{border-color:#c9923e;background:#f4ead6}
+.aq-volunteer-main{min-width:0}
+.aq-volunteer-main>:first-child{margin-top:0}
+.aq-volunteer-main>:is(section,form,#aqVolunteerProfile){scroll-margin-top:100px}
+.aq-volunteer-draft-status{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:10px 13px;border:1px solid #d8c397;border-radius:9px;background:#fffdf8;color:#435766;font-size:.95rem;line-height:1.65}
+.aq-volunteer-draft-clear{flex:0 0 auto;background:transparent;color:#805a25;border:1px solid #c9923e;border-radius:7px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer}
+.aq-volunteer-draft-clear:hover{background:#f4ead6}
+#page-home .aq-stats span{font-size:clamp(.78rem,1vw,.88rem);line-height:1.7}
+#page-home .aq-section-head>span{font-size:.76rem}
+#page-home .aq-section-head p{font-size:clamp(.88rem,1.15vw,.98rem);line-height:1.8}
+#page-home .card h3{line-height:1.55}
+#page-home .card p{font-size:.84rem;line-height:1.8}
+@media(max-width:760px){
+ .aq-volunteer-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ .aq-volunteer-side-nav{position:relative;top:auto;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;padding:8px}
+ .aq-volunteer-side-nav a{padding:9px 10px;font-size:.9rem;text-align:center}
+ .aq-volunteer-draft-status{align-items:flex-start;flex-direction:column;font-size:.9rem}
+ #page-home .aq-stats span{font-size:.86rem}
+ #page-home .aq-section-head p{font-size:.94rem}
+ #page-home .card p{font-size:.88rem}
+}
