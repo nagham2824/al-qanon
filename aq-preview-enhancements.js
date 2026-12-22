@@ -2,6 +2,13 @@
 const host=location.hostname.toLowerCase();
 if(!(host==='localhost'||host==='127.0.0.1'||host.endsWith('.vercel.app')||host.endsWith('.workers.dev')))return;
 document.documentElement.classList.add('aq-preview-only');
+// Never let an isolated preview call the production volunteer-auth Edge Function.
+const aqNativeFetch=window.fetch.bind(window);
+window.fetch=function(input,init){
+ const url=typeof input==='string'?input:(input&&input.url)||'';
+ if(/\/functions\/v1\/volunteer-auth(?:[?#]|$)/i.test(url))return Promise.resolve(new Response(JSON.stringify({error:'The isolated preview has no synthetic volunteer backend; no request was sent.'}),{status:503,headers:{'Content-Type':'application/json'}}));
+ return aqNativeFetch(input,init);
+};
 const langSelect=document.getElementById('langSelect');
 const lang=()=>['ar','nl','tr','en'].includes(langSelect?.value)?langSelect.value:'ar';
 const copy={
