@@ -48,8 +48,8 @@ function validAlert(b){
  return {title,path};
 }
 async function publicConfig(){
- if(!configured())return {enabled:false,publicKey:null,previewTestEnabled:false};
- try{const ready=await rpc('web_push_ready',{});return {enabled:ready===true,publicKey:ready===true?env.AQ_PUSH_VAPID_PUBLIC:null,previewTestEnabled:ready===true&&env.VERCEL_ENV==='preview'&&env.AQ_PUSH_PREVIEW_TEST_ENABLED==='true'}}
+ if(!configured())return {enabled:false,publicKey:null,previewTestEnabled:false,deviceTestEnabled:false};
+ try{const ready=await rpc('web_push_ready',{});return {enabled:ready===true,publicKey:ready===true?env.AQ_PUSH_VAPID_PUBLIC:null,previewTestEnabled:ready===true&&env.VERCEL_ENV==='preview'&&env.AQ_PUSH_PREVIEW_TEST_ENABLED==='true',deviceTestEnabled:ready===true}}
  catch{return {enabled:false,publicKey:null,previewTestEnabled:false}}
 }
 module.exports=async function handler(req,res){
@@ -79,7 +79,7 @@ module.exports=async function handler(req,res){
    return res.status(200).json({ok:true});
   }
   if(b.action==='test-send'){
-   if(env.VERCEL_ENV!=='preview'||env.AQ_PUSH_PREVIEW_TEST_ENABLED!=='true')return res.status(403).json({error:'Preview test disabled'});
+   if(env.AQ_PUSH_ENABLED!=='true')return res.status(403).json({error:'Device test disabled'});
    if(!endpointAllowed(b.subscription)||typeof b.token!=='string'||b.token.length>100)return res.status(400).json({error:'Invalid subscription'});
    const alert=validAlert(b);if(!alert)return res.status(400).json({error:'Invalid alert'});
    const rows=await rpc('web_push_get_target',{p_endpoint_hash:hash(b.subscription.endpoint),p_unsubscribe_hash:hash(b.token)});
