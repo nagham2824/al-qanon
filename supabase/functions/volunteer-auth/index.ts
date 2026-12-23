@@ -306,7 +306,7 @@ Deno.serve(async (req: Request) => {
       return json({ success: true }, 200, origin);
     }
 
-    if (action === "submit_article" || action === "list_articles") {
+    if (action === "submit_article" || action === "resubmit_article" || action === "list_articles") {
       const user = await identify(token);
       if (!user) return json({ error: "انتهت جلسة الدخول. سجّل الدخول مجدداً." }, 401, origin);
       if (user.app_metadata?.must_change_password === true) return json({ error: "يجب تغيير كلمة المرور المؤقتة قبل الوصول إلى المقالات." }, 403, origin);
@@ -324,7 +324,7 @@ Deno.serve(async (req: Request) => {
         const pageSize = 25;
         const offset = page * pageSize;
         let query = admin.from("articles")
-          .select("id,title,content,language,status,rejection_reason")
+          .select("id,title,subtitle,content,category,language,status,rejection_reason,source_url,source_urls,legal_area,legal_branch,legal_subject,updated_at")
           .eq("volunteer_id", volunteer.id)
           .order("id", { ascending: false })
           .range(offset, offset + pageSize);
@@ -335,18 +335,37 @@ Deno.serve(async (req: Request) => {
       }
 
       const title = String(body.title ?? "").trim();
-      const content = String(body.content ?? "").trim();
+      const content = String(body.content ?? "");
+      const subtitle = String(body.subtitle ?? "");
+      const sourceUrls = body.source_urls ?? [];
+      const validUrl = (v: unknown) => { if(typeof v !== "string" || v.length > 1000) return false; try {return new URL(v).protocol === "https:";} catch {return false;} };
+      if(!Array.isArray(sourceUrls) || sourceUrls.length>12 || sourceUrls.some(v=>!validUrl(v))) return json({error:"Invalid source links."},400,origin);
+      const taxonomyValue = (v: unknown) => v == null || v === "all" ? null : typeof v === "string" && /^[a-z0-9-]{1,80}$/.test(v) ? v : undefined;
+      const legal_area = taxonomyValue(body.legal_area), legal_branch=taxonomyValue(body.legal_branch), legal_subject=taxonomyValue(body.legal_subject);
+      if(legal_area === undefined || legal_branch === undefined || legal_subject === undefined || (legal_area && !["public-law","private-law"].includes(legal_area))) return json({error:"Invalid legal classification."},400,origin);
       const category = String(body.category ?? "general");
       const language = String(body.language ?? "ar");
       const sourceUrl = String(body.source_url ?? "").trim();
       const allowedCategories = ["public-law","private-law","student","refugee","resident","general"];
-      if (!title || title.length > 180 || !content || content.length > 30000 || !allowedCategories.includes(category) || !["ar","nl","tr","en"].includes(language) || sourceUrl.length > 1000) {
+      if (!title || title.length > 180 || !content.trim() || content.length > 30000 || subtitle.length > 180 || (sourceUrl && !validUrl(sourceUrl)) || !allowedCategories.includes(category) || !["ar","nl","tr","en"].includes(language) || sourceUrl.length > 1000) {
         return json({ error: "راجع بيانات المقال؛ هناك حقل ناقص أو يتجاوز الحد المسموح." }, 400, origin);
       }
-      const { data, error } = await admin.from("articles").insert({
-        title, content, category, language, source_url: sourceUrl || null,
-        author_name: volunteer.display_name, volunteer_id: volunteer.id, status: "pending_review",
-      }).select("id,title,status,created_at").single();
+      const fields = { title, subtitle, content, category, language, source_url: sourceUrl || null,
+        source_urls: sourceUrls, legal_area, legal_branch, legal_subject, author_name: volunteer.display_name,
+        status: "pending_review", updated_at: new Date().toISOString() };
+      if (action === "resubmit_article") {
+        const articleId = Number(body.article_id);
+        if (!Number.isSafeInteger(articleId) || articleId <= 0) return json({error:"Invalid article."},400,origin);
+        // Ownership and rejected state must match at the moment of write; published articles are never edited.
+        const {data,error} = await admin.from("articles").update(fields)
+          .eq("id",articleId).eq("volunteer_id",volunteer.id).eq("status","rejected")
+          .select("id,title,status,created_at").maybeSingle();
+        if(error) throw error;
+        if(!data) return json({error:"Article unavailable for resubmission."},409,origin);
+        return json({article:data},200,origin);
+      }
+      const { data, error } = await admin.from("articles").insert({...fields, volunteer_id: volunteer.id})
+        .select("id,title,status,created_at").single();
       if (error) throw error;
       return json({ article: data }, 201, origin);
     }

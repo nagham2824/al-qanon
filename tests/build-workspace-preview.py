@@ -1,0 +1,22 @@
+from pathlib import Path
+import re,sys
+base=Path(__file__).resolve().parents[1]
+src=(base/'index.html').read_text()
+adapter=(base/'tests/workspace-preview-adapter.js').read_text()
+src=re.sub(r'<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>',lambda _: '<script>'+adapter+'</script>',src,count=1)
+for name in ['aq-requested-features.js','aq-requested-navigation.js','aq-alerts.js','aq-workspace.js']:
+ src=re.sub(r'<script src="'+re.escape(name)+r'(?:\?[^"]*)?"></script>',lambda _:'<script>'+ (base/name).read_text()+'</script>',src)
+for name in ['aq-requested-features.css','aq-workspace.css']:
+ src=re.sub(r'<link[^>]*href="'+re.escape(name)+r'(?:\?[^"]*)?"[^>]*>',lambda _:'<style>'+(base/name).read_text()+'</style>',src)
+# Remove any leftover remote script/link or service-worker fetch from the local offline prototype.
+src=re.sub(r'<script[^>]+src="[^"]+"[^>]*>\s*</script>','',src)
+src=re.sub(r'<link[^>]+href="https?://[^"]+"[^>]*>','',src)
+src=src.replace('<head>','<head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">',1)
+# Explicit entry points into real forms. Only synthetic credentials are accepted by the adapter.
+bar='''<div id="demoBanner" style="position:fixed;inset:auto 10px 10px;z-index:2147483640;padding:9px 14px;background:#142e40;color:#fff;border:1px solid #c9923e;border-radius:10px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;font:14px system-ui"><span>معاينة معزولة — بيانات تجريبية فقط</span><button id="demoAdmin" type="button">الإدارة</button><button id="demoVolunteer" type="button">المتطوع</button><button id="demoHide" type="button">×</button></div><script>
+document.getElementById('demoAdmin').onclick=()=>{showPage('admin');if(!isAdmin){document.getElementById('adminEmail').value='preview@example.invalid';document.getElementById('adminPassword').value='PreviewOnly!123';document.getElementById('adminLoginForm').requestSubmit()}};
+document.getElementById('demoVolunteer').onclick=()=>{showPage('volunteer-login');if(!volunteerExpiresAt){document.getElementById('volunteerCode').value='AQ-DEMO234567';document.getElementById('volunteerPassword').value='PreviewOnly!123';document.getElementById('volunteerLoginForm').requestSubmit()}};
+document.getElementById('demoHide').onclick=()=>document.getElementById('demoBanner').hidden=true;
+</script>'''
+src=src.replace('</body>',bar+'</body>')
+Path(sys.argv[1]).write_text(src)
