@@ -342,11 +342,11 @@ Deno.serve(async (req: Request) => {
       if(!Array.isArray(sourceUrls) || sourceUrls.length>12 || sourceUrls.some(v=>!validUrl(v))) return json({error:"Invalid source links."},400,origin);
       const taxonomyValue = (v: unknown) => v == null || v === "all" ? null : typeof v === "string" && /^[a-z0-9-]{1,80}$/.test(v) ? v : undefined;
       const legal_area = taxonomyValue(body.legal_area), legal_branch=taxonomyValue(body.legal_branch), legal_subject=taxonomyValue(body.legal_subject);
-      if(legal_area === undefined || legal_branch === undefined || legal_subject === undefined || (legal_area && !["public-law","private-law"].includes(legal_area))) return json({error:"Invalid legal classification."},400,origin);
+      if(legal_area === undefined || legal_branch === undefined || legal_subject === undefined || (legal_area && !["public-law","private-law","undocumented"].includes(legal_area))) return json({error:"Invalid legal classification."},400,origin);
       const category = String(body.category ?? "general");
       const language = String(body.language ?? "ar");
       const sourceUrl = String(body.source_url ?? "").trim();
-      const allowedCategories = ["public-law","private-law","student","refugee","resident","general"];
+      const allowedCategories = ["public-law","private-law","student","refugee","resident","general","undocumented"];
       if (!title || title.length > 180 || !content.trim() || content.length > 30000 || subtitle.length > 180 || (sourceUrl && !validUrl(sourceUrl)) || !allowedCategories.includes(category) || !["ar","nl","tr","en"].includes(language) || sourceUrl.length > 1000) {
         return json({ error: "راجع بيانات المقال؛ هناك حقل ناقص أو يتجاوز الحد المسموح." }, 400, origin);
       }

@@ -84,6 +84,8 @@ for(const [key,id,labelText] of [['category','volunteerLegalArea','articleLegalA
  const original=$(labelText).closest('.form-row'),clone=original.cloneNode(true),select=clone.querySelector('select');select.id=id;clone.querySelector('label').htmlFor=id;vForm.insertBefore(clone,$('volunteerArticleBody').closest('.form-row'));vLegal[key]=select;select.addEventListener('change',()=>syncLegalOptions(vLegal,true))
 }
 syncLegalOptions(vLegal,true);
+$('volunteerArticleCategory').addEventListener('change',()=>{const category=$('volunteerArticleCategory').value;if(category==='undocumented')vLegal.category.value='undocumented';else if(vLegal.category.value==='undocumented')vLegal.category.value='all';syncLegalOptions(vLegal,true)});
+vLegal.category.addEventListener('change',()=>{if(vLegal.category.value==='undocumented')$('volunteerArticleCategory').value='undocumented'});
 
 const prefix=role=>'aq.workspace.drafts.v1:'+location.origin+':'+role+':';
 function read(role){try{return JSON.parse(localStorage.getItem(state[role].key)||'[]')}catch{return[]}}
