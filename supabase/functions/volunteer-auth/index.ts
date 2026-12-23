@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const URL = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const publishableKeys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}");
 const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
 const ANON = publishableKeys.default ?? Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -17,8 +17,8 @@ const cors = (origin: string | null) => ({
 });
 const json = (data: unknown, status = 200, origin: string | null = null) =>
   new Response(JSON.stringify(data), { status, headers: { ...cors(origin), "Content-Type": "application/json" } });
-const admin = createClient(URL, SECRET, { auth: { autoRefreshToken: false, persistSession: false } });
-const publicAuth = () => createClient(URL, ANON, { auth: { autoRefreshToken: false, persistSession: false } });
+const admin = createClient(SUPABASE_URL, SECRET, { auth: { autoRefreshToken: false, persistSession: false } });
+const publicAuth = () => createClient(SUPABASE_URL, ANON, { auth: { autoRefreshToken: false, persistSession: false } });
 
 async function sha256(value: string) {
   const bytes = new TextEncoder().encode(value.trim().toUpperCase());
@@ -52,7 +52,7 @@ function internalEmail(id: string) {
 }
 async function identify(token: string) {
   if (!token) return null;
-  const client = createClient(URL, ANON, {
+  const client = createClient(SUPABASE_URL, ANON, {
     auth: { autoRefreshToken: false, persistSession: false },
     global: { headers: { Authorization: "Bearer " + token } },
   });
