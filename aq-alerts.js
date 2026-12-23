@@ -7,6 +7,7 @@ const copy={
  en:['Legal alerts','Enable alerts for new articles and legal updates.','Enable alerts','Alerts enabled','Disable alerts','Alerts were not enabled. Check your browser notification settings.','Your browser does not currently support site alerts.','The alert service is not configured. Alerts are not enabled.','The operation could not be completed. Try again.','Requires a secure connection and Web Push support. On iPhone, adding the site to the Home Screen may be required.','Alert title','Internal article link','Preview alert','Sending is disabled in this preview.','Send a test alert to this device','Test alert sent to this device.','AQ alert test'],
  tr:['Hukuki bildirimler','Yeni makaleler ve hukuki güncellemeler için bildirimleri açın.','Bildirimleri aç','Bildirimler açık','Bildirimleri kapat','Bildirimler açılmadı. Tarayıcı ayarlarınızı kontrol edin.','Tarayıcınız şu anda site bildirimlerini desteklemiyor.','Bildirim hizmeti yapılandırılmadı.','İşlem tamamlanamadı. Tekrar deneyin.','Güvenli bağlantı ve Web Push desteği gerekir. iPhone’da siteyi ana ekrana eklemek gerekebilir.','Bildirim başlığı','Site içi makale bağlantısı','Bildirimi önizle','Önizlemede gönderim kapalıdır.','Bu cihaza test bildirimi gönder','Test bildirimi bu cihaza gönderildi.','AQ bildirim testi']
 };
+const pushFailureCopy={ar:'تعذّر على المتصفح تسجيل خدمة الإشعارات. افتحي الموقع في Chrome مباشرةً، وتحققي من السماح بالإشعارات ثم حاولي مجددًا.',nl:'De browser kon de pushdienst niet registreren. Open de site rechtstreeks in Chrome, controleer de meldingsmachtiging en probeer het opnieuw.',en:'Your browser could not register the push service. Open the site directly in Chrome, check notification permission, and try again.',tr:'Tarayıcı anlık bildirim hizmetini kaydedemedi. Siteyi doğrudan Chrome’da açın, bildirim iznini kontrol edin ve tekrar deneyin.'};
 const lang=()=>document.getElementById('langSelect')?.value||document.documentElement.lang||'ar';
 const t=()=>copy[lang()]||copy.ar;
 const bell='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 20a2 2 0 0 0 4 0"/></svg>';
@@ -55,7 +56,7 @@ async function toggle(card){
   // Permission is requested only after the visitor explicitly presses the button.
   const permission=await Notification.requestPermission();
   if(permission!=='granted'){status.textContent=t()[5];return}
-  registration=await navigator.serviceWorker.register('/aq-push-sw.js');
+  registration=await navigator.serviceWorker.register('/aq-push-sw.js?v=aq-20261216',{updateViaCache:'none'});
   await navigator.serviceWorker.ready;
   subscription=await registration.pushManager.getSubscription()||await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decode(config.publicKey)});
   try{
@@ -63,7 +64,7 @@ async function toggle(card){
    if(!result.token)throw Error('No token');
    localStorage.setItem(key,result.token);enabled=true;draw();
   }catch(e){await subscription.unsubscribe();subscription=null;throw e}
- }catch{status.textContent=t()[8]}
+ }catch(error){const reason=String(error?.message||'').toLowerCase();status.textContent=error?.name==='AbortError'||reason.includes('push service')||reason.includes('registration failed')?(pushFailureCopy[lang()]||pushFailureCopy.ar):t()[8]}
  finally{busy=false}
 }
 async function testSend(card){
