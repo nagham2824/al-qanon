@@ -1,8 +1,19 @@
-// Vercel preview build only. No production deployment.
-process.env.SUPABASE_URL ||= 'https://vmrhohvvdapvebxxiilu.supabase.co';
-process.env.SUPABASE_PUBLISHABLE_KEY ||= 'sb_publishable_00z1UqTfpp_24yZf3-_KKA_l2sa41-3';
-await import('./generate-seo-preview.mjs');
-await import('./apply-approved-article-logo.mjs');
-await import('./verify-seo-preview.mjs');
-await import('./assemble-seo-deploy-preview.mjs');
-await import('./smoke-test-seo-preview.mjs');
+// Isolated editorial review: never read the live article database, even during deployment.
+if(process.env.VERCEL_GIT_COMMIT_REF==='codex/aq-editorial-workspaces-preview'){
+  const {mkdir,writeFile}=await import('node:fs/promises');
+  const {execFileSync}=await import('node:child_process');
+  await mkdir('seo-deploy-preview',{recursive:true});
+  execFileSync('python3',['tests/build-workspace-preview.py','seo-deploy-preview/index.html'],{stdio:'inherit'});
+  await writeFile('seo-deploy-preview/robots.txt','User-agent: *\nDisallow: /\n');
+  await writeFile('seo-deploy-preview/_headers','/*\n  X-Robots-Tag: noindex, nofollow\n');
+  console.log('Isolated editorial workspace built with synthetic data; no production requests.');
+} else {
+  // Existing release/SEO workflow unchanged.
+  process.env.SUPABASE_URL ||= 'https://vmrhohvvdapvebxxiilu.supabase.co';
+  process.env.SUPABASE_PUBLISHABLE_KEY ||= 'sb_publishable_00z1UqTfpp_24yZf3-_KKA_l2sa41-3';
+  await import('./generate-seo-preview.mjs');
+  await import('./apply-approved-article-logo.mjs');
+  await import('./verify-seo-preview.mjs');
+  await import('./assemble-seo-deploy-preview.mjs');
+  await import('./smoke-test-seo-preview.mjs');
+}
