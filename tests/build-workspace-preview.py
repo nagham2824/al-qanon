@@ -13,10 +13,10 @@ src=re.sub(r'<script[^>]+src="[^"]+"[^>]*>\s*</script>','',src)
 src=re.sub(r'<link[^>]+href="https?://[^"]+"[^>]*>','',src)
 src=src.replace('<head>','<head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">',1)
 # Explicit entry points into real forms. Only synthetic credentials are accepted by the adapter.
-bar='''<div id="demoBanner" style="position:fixed;inset:auto 10px 10px;z-index:2147483640;padding:9px 14px;background:#142e40;color:#fff;border:1px solid #c9923e;border-radius:10px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;font:14px system-ui"><span>معاينة معزولة — بيانات تجريبية فقط</span><button id="demoAdmin" type="button">الإدارة</button><button id="demoVolunteer" type="button">المتطوع</button><button id="demoHide" type="button">×</button></div><script>
+bar='''<div id="demoBanner" style="position:fixed;inset:auto 8px 8px;z-index:2147483640;padding:5px 8px;background:#142e40;color:#fff;border:1px solid #c9923e;border-radius:10px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;font:11px system-ui"><span>معاينة معزولة — بيانات تجريبية فقط</span><button id="demoAdmin" type="button">الإدارة</button><button id="demoVolunteer" type="button">المتطوع</button><button id="demoHide" type="button">×</button></div><script>
 document.getElementById('demoAdmin').onclick=()=>{showPage('admin');if(!isAdmin){document.getElementById('adminEmail').value='preview@example.invalid';document.getElementById('adminPassword').value='PreviewOnly!123';document.getElementById('adminLoginForm').requestSubmit()}};
 document.getElementById('demoVolunteer').onclick=()=>{showPage('volunteer-login');if(!volunteerExpiresAt){document.getElementById('volunteerCode').value='AQ-DEMO234567';document.getElementById('volunteerPassword').value='PreviewOnly!123';document.getElementById('volunteerLoginForm').requestSubmit()}};
-document.getElementById('demoHide').onclick=()=>document.getElementById('demoBanner').hidden=true;
+document.getElementById('demoHide').onclick=()=>document.getElementById('demoBanner').style.display='none';
 </script>'''
 src=src.replace('</body>',bar+'</body>')
 Path(sys.argv[1]).write_text(src)

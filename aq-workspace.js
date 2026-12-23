@@ -7,6 +7,14 @@ const copy={
  en:['Articles','Article editor','Volunteers','Volunteer requirements','Reader reviews','Alerts','My articles','Write an article','My account','Menu','Dr. Nour Adham Dlikan','Active membership','New article','Drafts','Save draft','Draft saved on this device','Preview','Mobile','Desktop','Close','Subtitle','Author','Additional sources (one HTTPS link per line)','No drafts','Continue writing','Actions','All articles','In review','Published','Rejected','Draft could not be saved on this device','Open editor','Preview original text','Resubmit','Delete draft','Save changes','Publish article','No data','Workspace'],
  tr:['Makaleler','Makale editörü','Gönüllüler','Gönüllülük koşulları','Okur değerlendirmeleri','Bildirimler','Makalelerim','Makale yaz','Hesabım','Menü','Dr. Nour Adham Dlikan','Aktif üyelik','Yeni makale','Taslaklar','Taslağı kaydet','Taslak bu cihazda kaydedildi','Önizleme','Telefon','Bilgisayar','Kapat','Alt başlık','Yazar','Ek kaynaklar (her satırda bir HTTPS bağlantısı)','Taslak yok','Yazmaya devam et','İşlemler','Tüm makaleler','İncelemede','Yayımlandı','Reddedildi','Taslak bu cihazda kaydedilemedi','Editörü aç','Özgün metni önizle','Yeniden gönder','Taslağı sil','Değişiklikleri kaydet','Makaleyi yayımla','Veri yok','Çalışma alanı']
 };
+const extra={
+ ar:['تصفية','التصنيف واللغة','المصادر والروابط','عنوان المقال','الكاتب','التاريخ','الحالة','عرض التفاصيل','تحديث','تفاصيل المقال'],
+ nl:['Filters','Classificatie en taal','Bronnen en links','Titel','Auteur','Datum','Status','Details bekijken','Vernieuwen','Artikeldetails'],
+ en:['Filters','Classification and language','Sources and links','Article title','Author','Date','Status','View details','Refresh','Article details'],
+ tr:['Filtreler','Sınıflandırma ve dil','Kaynaklar ve bağlantılar','Makale başlığı','Yazar','Tarih','Durum','Ayrıntıları göster','Yenile','Makale ayrıntıları']
+};
+const ex=i=>(extra[document.documentElement.lang]||extra.ar)[i];
+const exLabel=(el,i)=>{el.dataset.aqExtra=i;el.textContent=ex(i);return el};
 const tr=i=>(copy[document.documentElement.lang]||copy.ar)[i];
 const node=(tag,cls)=>Object.assign(document.createElement(tag),cls?{className:cls}:{});
 const label=(el,i)=>{el.dataset.aqWorkspaceLabel=i;el.textContent=tr(i);return el};
@@ -17,12 +25,12 @@ function createSpace(role,workspace,labels,identity,logout){
  const shell=node('div','aq-workspace-shell'),nav=node('aside','aq-workspace-nav'),content=node('div','aq-workspace-content'),links=node('nav','aq-workspace-links'),ident=node('div','aq-workspace-identity'),top=node('div','aq-workspace-top'),heading=node('h2');
  const name=node('strong'),sub=node('small');ident.append(name,sub);
  const menu=button(9,()=>{let open=nav.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open))},'aq-workspace-menu');menu.setAttribute('aria-expanded','false');
- nav.append(menu,ident,links);content.append(top);top.append(heading);shell.append(nav,content);workspace.prepend(shell);
+ const mobileBar=node('div','aq-workspace-mobilebar');mobileBar.append(ident,menu);nav.append(mobileBar,links);content.append(top);top.append(heading);shell.append(nav,content);workspace.prepend(shell);
  const panes={},buttons={};let current=Object.keys(labels)[0];
  function open(key){
-  if(!panes[key])return;current=key;Object.entries(panes).forEach(([k,p])=>{p.hidden=k!==key;buttons[k].setAttribute('aria-current',k===key?'page':'false')});label(heading,labels[key]);nav.classList.remove('is-open');menu.setAttribute('aria-expanded','false');if(key==='list')renderDrafts(role);
+  if(!panes[key])return;current=key;Object.entries(panes).forEach(([k,p])=>{p.hidden=k!==key;buttons[k].setAttribute('aria-current',k===key?'page':'false')});label(heading,labels[key]);nav.classList.remove('is-open');menu.setAttribute('aria-expanded','false');top.dataset.pane=key;if(key==='list')renderDrafts(role);
  }
- for(const [key,i] of Object.entries(labels)){let p=node('section','aq-workspace-pane');p.dataset.pane=key;content.append(p);panes[key]=p;let b=button(i,()=>open(key),'aq-workspace-link');links.append(b);buttons[key]=b}
+ for(const [key,i] of Object.entries(labels)){let p=node('section','aq-workspace-pane');p.dataset.pane=key;content.append(p);panes[key]=p;let b=button(i,()=>open(key),'aq-workspace-link');b.dataset.nav=key;links.append(b);buttons[key]=b}
  if(logout)nav.append(logout);
  const s={role,workspace,panes,open,top,heading,refresh(){const info=identity();name.textContent=info[0];sub.textContent=info[1];},get current(){return current}};
  spaces[role]=s;s.refresh();open(current);
@@ -96,6 +104,8 @@ for(const [role,s] of Object.entries(spaces)){
  let tabs=node('div','aq-status-tabs'),filter=role==='admin'?$('aqAdminArticleStatus'):$('volunteerArticlesFilter'),orig=role==='admin'?manager:vArticles;
  for(const [value,i] of [['all',26],['draft',13],['pending_review',27],['published',28],['rejected',29]]){let b=button(i,()=>{Array.from(tabs.children).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));let local=value==='draft';draftList.hidden=!local;orig.hidden=local;if(local)renderDrafts(role);else{filter.value=value;filter.dispatchEvent(new Event('change',{bubbles:true}))}},'');b.setAttribute('aria-pressed',String(value==='all'));tabs.append(b)}
  s.panes.list.prepend(tabs);
+ filter.addEventListener('change',()=>{if(!draftList.hidden)return;for(const [i,val] of ['all','draft','pending_review','published','rejected'].entries())tabs.children[i].setAttribute('aria-pressed',String(filter.value===val))});
+ if(role==='admin') $('aqAdminArticleReset').addEventListener('click',()=>tabs.children[0].click());
  f.addEventListener('input',()=>{st.dirty=true;clearTimeout(st.timer);st.timer=setTimeout(()=>save(role),500)});
  f.addEventListener('change',()=>{st.dirty=true;clearTimeout(st.timer);st.timer=setTimeout(()=>save(role),500)});
  f.addEventListener('reset',()=>{clearTimeout(st.timer)});
@@ -104,6 +114,63 @@ for(const [role,s] of Object.entries(spaces)){
  tbody.before(tools);
  if(!s.workspace.classList.contains('hidden'))void activateDrafts(role)
 }
+
+function collapseFields(form,ids,idx,before){
+ const group=node('details','aq-editor-group form-row full'),summary=exLabel(node('summary'),idx),inside=node('div','aq-editor-fields');
+ group.append(summary,inside);form.insertBefore(group,before);
+ ids.forEach(id=>{const el=$(id);if(el)inside.append(el.closest('.form-row'))});
+ group.addEventListener('invalid',()=>{group.open=true},true);
+ return group;
+}
+for(const [f,pre,legal] of [[aForm,'article',['articleLegalArea','articleLegalBranch','articleLegalSubject']],[vForm,'volunteerArticle',['volunteerLegalArea','volunteerLegalBranch','volunteerLegalSubject']]]){
+ const body=$(pre+'Body').closest('.form-row');
+ collapseFields(f,[pre+'Category',...legal,pre+'Lang'],1,body);
+ collapseFields(f,[pre+'Source',pre+'Sources'],2,body.nextSibling);
+}
+const adminFilter=$('aqAdminFilterGroup'),searchRow=$('aqAdminArticleSearch').closest('.form-row'),filterStatus=$('aqAdminArticleStatus').closest('.form-row');
+filterStatus.hidden=true;
+const filterDetails=node('details','aq-advanced-filters'),filterSummary=exLabel(node('summary'),0),filterInside=node('div','aq-advanced-fields');
+filterDetails.append(filterSummary,filterInside);adminFilter.append(filterDetails);
+for(const id of ['aqAdminLegalArea','aqAdminLegalBranch','aqAdminLegalSubject','aqAdminArticleReset'])filterInside.append($(id).closest('.form-row'));
+searchRow.classList.add('aq-quick-search');
+$('volunteerArticlesFilter').closest('.form-row').hidden=true;
+$('refreshVolunteerArticles').classList.add('aq-refresh');
+const adminList=$('adminArticles'),volList=$('volunteerArticlesList');
+const listHead=node('div','aq-editorial-table-head');for(const i of [3,4,5,6])listHead.append(exLabel(node('span'),i));listHead.append(node('span'));
+adminList.before(listHead);
+function decorateAdmin(){
+ for(const row of adminList.querySelectorAll(':scope > .article-item:not(.aq-editorial-row)')){
+  const article=articles.find(a=>String(a.id)===row.dataset.articleId);if(!article)continue;
+  const title=row.querySelector('h3'),meta=row.querySelector('.article-meta'),menu=row.querySelector('.aq-row-actions');if(!title||!menu)continue;
+  const main=node('div','aq-row-title'),author=node('span','aq-row-author'),date=node('span','aq-row-date'),status=node('span','aq-row-status'),small=node('small','aq-row-category');
+  small.textContent=[articleCategoryName(article.category),article.language?.toUpperCase()].filter(Boolean).join(' · ');
+  main.append(title,small);author.textContent=article.author_name||'—';date.textContent=article.updatedAt?new Date(article.updatedAt).toLocaleDateString(document.documentElement.lang):'—';
+  status.textContent=t(article.status);status.dataset.status=article.status;
+  const detail=node('details','aq-row-inspect'),summary=exLabel(node('summary'),7),body=node('div','aq-row-inspect-body');
+  detail.append(summary,body);
+  for(const child of [...row.children])if(child!==meta&&child!==menu)body.append(child);
+  meta.hidden=true;menu.querySelector('summary').setAttribute('aria-label',tr(25));menu.querySelector('summary').textContent='⋯';
+  menu.querySelector('.actions').prepend(detail);
+  row.prepend(main,author,date,status,menu);row.classList.add('aq-editorial-row');
+ }
+ listHead.hidden=!adminList.querySelector('.aq-editorial-row');
+}
+function decorateVolunteer(){
+ for(const [i,row] of [...volList.querySelectorAll(':scope > .article-item')].entries()){
+  if(row.classList.contains('aq-editorial-row'))continue;
+  const article=volunteerArticles.rows[i],title=row.querySelector('h4'),badge=row.querySelector('.aq-review-status');if(!title||!badge)continue;
+  const main=node('div','aq-row-title'),line=node('div','aq-volunteer-meta'),menu=node('details','aq-row-actions'),summary=node('summary'),body=node('div','aq-volunteer-actions');
+  summary.textContent='⋯';summary.setAttribute('aria-label',tr(25));menu.append(summary,body);line.append(badge);
+  if(article?.updated_at||article?.created_at){const d=node('span');d.textContent=new Date(article.updated_at||article.created_at).toLocaleDateString(document.documentElement.lang);line.append(d)}
+  main.append(title,line);
+  for(const child of [...row.children])if(!child.matches('.aq-review-reason'))body.append(child);
+  row.prepend(main,menu);row.classList.add('aq-editorial-row');
+ }
+}
+new MutationObserver(decorateAdmin).observe(adminList,{childList:true});
+new MutationObserver(decorateVolunteer).observe(volList,{childList:true});
+decorateAdmin();decorateVolunteer();
+
 window.AQWorkspace={
  open:(role,key)=>spaces[role]?.open(key),
  beginEdit(role,id){save(role);const s=state[role];s.draftId=null;s.dirty=false;spaces[role].open('editor')},
@@ -112,7 +179,7 @@ window.AQWorkspace={
  editVolunteer(article){if(article.status!=='rejected')return;this.beginEdit('volunteer',article.id);$('volunteerEditId').value=article.id;$('volunteerArticleTitle').value=article.title;$('volunteerArticleSubtitle').value=article.subtitle||'';$('volunteerArticleBody').value=article.content;$('volunteerArticleLang').value=article.language;$('volunteerArticleCategory').value=article.category||'general';$('volunteerArticleSource').value=article.source_url||'';$('volunteerArticleSources').value=(article.source_urls||[]).join('\n');vLegal.category.value=article.legal_area||'all';syncLegalOptions(vLegal,true);vLegal.branch.value=article.legal_branch||'all';syncLegalOptions(vLegal,true);vLegal.subject.value=article.legal_subject||'all';syncLegalOptions(vLegal,true)},
  tr
 };
-function updateLang(){document.querySelectorAll('[data-aq-workspace-label]').forEach(x=>x.textContent=tr(+x.dataset.aqWorkspaceLabel));a.refresh();v.refresh();syncLegalOptions(vLegal,true);renderDrafts('admin');renderDrafts('volunteer')}
+function updateLang(){document.querySelectorAll('[data-aq-extra]').forEach(x=>x.textContent=ex(+x.dataset.aqExtra));document.querySelectorAll('[data-aq-workspace-label]').forEach(x=>x.textContent=tr(+x.dataset.aqWorkspaceLabel));a.refresh();v.refresh();syncLegalOptions(vLegal,true);renderDrafts('admin');renderDrafts('volunteer')}
 new MutationObserver(updateLang).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 window.addEventListener('pagehide',()=>{for(const r of Object.keys(spaces))if(state[r]?.timer){clearTimeout(state[r].timer);save(r)}});
 })();
