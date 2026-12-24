@@ -19,15 +19,19 @@ const server=createServer(async (req,res)=>{
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 try{
   const origin='http://127.0.0.1:'+server.address().port;
-  for(const path of ['/','/sitemap.xml','/articles/16.html']){
+  const sitemap=await readFile(resolve(root,'sitemap.xml'),'utf8');
+  const articlePaths=[...new Set([...sitemap.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)]
+    .map(match=>new URL(match[1].trim()).pathname)
+    .filter(path=>/^\/articles\/\d+\.html$/.test(path)))];
+  for(const path of ['/','/sitemap.xml',...articlePaths]){
     const response=await fetch(origin+path);
     assert.equal(response.status,200,path+' must return HTTP 200');
     const body=await response.text();
     assert.ok(body.length>100,path+' must not be empty');
-    if(path.endsWith('16.html')) {
+    if(/^\/articles\/\d+\.html$/.test(path)) {
       assert.match(body,/<h1>[^<]+<\/h1>/);
       assert.match(body,/<meta name="robots" content="index,follow">/);
     }
   }
-  console.log('Local HTTP smoke test passed for home, sitemap and article 16. No deployment.');
+  console.log('Local HTTP smoke test passed for home, sitemap and '+articlePaths.length+' published article pages. No deployment.');
 }finally{server.close();}
