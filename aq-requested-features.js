@@ -28,7 +28,7 @@ function stateWork(fn){
   return new Promise((resolve,reject)=>{
    const tx=db.transaction('state','readwrite'), store=tx.objectStore('state'), req=store.get('data');
    let result;
-   req.onsuccess=()=>{try{const state=req.result||{users:[],tables:{},newsletter:[]};result=fn(state);store.put(state,'data')}catch(e){tx.abort();reject(e)}};
+   req.onsuccess=()=>{try{const state=req.result||{users:[],tables:{},newsletter:[]};if(window.AQDemo&&!state.ratingPreviewSeeded){const rows=state.tables.article_reviews||=[];rows.push({id:'rating-demo-1',user_id:'synthetic-demo-1',article_id:901,body:'تقييم تجريبي للمعاينة فقط.',rating:5,status:'approved',created_at:now()},{id:'rating-demo-2',user_id:'synthetic-demo-2',article_id:901,body:'',rating:4,status:'approved',created_at:now()},{id:'rating-demo-legacy',user_id:'synthetic-demo-3',article_id:901,body:'تعليق قديم تجريبي دون نجوم.',rating:null,status:'approved',created_at:now()});state.ratingPreviewSeeded=true;}result=fn(state);store.put(state,'data')}catch(e){tx.abort();reject(e)}};
    tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Preview database error'));
   });
  });chain=operation.catch(()=>{});return operation;
@@ -78,7 +78,7 @@ class Query{
  update(v){this.op='update';this.values=v;return this} delete(){this.op='delete';return this}
  then(resolve,reject){return this.run().then(resolve,reject)}
  async run(){try{return await stateWork(s=>{
-  const uid=session?.user.id,role=s.users.find(u=>u.id===uid)?.role;
+  const uid=session?.user.id,role=window.AQDemo&&typeof isAdmin!=='undefined'&&isAdmin?'admin':s.users.find(u=>u.id===uid)?.role;
   const published=typeof publishedTranslations!=='undefined'&&Array.isArray(publishedTranslations)?publishedTranslations.filter(r=>r.status==='published'):[];
   const available=[...sampleArticles,...published];
   const baseArticles=[...sampleBaseArticles,...(typeof articles!=='undefined'&&Array.isArray(articles)?articles.filter(a=>a.status==='published').map(a=>({id:Number(a.id),title:a.title,language:a.language,status:a.status})):[])];
@@ -99,7 +99,7 @@ class Query{
    if(this.sort){const [k,asc]=this.sort;data.sort((a,b)=>String(a[k]||'').localeCompare(String(b[k]||''))*(asc?1:-1))}
    data=data.slice(this.offset||0,this.maximum);return {data:this.single?(data[0]||null):data,error:null};
   }
-  if(!uid)throw Error('Sign in to the synthetic preview first.');
+  if(!uid&&!(role==='admin'&&this.op==='update'))throw Error('Sign in to the synthetic preview first.');
   if(this.op==='insert'||this.op==='upsert'){
    const r={...this.values};r.user_id??=uid;
    if(r.user_id!==uid)throw Error('Access denied.');
@@ -229,7 +229,7 @@ const ratingLabels={
 };
 const rt=i=>(ratingLabels[currentLang]||ratingLabels.en)[i];
 function rn(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el}
-function stars(value){const el=rn('span','aq-rating-stars','★★★★★');el.setAttribute('role','img');el.setAttribute('aria-label',value+' / 5');el.style.setProperty('--aq-rating-fill',(value/5*100)+'%');return el}
+function stars(value){const el=rn('span','aq-rating-stars','★★★★★');el.setAttribute('role','img');el.setAttribute('aria-label',value===0?rt(6):value+' / 5');el.style.setProperty('--aq-rating-fill',(value/5*100)+'%');return el}
 let ratingSeq=0;
 function starField(){
  const group=rn('fieldset','aq-rating-field'),legend=rn('legend','',rt(0)),row=rn('div','aq-rating-choices');group.append(legend,row);
@@ -247,7 +247,7 @@ async function approvedReviews(id){
 function renderRatedReviews(root,result){
  root.replaceChildren();if(result.error){reviewMessage(root,'reviewError');return}
  const rows=result.data||[],rated=rows.filter(r=>Number.isInteger(r.rating)&&r.rating>=1&&r.rating<=5),summary=rn('div','aq-rating-summary');
- if(rated.length){const mean=rated.reduce((n,r)=>n+r.rating,0)/rated.length;summary.append(stars(mean),rn('strong','aq-rating-average',mean.toFixed(1)+' / 5'))}else summary.append(rn('span','aq-rating-muted',rt(6)));
+ if(rated.length){const mean=rated.reduce((n,r)=>n+r.rating,0)/rated.length;summary.append(stars(mean),rn('strong','aq-rating-average',mean.toFixed(1)+' / 5'))}else {summary.append(stars(0),rn('span','aq-rating-muted',rt(6)))}
  summary.append(rn('span','aq-rating-count',rows.length+' '+rt(4)+' · '+rated.length+' '+rt(5)));root.append(summary);
  if(!rows.length){root.append(rn('p','aq-rating-muted',t('noReviews')));return}
  const list=rn('div','aq-rating-list');root.append(list);
