@@ -34,11 +34,11 @@ document.getElementById('run').onclick=async()=>{
   q(d,'aqReaderEmail').value='review-smoke-'+Date.now()+'@example.invalid';q(d,'aqReaderPassword').value='SyntheticOnly!123456';q(d,'aqReaderSignup').click();
   await wait(()=>!q(d,'aqReaderProfile').hidden);
   assert(true,'synthetic reader account signed in');
-  change(w,reviewSel,'-102');q(d,'aqReviewBody').value='SYNTHETIC READER SUBMISSION — PREVIEW ONLY';q(d,'aqReviewForm').requestSubmit();
+  change(w,reviewSel,'-102');q(d,'aqReviewBody').value='SYNTHETIC READER SUBMISSION — PREVIEW ONLY';q(d,'aqReviewForm').querySelector('.aq-rating-field input[value="4"]').click();q(d,'aqReviewForm').requestSubmit();
   await wait(()=>!q(d,'aqReviewBody').value&&q(d,'aqReviewStatus').textContent.length>0);
   const {data:{session}}=await w.AQ_PREVIEW_STORE.auth.getSession();
   const result=await w.AQ_PREVIEW_STORE.from('article_reviews').select('*').eq('user_id',session.user.id).eq('article_id',-102);
-  assert(result.data.length===1&&result.data[0].status==='pending','submission stored as pending for selected article');
+  assert(result.data.length===1&&result.data[0].status==='pending'&&result.data[0].rating===4,'submission stored as pending for selected article');
   assert(!root.textContent.includes('SYNTHETIC READER SUBMISSION'),'pending review not shown publicly');
   w.AQDemo.articles().push({id:9901,title:'New synthetic published article',content:'Synthetic only',status:'published',language:'en',category:'general',created_at:new Date().toISOString(),updated_at:new Date().toISOString()});
   await w.refreshArticles();w.showPage('home');w.showPage('reader-account');await wait(()=>opts().includes('9901'));assert(true,'new published original appears on returning to reader page');
