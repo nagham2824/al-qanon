@@ -40,6 +40,31 @@ document.getElementById('run').onclick=async()=>{
   const result=await w.AQ_PREVIEW_STORE.from('article_reviews').select('*').eq('user_id',session.user.id).eq('article_id',-102);
   assert(result.data.length===1&&result.data[0].status==='pending'&&result.data[0].rating===4,'submission stored as pending for selected article');
   assert(!root.textContent.includes('SYNTHETIC READER SUBMISSION'),'pending review not shown publicly');
+
+  w.showPage('articles');await wait(()=>d.querySelector('#archive-article-901 .aq-article-reviews .aq-rating-average'));
+  const panel=d.querySelector('#archive-article-901 .aq-article-reviews');
+  assert(panel.querySelector('.aq-rating-average').textContent==='4.5 / 5','average excludes text-only legacy review');
+  assert(panel.querySelectorAll('.aq-rating-review .aq-rating-stars').length===2,'legacy review not assigned stars');
+  assert(panel.closest('article').querySelector('.article-source').compareDocumentPosition(panel)&w.Node.DOCUMENT_POSITION_FOLLOWING,'reviews are below sources');
+  for(const width of [390,1280]){
+   frame.style.width=width+'px';
+   for(const [lang,label] of Object.entries({ar:'تقييمات القرّاء',nl:'Lezersbeoordelingen',en:'Reader reviews',tr:'Okuyucu değerlendirmeleri'})){
+    change(w,q(d,'langSelect'),lang);
+    await wait(()=>d.querySelector('#archive-article-901 .aq-rating-title')?.textContent===label);
+    const el=d.querySelector('#archive-article-901 .aq-rating-choices');if(!el)throw Error('inline rating form missing');
+    const box=el.getBoundingClientRect();assert(box.width>0&&box.left>=-1&&box.right<=width+1,'inline stars fit '+lang+' '+width);
+   }
+  }
+  change(w,q(d,'langSelect'),'ar');await wait(()=>d.documentElement.lang==='ar');
+  const inline=d.querySelector('#archive-article-901 .aq-rating-form');
+  inline.querySelector('input[value="4"]').click();inline.requestSubmit();
+  await wait(()=>inline.querySelector('.aq-feature-status').textContent.includes('مراجعته'));
+  const inlineResult=await w.AQ_PREVIEW_STORE.from('article_reviews').select('*').eq('user_id',session.user.id).eq('article_id',901);
+  assert(inlineResult.data.length===1&&inlineResult.data[0].rating===4&&inlineResult.data[0].body===''&&inlineResult.data[0].status==='pending','inline stars-only submission stays pending');
+  assert(d.querySelector('#archive-article-901 .aq-rating-average').textContent==='4.5 / 5','pending stars do not alter public average');
+  inline.querySelector('input[value="5"]').click();inline.requestSubmit();await wait(()=>inline.querySelector('.aq-feature-status').textContent.includes('سبق'));
+  assert(true,'duplicate inline review blocked');
+  w.showPage('reader-account');
   w.AQDemo.articles().push({id:9901,title:'New synthetic published article',content:'Synthetic only',status:'published',language:'en',category:'general',created_at:new Date().toISOString(),updated_at:new Date().toISOString()});
   await w.refreshArticles();w.showPage('home');w.showPage('reader-account');await wait(()=>opts().includes('9901'));assert(true,'new published original appears on returning to reader page');
   await w.AQ_PREVIEW_STORE.auth.signOut();
