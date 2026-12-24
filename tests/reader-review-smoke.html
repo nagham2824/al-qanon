@@ -8,7 +8,7 @@ document.getElementById('run').onclick=async()=>{
  if(!location.hostname.endsWith('.vercel.app')&&location.hostname!=='localhost'){log.textContent='Preview host only';return}
  document.getElementById('run').disabled=true; log.textContent='';
  try{
-  frame.style.width='1280px';frame.src='/?lang=ar#reader-account';await new Promise(resolve=>frame.onload=resolve);
+  frame.style.width='1280px';frame.src='/?lang=ar&smoke='+Date.now()+'#reader-account';await new Promise(resolve=>frame.onload=resolve);
   const w=frame.contentWindow,d=w.document;await wait(()=>w.AQ_PREVIEW_STORE&&q(d,'aqPublicReviewArticle')?.options.length>2);
   assert(!!w.AQDemo,'offline synthetic adapter present');assert(!q(d,'aqReaderAuth').hidden,'guest login visible');d.querySelector('.aq-reader-guest-reviews').open=true;
   const publicSel=q(d,'aqPublicReviewArticle'),reviewSel=q(d,'aqReviewArticle'),root=q(d,'aqReviewList');
