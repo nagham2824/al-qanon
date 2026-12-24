@@ -267,3 +267,13 @@
  #page-reader-account .aq-workspace-pane .aq-feature-form{margin-bottom:10px!important}
  #page-reader-account .aq-reader-review-head{flex-wrap:wrap}
 }
+#page-reader-account #aqReviewForm .aq-feature-status:empty{display:none!important}
+#page-reader-account #aqReviewForm .aq-rating-choice span{font-size:26px!important;color:#a47731!important;line-height:1!important}
+#page-reader-account #aqReviewForm .aq-rating-choices{gap:4px!important}
+#page-reader-account #aqReviewForm{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#page-reader-account #aqReviewForm>:not(button){grid-column:1/-1}
+#page-reader-account #aqReviewForm>button:not([hidden]){justify-self:start!important;min-height:44px!important}
+#page-reader-account #aqReviewForm>#aqReaderEditCancel:not([hidden]){justify-self:end!important;margin:0!important}
+#page-reader-account #aqReviewForm>button[type=submit]:has(+#aqReaderEditCancel[hidden]){grid-column:1/-1}
+#page-reader-account #aqReviewForm #aqReviewStatus{margin:0!important}
+@media(max-width:480px){#page-reader-account #aqReviewForm{grid-template-columns:1fr!important}#page-reader-account #aqReviewForm>button:not([hidden]){justify-self:stretch!important;width:100%!important}#page-reader-account #aqReviewForm>#aqReaderEditCancel:not([hidden]){justify-self:stretch!important}}
