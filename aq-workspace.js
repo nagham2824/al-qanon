@@ -47,6 +47,7 @@ vWrap.append(vForm);if(vHeading?.matches('h3'))vHeading.remove();
 const v=createSpace('volunteer',vol,{list:6,editor:7,profile:8},()=>[$('volunteerWelcomeName').textContent||tr(8),tr(11)],$('volunteerLogout').parentElement);
 const vArticles=vol.querySelector('.aq-volunteer-articles');$('volunteerWelcome').hidden=true;mount('volunteer',v,'list',vArticles);mount('volunteer',v,'editor',vWrap);
 const expiry=$('volunteerExpiry');v.panes.profile.append(expiry);
+ const volunteerPrivacyCopy={"ar":["طلب حذف العضوية والبيانات","طلب الحذف يُرسل إلى إدارة المنصة بالبريد ولا يحذف الحساب فوراً. لا تذكر كلمة المرور أو رمز العضوية.","طلب حذف عضوية متطوع وبياناتها"],"nl":["Verwijdering lidmaatschap en gegevens aanvragen","Het verzoek gaat per e-mail naar het beheer en verwijdert het account niet direct. Deel geen wachtwoord of lidmaatschapscode.","Verzoek verwijdering vrijwilligerslidmaatschap en gegevens"],"en":["Request membership and data deletion","The request goes by email to administration and does not immediately delete the account. Do not send passwords or membership codes.","Request deletion of volunteer membership and data"],"tr":["Üyelik ve veri silme talebi","Talep yönetime e-posta ile iletilir; hesap hemen silinmez. Parola veya üyelik kodu göndermeyin.","Gönüllü üyeliği ve verilerini silme talebi"]};const volunteerDeletion=node('a','aq-feature-btn secondary'),volunteerDeletionHelp=node('p');volunteerDeletion.id='aqVolunteerDeleteRequest';v.panes.profile.append(volunteerDeletion,volunteerDeletionHelp);function translateVolunteerPrivacy(){const c=volunteerPrivacyCopy[document.documentElement.lang]||volunteerPrivacyCopy.en;volunteerDeletion.textContent=c[0];volunteerDeletion.href='mailto:info@aq-law.nl?subject='+encodeURIComponent(c[2]);volunteerDeletionHelp.textContent=c[1]}translateVolunteerPrivacy();
 function attachDynamic(){
  if(!admin.classList.contains('hidden')){
   mount('admin',a,'conditions',$('aqConditionsEditor'));
@@ -57,6 +58,7 @@ function attachDynamic(){
  const outside=$('aqReviewQueue')?.closest('.panel');if(outside&&!admin.contains(outside))outside.hidden=admin.classList.contains('hidden');
  if(outside&&admin.contains(outside))outside.hidden=false;
  mount('volunteer',v,'profile',$('aqVolunteerProfile'));
+
  a.refresh();v.refresh();
 }
 new MutationObserver(attachDynamic).observe(admin,{childList:true,attributes:true,attributeFilter:['class']});
@@ -181,7 +183,7 @@ window.AQWorkspace={
  editVolunteer(article){if(article.status!=='rejected')return;this.beginEdit('volunteer',article.id);$('volunteerEditId').value=article.id;$('volunteerArticleTitle').value=article.title;$('volunteerArticleSubtitle').value=article.subtitle||'';$('volunteerArticleBody').value=article.content;$('volunteerArticleLang').value=article.language;$('volunteerArticleCategory').value=article.category||'general';$('volunteerArticleSource').value=article.source_url||'';$('volunteerArticleSources').value=(article.source_urls||[]).join('\n');vLegal.category.value=article.legal_area||'all';syncLegalOptions(vLegal,true);vLegal.branch.value=article.legal_branch||'all';syncLegalOptions(vLegal,true);vLegal.subject.value=article.legal_subject||'all';syncLegalOptions(vLegal,true)},
  tr
 };
-function updateLang(){document.querySelectorAll('[data-aq-extra]').forEach(x=>x.textContent=ex(+x.dataset.aqExtra));document.querySelectorAll('[data-aq-workspace-label]').forEach(x=>x.textContent=tr(+x.dataset.aqWorkspaceLabel));a.refresh();v.refresh();syncLegalOptions(vLegal,true);renderDrafts('admin');renderDrafts('volunteer')}
+function updateLang(){translateVolunteerPrivacy();document.querySelectorAll('[data-aq-extra]').forEach(x=>x.textContent=ex(+x.dataset.aqExtra));document.querySelectorAll('[data-aq-workspace-label]').forEach(x=>x.textContent=tr(+x.dataset.aqWorkspaceLabel));a.refresh();v.refresh();syncLegalOptions(vLegal,true);renderDrafts('admin');renderDrafts('volunteer')}
 new MutationObserver(updateLang).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 window.addEventListener('pagehide',()=>{for(const r of Object.keys(spaces))if(state[r]?.timer){clearTimeout(state[r].timer);save(r)}});
 })();

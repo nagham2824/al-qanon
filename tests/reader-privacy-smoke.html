@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>AQ privacy smoke test</title><style>body{font:16px system-ui;margin:16px}iframe{display:block;border:1px solid #999;height:820px;max-width:none}pre{white-space:pre-wrap}button{padding:10px}</style><h1>AQ isolated privacy test</h1><p>Synthetic accounts and articles only. Run inside the protected preview; never in production.</p><button id="run">Run tests</button> <button id="legalLayout">Run legal title &amp; language layout tests</button><pre id="result">Ready.</pre><iframe title="Responsive reader workspace test" id="app"></iframe><script>
+const log=document.getElementById('result'),frame=document.getElementById('app');
+const assert=(ok,label)=>{if(!ok)throw Error(label);log.textContent+='PASS '+label+'\n'};
+const wait=async(test)=>{for(let i=0;i<120;i++){if(await test())return;await new Promise(r=>setTimeout(r,100))}throw Error('Timeout waiting for UI')};
+document.getElementById('run').onclick=async()=>{
+ if(!location.hostname.endsWith('.vercel.app')&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){log.textContent='Preview host only';return}
+ document.getElementById('run').disabled=true; log.textContent='';
+ try {
+ frame.style.width='1280px';frame.src='/?lang=en&smoke=privacy-'+Date.now()+'#reader-account';await new Promise(resolve=>frame.onload=resolve);
+ const w=frame.contentWindow,d=w.document,q=id=>d.getElementById(id);
+ await wait(()=>w.AQDemo&&w.AQ_PREVIEW_STORE&&q('aqReaderSignup'));assert(!!w.AQDemo&&!!w.AQ_PREVIEW_STORE,'synthetic adapter');
+ q('aqReaderEmail').value='privacy-smoke-'+Date.now()+'@example.invalid';q('aqReaderPassword').value='SyntheticOnly!123456';q('aqReaderSignup').click();await wait(()=>!q('aqReaderProfile').hidden);
+ const nav=k=>q('aqReaderNav-'+k).click();const count=async()=>{const {data,error}=await w.AQ_PREVIEW_STORE.from('reader_reading_history').select();if(error)throw error;return data.length};
+ nav('history');await wait(()=>!q('aqHistoryToggle').disabled);assert(q('aqHistoryState').textContent.includes('disabled'),'default off');
+ w.showPage('articles');await wait(()=>d.querySelector('#archive-article-901 .aq-bookmark-btn'));await new Promise(r=>setTimeout(r,2200));assert(await count()===0&&!d.querySelector('.aq-history-open'),'no passive recording');
+ w.showPage('reader-account');nav('history');q('aqHistoryToggle').click();await wait(()=>q('aqHistoryState').textContent.includes('enabled')&&!q('aqHistoryToggle').disabled);
+ w.showPage('articles');await wait(()=>d.querySelector('#archive-article-901 .aq-history-open'));
+ await new Promise(r=>setTimeout(r,2200));assert(await count()===0,'no recording when browsing even after consent');
+ d.querySelector('#archive-article-901 .aq-bookmark-btn').click();await wait(async()=>{let {data}=await w.AQ_PREVIEW_STORE.from('reader_bookmarks').select();return data.length===1});assert(await count()===0,'bookmark does not record history');
+ d.querySelector('#archive-article-901 .aq-history-open').click();await wait(async()=>await count()===1);assert(true,'opening specific article records history');
+ w.showPage('reader-account');nav('history');w.confirm=()=>true;q('aqHistoryClear').click();await wait(async()=>await count()===0&&!q('aqHistoryToggle').disabled);assert(true,'clear while enabled');
+ w.showPage('articles');await wait(()=>d.querySelector('#archive-article-901 .aq-history-open'));d.querySelector('#archive-article-901 .aq-history-open').click();await wait(async()=>await count()===1);
+ w.showPage('reader-account');nav('history');q('aqHistoryToggle').click();await wait(async()=>q('aqHistoryState').textContent.includes('disabled')&&await count()===0&&!q('aqHistoryToggle').disabled);assert(true,'withdraw consent and erase');{let {data}=await w.AQ_PREVIEW_STORE.from('reader_bookmarks').select();assert(data.length===1,'bookmarks preserved');}
+ w.showPage('articles');assert(!d.querySelector('.aq-history-open'),'no history opening shortcut after withdrawal');
+ w.showPage('reader-account');
+ for(const width of [390,768,1280]){frame.style.width=width+'px';for(const lang of ['ar','nl','en','tr']){
+  q('langSelect').value=lang;q('langSelect').dispatchEvent(new w.Event('change',{bubbles:true}));await wait(()=>d.documentElement.lang===lang);
+  nav('history');await wait(()=>!q('aqHistoryToggle').disabled);assert(q('aqHistoryToggle').textContent&&q('aqHistoryClear').textContent&&q('aqHistoryControls').getBoundingClientRect().right<=width+1,'history controls '+lang+' '+width);
+  nav('profile');assert(q('aqReaderDeleteRequest').href.startsWith('mailto:info@aq-law.nl?subject=')&&q('aqReaderDeleteRequest').getBoundingClientRect().right<=width+1,'account deletion link '+lang+' '+width);
+ }}
+ log.textContent+='COMPLETE — synthetic UI only.\n';
+ }catch(e){log.textContent+='FAIL '+e.message+'\n'}finally{document.getElementById('run').disabled=false}
+};
+</script>
+<script>
+document.getElementById('legalLayout').onclick=async()=>{
+ if(!location.hostname.endsWith('.vercel.app')&&!['localhost','127.0.0.1'].includes(location.hostname)){log.textContent='Preview host only';return}
+ const btn=document.getElementById('legalLayout'),reader=document.getElementById('run');btn.disabled=reader.disabled=true;log.textContent='';
+ let pass=0,fail=0;
+ const record=(ok,label)=>{log.textContent+=(ok?'PASS ':'FAIL ')+label+'\n';ok?pass++:fail++};
+ try{
+  for(const path of ['/privacy-policy.html','/general-conditions.html']){
+   await new Promise(resolve=>{frame.onload=resolve;frame.src=path+'?lang=ar'});
+   const w=frame.contentWindow,d=w.document;await wait(()=>d.querySelector('.aq-legal-language-trigger')&&d.querySelector('h1')?.textContent);
+   await d.fonts.ready;
+   const trigger=d.querySelector('.aq-legal-language-trigger'),menu=d.querySelector('.aq-legal-language-menu');
+   const options=[...menu.querySelectorAll('button')];const names={ar:'العربية',nl:'Nederlands',en:'English',tr:'Türkçe'};
+   for(const width of [320,360,390,430,768,1280]){
+    frame.style.width=width+'px';
+    for(const lang of ['ar','nl','en','tr']){
+     if(menu.hidden)trigger.click();
+     const option=options.find(o=>o.textContent.includes(names[lang]));if(!option)throw Error('Missing language '+lang);
+     option.click();await wait(()=>d.documentElement.lang===lang&&menu.hidden);
+     await new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r)));
+     const h=d.querySelector('h1'),hero=h.closest('.aq-policy-hero,.hero'),bounds=hero.getBoundingClientRect(),range=d.createRange();range.selectNodeContents(h);
+     const titleFits=[...range.getClientRects()].every(r=>r.left>=Math.max(0,bounds.left)-1&&r.right<=Math.min(w.innerWidth,bounds.right)+1);
+     trigger.click();const mr=menu.getBoundingClientRect(),available=d.documentElement.clientWidth;
+     record(titleFits&&d.documentElement.scrollWidth<=available+1&&!menu.hidden&&mr.left>=-1&&mr.right<=available+1&&options.length===4&&d.documentElement.dir===(lang==='ar'?'rtl':'ltr'),path+' '+lang+' '+width+'px (title/menu/direction)');
+     trigger.click();
+    }
+   }
+  }
+  log.textContent+='COMPLETE — '+pass+' PASS / '+fail+' FAIL; no account or database operations.\n';
+ }catch(e){log.textContent+='FAIL '+e.message+'\n'}finally{btn.disabled=reader.disabled=false}
+};
+</script>
