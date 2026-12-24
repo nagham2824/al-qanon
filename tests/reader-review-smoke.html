@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>AQ isolated reader reviews smoke test</title><style>body{font:16px system-ui;margin:16px}iframe{display:block;border:1px solid #999;height:820px;max-width:none}pre{white-space:pre-wrap}button{padding:10px}</style><h1>Isolated reader-review regression test</h1><p>All identities, article fixtures and review text are synthetic and local to this preview. No production requests.</p><button id="run">Run tests</button><pre id="result">Ready.</pre><iframe title="Responsive reader account preview" id="app"></iframe><script>
+const log=document.getElementById('result'),frame=document.getElementById('app');
+const assert=(ok,label)=>{if(!ok)throw Error(label);log.textContent+='PASS '+label+'\n'};
+const wait=async(test)=>{for(let i=0;i<120;i++){if(test())return;await new Promise(r=>setTimeout(r,100))}throw Error('Timeout waiting for UI')};
+const q=(d,id)=>d.getElementById(id);
+const change=(w,el,v)=>{el.value=v;el.dispatchEvent(new w.Event('change',{bubbles:true}))};
+document.getElementById('run').onclick=async()=>{
+ if(!location.hostname.endsWith('.vercel.app')&&location.hostname!=='localhost'){log.textContent='Preview host only';return}
+ document.getElementById('run').disabled=true; log.textContent='';
+ try{
+  frame.style.width='1280px';frame.src='/?lang=ar#reader-account';await new Promise(resolve=>frame.onload=resolve);
+  const w=frame.contentWindow,d=w.document;await wait(()=>w.AQ_PREVIEW_STORE&&q(d,'aqPublicReviewArticle')?.options.length>2);
+  assert(!!w.AQDemo,'offline synthetic adapter present');
+  const publicSel=q(d,'aqPublicReviewArticle'),reviewSel=q(d,'aqReviewArticle'),root=q(d,'aqReviewList');
+  const opts=()=>[...publicSel.options].map(x=>x.value);
+  assert(opts().includes('-101')&&opts().includes('-102')&&!opts().includes('-103'),'published originals without translation, drafts excluded');
+  await w.AQ_PREVIEW_STORE.stateWork(s=>{const rows=s.tables.article_reviews||=[];rows.push({id:'smoke-approved',user_id:'synthetic-reviewer',article_id:-101,body:'SYNTHETIC APPROVED REVIEW — PREVIEW ONLY',status:'approved',display_name_at_post:'Synthetic reader',created_at:new Date().toISOString()},{id:'smoke-pending',user_id:'synthetic-reviewer',article_id:-101,body:'SYNTHETIC PENDING REVIEW — NOT PUBLIC',status:'pending',created_at:new Date().toISOString()})});
+  change(w,publicSel,'-101');await wait(()=>root.textContent.includes('SYNTHETIC APPROVED REVIEW'));
+  assert(!root.textContent.includes('SYNTHETIC PENDING REVIEW'),'only approved reviews displayed');
+  change(w,publicSel,'-102');await wait(()=>root.textContent.trim()&&!root.textContent.includes('SYNTHETIC APPROVED REVIEW'));
+  assert(reviewSel.value==='-102','both article selectors synchronized');
+  const langLabels={ar:'مقال تجريبي للمعاينة',nl:'Voorbeeldartikel voor de preview',en:'Preview sample article',tr:'Önizleme örnek yazısı'};
+  for(const width of [390,1280]){
+   frame.style.width=width+'px';
+   for(const [lang,label] of Object.entries(langLabels)){
+    change(w,q(d,'langSelect'),lang);
+    await wait(()=>[...publicSel.options].some(o=>o.value==='-101'&&o.textContent===label));
+    assert(publicSel.value==='-102'&&reviewSel.value==='-102','selection preserved '+lang+' '+width);
+    assert([...publicSel.options].some(o=>o.value==='-102'&&o.textContent==='مقال أصلي تجريبي بلا ترجمة'),'original fallback '+lang+' '+width);
+    const r=publicSel.getBoundingClientRect();assert(r.left>=-1&&r.right<=width+1&&r.width>0,'review selector fits '+lang+' '+width);
+   }
+  }
+  change(w,q(d,'langSelect'),'ar');await wait(()=>d.documentElement.lang==='ar');
+  q(d,'aqReaderEmail').value='review-smoke-'+Date.now()+'@example.invalid';q(d,'aqReaderPassword').value='SyntheticOnly!123456';q(d,'aqReaderSignup').click();
+  await wait(()=>!q(d,'aqReaderProfile').hidden);
+  assert(true,'synthetic reader account signed in');
+  change(w,reviewSel,'-102');q(d,'aqReviewBody').value='SYNTHETIC READER SUBMISSION — PREVIEW ONLY';q(d,'aqReviewForm').requestSubmit();
+  await wait(()=>!q(d,'aqReviewBody').value&&q(d,'aqReviewStatus').textContent.length>0);
+  const {data:{session}}=await w.AQ_PREVIEW_STORE.auth.getSession();
+  const result=await w.AQ_PREVIEW_STORE.from('article_reviews').select('*').eq('user_id',session.user.id).eq('article_id',-102);
+  assert(result.data.length===1&&result.data[0].status==='pending','submission stored as pending for selected article');
+  assert(!root.textContent.includes('SYNTHETIC READER SUBMISSION'),'pending review not shown publicly');
+  w.AQDemo.articles().push({id:9901,title:'New synthetic published article',content:'Synthetic only',status:'published',language:'en',category:'general',created_at:new Date().toISOString(),updated_at:new Date().toISOString()});
+  await w.refreshArticles();w.showPage('home');w.showPage('reader-account');await wait(()=>opts().includes('9901'));assert(true,'new published original appears on returning to reader page');
+  await w.AQ_PREVIEW_STORE.auth.signOut();
+  log.textContent+='\nALL TESTS PASSED';
+ }catch(e){log.textContent+='\nFAIL '+e.message;console.error(e)}finally{document.getElementById('run').disabled=false}
+};
+</script></html>
