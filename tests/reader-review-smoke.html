@@ -10,7 +10,7 @@ document.getElementById('run').onclick=async()=>{
  try{
   frame.style.width='1280px';frame.src='/?lang=ar#reader-account';await new Promise(resolve=>frame.onload=resolve);
   const w=frame.contentWindow,d=w.document;await wait(()=>w.AQ_PREVIEW_STORE&&q(d,'aqPublicReviewArticle')?.options.length>2);
-  assert(!!w.AQDemo,'offline synthetic adapter present');
+  assert(!!w.AQDemo,'offline synthetic adapter present');assert(!q(d,'aqReaderAuth').hidden,'guest login visible');d.querySelector('.aq-reader-guest-reviews').open=true;
   const publicSel=q(d,'aqPublicReviewArticle'),reviewSel=q(d,'aqReviewArticle'),root=q(d,'aqReviewList');
   const opts=()=>[...publicSel.options].map(x=>x.value);
   assert(opts().includes('-101')&&opts().includes('-102')&&!opts().includes('-103'),'published originals without translation, drafts excluded');
@@ -34,6 +34,31 @@ document.getElementById('run').onclick=async()=>{
   q(d,'aqReaderEmail').value='review-smoke-'+Date.now()+'@example.invalid';q(d,'aqReaderPassword').value='SyntheticOnly!123456';q(d,'aqReaderSignup').click();
   await wait(()=>!q(d,'aqReaderProfile').hidden);
   assert(true,'synthetic reader account signed in');
+  assert(!q(d,'aqReaderPane-saved').hidden&&q(d,'aqReaderPane-profile').hidden,'saved articles open by default');
+  const nav=(key)=>q(d,'aqReaderNav-'+key).click();
+  for(const width of [390,1280]){
+   frame.style.width=width+'px';
+   for(const [lang,menu] of Object.entries({ar:'القائمة',nl:'Menu',en:'Menu',tr:'Menü'})){
+    change(w,q(d,'langSelect'),lang);await wait(()=>d.documentElement.lang===lang);
+    const el=d.querySelector('#aqReaderProfile .aq-workspace-menu'),sidebar=d.querySelector('#aqReaderProfile .aq-workspace-nav');
+    assert(el.textContent===menu,'reader menu translated '+lang+' '+width);
+    if(width===390){assert(w.getComputedStyle(q(d,'aqReaderWorkspaceLinks')).display==='none','mobile menu collapsed '+lang);el.click();assert(sidebar.classList.contains('is-open'),'mobile menu opens '+lang)}
+    nav('history');assert(!q(d,'aqReaderPane-history').hidden&&q(d,'aqReaderPane-saved').hidden,'history isolated '+lang+' '+width);
+    nav('profile');const rect=q(d,'aqReaderProfileForm').getBoundingClientRect();assert(rect.left>=-1&&rect.right<=width+1&&rect.width>0,'profile fits '+lang+' '+width);
+    nav('saved');
+   }
+  }
+  change(w,q(d,'langSelect'),'ar');await wait(()=>d.documentElement.lang==='ar');
+  nav('profile');q(d,'aqReaderName').value='قارئ تجريبي';q(d,'aqReaderProfileForm').requestSubmit();await wait(()=>d.querySelector('#aqReaderProfile .aq-workspace-identity strong').textContent==='قارئ تجريبي');
+  assert(true,'profile save reflected in navigation');
+  await w.AQ_PREVIEW_STORE.from('reader_reading_history').upsert({user_id:(await w.AQ_PREVIEW_STORE.auth.getSession()).data.session.user.id,article_id:901,last_read_at:new Date().toISOString()});
+  w.showPage('articles');await wait(()=>d.querySelector('#archive-article-901 .aq-bookmark-btn'));
+  d.querySelector('#archive-article-901 .aq-bookmark-btn').click();
+  await wait(()=>q(d,'aqSavedList').querySelector('.aq-bookmark-btn'));
+  w.showPage('reader-account');nav('saved');assert(q(d,'aqSavedList').querySelector('a'),'saved article appears in list');
+  nav('history');await wait(()=>q(d,'aqHistoryList').querySelector('a'));assert(true,'reading history visible');
+  nav('saved');q(d,'aqSavedList').querySelector('.aq-bookmark-btn').click();await wait(()=>!q(d,'aqSavedList').querySelector('.aq-bookmark-btn'));assert(true,'remove saved article works');
+  nav('reviews');assert(!q(d,'aqReaderPane-reviews').hidden&&q(d,'aqReaderPane-profile').hidden,'review workspace separate');
   change(w,reviewSel,'-102');q(d,'aqReviewBody').value='SYNTHETIC READER SUBMISSION — PREVIEW ONLY';q(d,'aqReviewForm').querySelector('.aq-rating-field input[value="4"]').click();q(d,'aqReviewForm').requestSubmit();
   await wait(()=>!q(d,'aqReviewBody').value&&q(d,'aqReviewStatus').textContent.length>0);
   const {data:{session}}=await w.AQ_PREVIEW_STORE.auth.getSession();
@@ -67,7 +92,7 @@ document.getElementById('run').onclick=async()=>{
   w.showPage('reader-account');
   w.AQDemo.articles().push({id:9901,title:'New synthetic published article',content:'Synthetic only',status:'published',language:'en',category:'general',created_at:new Date().toISOString(),updated_at:new Date().toISOString()});
   await w.refreshArticles();w.showPage('home');w.showPage('reader-account');await wait(()=>opts().includes('9901'));assert(true,'new published original appears on returning to reader page');
-  await w.AQ_PREVIEW_STORE.auth.signOut();
+  q(d,'aqReaderLogout').click();await wait(()=>!q(d,'aqReaderAuth').hidden&&q(d,'aqReaderProfile').hidden);assert(true,'logout returns to guest view');
   log.textContent+='\nALL TESTS PASSED';
  }catch(e){log.textContent+='\nFAIL '+e.message;console.error(e)}finally{document.getElementById('run').disabled=false}
 };
