@@ -1,4 +1,4 @@
--- PREVIEW ONLY. Synthetic test, always rolled back. Never run on production.
+-- PREVIEW ONLY. No production execution. All fixture writes roll back.
 -- AQ privacy review: additive and restrictive permissions; no existing rows deleted.
 -- Apply only after approval and backup, then deploy matching frontend. Run tests on preview first.
 begin;
@@ -42,12 +42,29 @@ begin
 end $$;
 revoke all on function public.aq_history_withdrawal() from public,anon,authenticated;
 create trigger aq_history_withdrawal after update of enabled on public.reader_history_settings for each row execute function public.aq_history_withdrawal();
+-- Serialize consent validation with withdrawal, and use the database clock.
+create or replace function public.aq_history_validate_open() returns trigger
+language plpgsql security invoker set search_path='' as $$
+begin
+  if current_user in ('authenticated','anon') then
+    if new.user_id is distinct from (select auth.uid()) then raise insufficient_privilege; end if;
+    perform 1 from public.reader_history_settings
+      where user_id=new.user_id and enabled for share;
+    if not found then raise insufficient_privilege; end if;
+    if tg_op='UPDATE' and new.article_id is distinct from old.article_id then raise insufficient_privilege; end if;
+    new.last_read_at:=statement_timestamp();
+  end if;
+  return new;
+end $$;
+revoke all on function public.aq_history_validate_open() from public,anon,authenticated;
+create trigger aq_history_validate_open before insert or update on public.reader_reading_history for each row execute function public.aq_history_validate_open();
 -- Public review views and existing own-review RPCs don't require display name.
 revoke select(display_name_at_post) on public.article_reviews from anon, authenticated;
 -- Defense for a preview/older schema with whole-table SELECT grants; restore the actual public fields only.
 revoke select on public.article_reviews from public, anon, authenticated;
 grant select(id,article_id,body,rating,status,created_at,moderated_at) on public.article_reviews to anon,authenticated;
 grant select(review_revision) on public.article_reviews to authenticated;
+
 insert into auth.users(id,email,aud,role,created_at,updated_at) values
 ('fefefefe-0000-4000-8000-000000000001','aq-privacy-1@example.invalid','authenticated','authenticated',now(),now()),
 ('fefefefe-0000-4000-8000-000000000002','aq-privacy-2@example.invalid','authenticated','authenticated',now(),now());
@@ -94,5 +111,45 @@ do $$ begin
  if not has_column_privilege('anon','public.article_reviews','rating','SELECT') then raise exception 'FAIL: rating access'; end if;
 end $$;
 reset role;
+-- Retention and deletion fixtures. The two IDs are synthetic and all writes roll back.
+insert into public.articles(id,title,content,status,language) overriding system value values(-90028374,'Synthetic fresh article','Synthetic only','published','en');
+insert into public.reader_profiles(user_id,display_name,preferred_language) values
+('fefefefe-0000-4000-8000-000000000001','Synthetic A','en'),('fefefefe-0000-4000-8000-000000000002','Synthetic B','en') on conflict(user_id) do update set display_name=excluded.display_name;
+insert into public.reader_bookmarks(user_id,article_id) values
+('fefefefe-0000-4000-8000-000000000001',-90028373),('fefefefe-0000-4000-8000-000000000002',-90028373);
+insert into public.article_reviews(user_id,article_id,body,rating,status) values
+('fefefefe-0000-4000-8000-000000000001',-90028373,'Synthetic test only',4,'pending'),
+('fefefefe-0000-4000-8000-000000000002',-90028373,'Synthetic test only',3,'pending');
+insert into public.reader_history_settings(user_id,enabled) values('fefefefe-0000-4000-8000-000000000002',true);
+insert into public.reader_reading_history(user_id,article_id,last_read_at) values
+('fefefefe-0000-4000-8000-000000000001',-90028373,now()-interval '31 days'),
+('fefefefe-0000-4000-8000-000000000001',-90028374,now()-interval '1 day'),
+('fefefefe-0000-4000-8000-000000000002',-90028373,now()-interval '1 day');
+-- Test expiry on synthetic rows only; no new policy treats an age threshold as permission to erase other categories.
+delete from public.reader_reading_history where last_read_at < now()-interval '30 days'
+and user_id in ('fefefefe-0000-4000-8000-000000000001','fefefefe-0000-4000-8000-000000000002');
+do $$ begin
+ if (select count(*) from public.reader_reading_history where user_id='fefefefe-0000-4000-8000-000000000001')<>1 then raise exception 'FAIL history expiry'; end if;
+ if not exists(select 1 from public.reader_bookmarks where user_id='fefefefe-0000-4000-8000-000000000001') then raise exception 'FAIL bookmark expiry'; end if;
+end $$;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','fefefefe-0000-4000-8000-000000000002',true);
+do $$ begin
+ if exists(select 1 from public.reader_profiles where display_name='Synthetic A') then raise exception 'FAIL cross-reader profile'; end if;
+ if (select count(*) from public.reader_bookmarks where article_id=-90028373)<>1 then raise exception 'FAIL cross-reader bookmarks'; end if;
+ if (select count(*) from public.article_reviews where article_id=-90028373)<>1 then raise exception 'FAIL cross-reader pending reviews'; end if;
+end $$;
+reset role;
+-- Simulate authorized privileged account deletion, not an actual Auth Admin API request.
+delete from auth.users where id='fefefefe-0000-4000-8000-000000000001';
+do $$ declare t text; found_rows bigint; begin
+ foreach t in array array['reader_profiles','reader_bookmarks','reader_history_settings','reader_reading_history','article_reviews'] loop
+  execute format('select count(*) from public.%I where user_id=$1',t) into found_rows using 'fefefefe-0000-4000-8000-000000000001'::uuid;
+  if found_rows<>0 then raise exception 'FAIL deletion cascade: %',t; end if;
+  execute format('select count(*) from public.%I where user_id=$1',t) into found_rows using 'fefefefe-0000-4000-8000-000000000002'::uuid;
+  if found_rows<>1 then raise exception 'FAIL unrelated account changed: %',t; end if;
+ end loop;
+ if not exists(select 1 from public.articles where id=-90028373) then raise exception 'FAIL article removed'; end if;
+end $$;
 rollback;
-select 'PASS: default off, consent, withdrawal with erase, separation, own deletion, review column permissions; transaction rolled back' as result;
+select 'PASS: default off; consent; withdrawal; own-only access; cross-account profile/bookmarks/reviews; 30-day history expiry; Auth-row deletion cascades to 5 reader tables; other reader and article preserved; rollback' as result;

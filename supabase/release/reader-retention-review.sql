@@ -1,0 +1,26 @@
+-- AQ reader retention release/runbook: REVIEW ONLY. No scheduled production job yet.
+-- Keep retention separate from deployment: the consent migration itself deletes no rows.
+-- Expires reading history only, after administrator confirms applicable exceptions and backups.
+-- Run manually in an authorized maintenance window, then schedule daily with private
+-- privileged execution (not a browser/API role), after legal approval. Never run as anonymous.
+-- Read-only preflight:
+select count(*) as expired_reading_rows from public.reader_reading_history
+where last_read_at < statement_timestamp() - interval '30 days';
+-- Exact predicate tested in the isolated preview with synthetic fixtures.
+-- Example transaction (commented deliberately; no automatic deletion):
+-- begin;
+-- delete from public.reader_reading_history
+-- where last_read_at < statement_timestamp() - interval '30 days';
+-- commit;
+-- For a preservation obligation or documented legal hold, do not erase relevant evidence.
+-- Keep the minimum evidence in a restricted case record and review its separate expiry;
+-- do not use an operational reading-history table as a permanent case archive.
+-- Other approved limits need individual review, not age-only destructive SQL:
+-- Unconfirmed accounts >7 days: verify Auth, contributions, roles before deletion.
+-- Inactive >12 months: verify actual documented inactivity, notify 30 days before decision.
+-- Rejected/unpublished contributions >90 days: verify review ended, no resubmission or hold.
+-- Published content: annual purpose/rights review. Bookmarks until removed or account closure.
+-- Email >6 months after closed request; security/dispatch logs >30 days: review provider settings,
+-- incident holds and applicable obligations. Push subscriptions: withdrawal/invalidity only.
+-- Device drafts and backups: apply actual provider/device practices, not invented durations.
+-- Log aggregate counts/date/decision and exception review only; never export reader histories.

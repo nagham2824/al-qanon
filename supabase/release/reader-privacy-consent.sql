@@ -40,6 +40,22 @@ begin
 end $$;
 revoke all on function public.aq_history_withdrawal() from public,anon,authenticated;
 create trigger aq_history_withdrawal after update of enabled on public.reader_history_settings for each row execute function public.aq_history_withdrawal();
+-- Serialize consent validation with withdrawal, and use the database clock.
+create or replace function public.aq_history_validate_open() returns trigger
+language plpgsql security invoker set search_path='' as $$
+begin
+  if current_user in ('authenticated','anon') then
+    if new.user_id is distinct from (select auth.uid()) then raise insufficient_privilege; end if;
+    perform 1 from public.reader_history_settings
+      where user_id=new.user_id and enabled for share;
+    if not found then raise insufficient_privilege; end if;
+    if tg_op='UPDATE' and new.article_id is distinct from old.article_id then raise insufficient_privilege; end if;
+    new.last_read_at:=statement_timestamp();
+  end if;
+  return new;
+end $$;
+revoke all on function public.aq_history_validate_open() from public,anon,authenticated;
+create trigger aq_history_validate_open before insert or update on public.reader_reading_history for each row execute function public.aq_history_validate_open();
 -- Public review views and existing own-review RPCs don't require display name.
 revoke select(display_name_at_post) on public.article_reviews from anon, authenticated;
 -- Defense for a preview/older schema with whole-table SELECT grants; restore the actual public fields only.

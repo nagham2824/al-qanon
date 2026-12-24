@@ -18,7 +18,7 @@
 
 #### حساب القارئ والمحفوظات وسجل القراءة
 
-عند التسجيل تُعالج بيانات البريد الإلكتروني وبيانات المصادقة والتحقق ومعرّف الحساب. يمكن إدخال اسم ظاهر ولغة مفضلة وحفظ مقالات أو إزالتها. تُحفظ معرّفات المقالات وتواريخ الحفظ. معالجة الحساب والمحفوظات اللازمة للخدمة المطلوبة تستند إلى المادة 6(1)(b). في النسخة المقترحة، يتوقف تسجيل ظهور بطاقات المقالات تلقائياً، ويكون سجل القراءة مغلقاً افتراضياً. لا يسجل مقال إلا بعد موافقة صريحة مستقلة ثم ضغط المستخدم زر الإضافة؛ يُحفظ معرّف المقال وتاريخه. الأساس المقترح المادة 6(1)(a)، والمادة 9(2)(a) عند انطباقها، رهناً بتقييم مخاطر ومعالجة بيانات حساسة. يمكن سحب الموافقة وإيقاف التسجيل ومسح السجل دون التأثير على الحساب. الإيقاف بعد التفعيل يمسح السجل بعد التأكيد، ويمكن مسحه أيضاً دون إيقافه. السجلات السابقة موجودة إلى حين حذفها وفق الخطة؛ لا يعني حد 30 مدخلاً في الواجهة حد احتفاظ في قاعدة البيانات. التغيير مختبر في المعاينة ولم يُطبق على الإنتاج.
+عند التسجيل تُعالج بيانات البريد الإلكتروني وبيانات المصادقة والتحقق ومعرّف الحساب. يمكن إدخال اسم ظاهر ولغة مفضلة وحفظ مقالات أو إزالتها. تُحفظ معرّفات المقالات وتواريخ الحفظ. معالجة الحساب والمحفوظات اللازمة للخدمة المطلوبة تستند إلى المادة 6(1)(b). في النسخة المقترحة، يتوقف تسجيل ظهور بطاقات المقالات تلقائياً، ويكون سجل القراءة مغلقاً افتراضياً. لا يُسجَّل إلا فتح مقال محدد فعلياً بعد تأكيد الموافقة الصريحة المستقلة؛ يُحفظ معرّف المقال وتاريخ فتحه، ولا يُسجّل تصفح القائمة أو حفظ المقال. الأساس المقترح المادة 6(1)(a)، والمادة 9(2)(a) عند انطباقها، رهناً بتقييم مخاطر ومعالجة بيانات حساسة. يمكن سحب الموافقة وإيقاف التسجيل ومسح السجل دون التأثير على الحساب. الإيقاف بعد التفعيل يمسح السجل بعد التأكيد، ويمكن مسحه أيضاً دون إيقافه. السجلات السابقة موجودة إلى حين حذفها وفق الخطة؛ لا يعني حد 30 مدخلاً في الواجهة حد احتفاظ في قاعدة البيانات. اجتازت قيود قاعدة البيانات واختبار حذف الحساب الاصطناعي واختبار انتهاء سجل القراءة في المعاينة؛ لم تُطبق على الإنتاج، ولا تزال اختبارات الواجهة والاحتفاظ التشغيلي مطلوبة.
 
 #### التقييمات والنجوم
 
@@ -86,7 +86,7 @@
 
 #### الخصوصية والتنبيهات
 
-تشرح سياسة الخصوصية المعالجة وحقوقك. الاشتراك بالتنبيهات اختياري ويمكن إلغاؤه. يمكن إزالة المقالات من المحفوظات، وفي النسخة المقترحة سجل القراءة مغلق افتراضياً، وتضاف المقالات يدوياً بعد موافقة مستقلة؛ إيقافه بعد التفعيل يمسحه بعد التأكيد ويمكن مسحه بشكل مستقل. يمكن طلب حذف الحساب أو العضوية عبر رابط البريد في الحساب أو info@aq-law.nl، ولا يحذفه الرابط فوراً. لا تعتبر الموافقة على الشروط موافقة شاملة على معالجة تتطلب موافقة مستقلة.
+تشرح سياسة الخصوصية المعالجة وحقوقك. الاشتراك بالتنبيهات اختياري ويمكن إلغاؤه. يمكن إزالة المقالات من المحفوظات، وفي النسخة المقترحة سجل القراءة مغلق افتراضياً، ويُسجّل فتح المقال المحدد فقط بعد موافقة مستقلة، دون تسجيل تصفح القائمة أو حفظ المقال؛ إيقافه بعد التفعيل يمسحه بعد التأكيد ويمكن مسحه بشكل مستقل. يمكن طلب حذف الحساب أو العضوية عبر رابط البريد في الحساب أو info@aq-law.nl، ولا يحذفه الرابط فوراً. لا تعتبر الموافقة على الشروط موافقة شاملة على معالجة تتطلب موافقة مستقلة.
 
 #### المسؤولية والتوفر
 
@@ -114,7 +114,7 @@ Openbare inhoud is zonder account toegankelijk. Bij het laden van de site en ext
 
 #### Lezersaccounts, bladwijzers en leesgeschiedenis
 
-Bij registratie worden e-mailadres, authenticatie- en verificatiegegevens en account-ID verwerkt. Lezers kunnen een weergavenaam en voorkeurstaal invoeren en artikelen opslaan of verwijderen. Artikel-ID's en opslagdata worden bewaard. Noodzakelijke account- en bladwijzerverwerking berust op artikel 6(1)(b). In de voorgestelde versie stopt automatische registratie van zichtbare artikelkaarten; leesgeschiedenis staat standaard uit. Pas na afzonderlijke uitdrukkelijke toestemming en een druk op de toevoegknop worden het gekozen artikel-ID en de datum opgeslagen. Voorgestelde grondslag: artikel 6(1)(a) en, indien toepasselijk, 9(2)(a), onder voorbehoud van beoordeling van risico's en bijzondere gegevens. Intrekken, stoppen en wissen kan zonder gevolgen voor het account. Uitschakelen na inschakeling wist na bevestiging de geschiedenis; afzonderlijk wissen is ook mogelijk. Eerdere gegevens blijven tot verwijdering volgens het plan; 30 getoonde vermeldingen is geen bewaarlimiet. De wijziging is in preview getest en nog niet in productie toegepast.
+Bij registratie worden e-mailadres, authenticatie- en verificatiegegevens en account-ID verwerkt. Lezers kunnen een weergavenaam en voorkeurstaal invoeren en artikelen opslaan of verwijderen. Artikel-ID's en opslagdata worden bewaard. Noodzakelijke account- en bladwijzerverwerking berust op artikel 6(1)(b). In de voorgestelde versie stopt automatische registratie van zichtbare artikelkaarten; leesgeschiedenis staat standaard uit. Pas na bevestigde afzonderlijke uitdrukkelijke toestemming wordt het openen van een specifiek artikel geregistreerd: het artikel-ID en de openingsdatum worden opgeslagen, niet het bladeren door de lijst of het toevoegen van een bladwijzer. Voorgestelde grondslag: artikel 6(1)(a) en, indien toepasselijk, 9(2)(a), onder voorbehoud van beoordeling van risico's en bijzondere gegevens. Intrekken, stoppen en wissen kan zonder gevolgen voor het account. Uitschakelen na inschakeling wist na bevestiging de geschiedenis; afzonderlijk wissen is ook mogelijk. Eerdere gegevens blijven tot verwijdering volgens het plan; 30 getoonde vermeldingen is geen bewaarlimiet. Databasebeperkingen, verwijdering van een synthetisch account en verjaring van leesgeschiedenis zijn in preview getest; niet toegepast in productie, interface- en operationele bewaartests blijven vereist.
 
 #### Beoordelingen en sterren
 
@@ -182,7 +182,7 @@ Meld onrechtmatige inhoud, rechtenschending of misbruik via info@aq-law.nl met d
 
 #### Privacy en meldingen
 
-De privacyverklaring licht verwerking en rechten toe. Meldingen zijn optioneel en afmelden is mogelijk. Bladwijzers kunnen worden verwijderd; in de voorgestelde versie staat leesgeschiedenis standaard uit en worden artikelen na afzonderlijke toestemming handmatig toegevoegd. Uitschakelen na inschakeling wist de geschiedenis na bevestiging; apart wissen kan ook. Vraag account- of lidmaatschapsverwijdering via de e-maillink in uw account of info@aq-law.nl; de link verwijdert niet onmiddellijk. Aanvaarding is geen algemene toestemming voor verwerking waarvoor afzonderlijke toestemming vereist is.
+De privacyverklaring licht verwerking en rechten toe. Meldingen zijn optioneel en afmelden is mogelijk. Bladwijzers kunnen worden verwijderd; in de voorgestelde versie staat leesgeschiedenis standaard uit en wordt na afzonderlijke toestemming alleen het openen van een specifiek artikel geregistreerd, niet het bladeren of toevoegen van bladwijzers. Uitschakelen na inschakeling wist de geschiedenis na bevestiging; apart wissen kan ook. Vraag account- of lidmaatschapsverwijdering via de e-maillink in uw account of info@aq-law.nl; de link verwijdert niet onmiddellijk. Aanvaarding is geen algemene toestemming voor verwerking waarvoor afzonderlijke toestemming vereist is.
 
 #### Verantwoordelijkheid en beschikbaarheid
 
@@ -210,7 +210,7 @@ Public content can be viewed without an account. Loading the site and external r
 
 #### Reader accounts, bookmarks and reading history
 
-Registration involves email, authentication and verification data and an account identifier. Readers may enter a display name and preferred language and add or remove bookmarks. Article identifiers and bookmarking dates are stored. Necessary account and bookmark processing relies on Article 6(1)(b). In the proposed version, automatic recording of visible article cards stops; reading history is off by default. Only after separate explicit consent and pressing the add button is the selected article identifier and date stored. Proposed basis: Article 6(1)(a), and Article 9(2)(a) where applicable, subject to risk and special-category assessment. Consent may be withdrawn, recording stopped and history cleared without affecting the account. Disabling after enabling clears history after confirmation; separate clearing is also possible. Legacy records remain until removed under the plan; 30 entries displayed does not mean a database retention limit. The change was tested in preview and is not yet applied in production.
+Registration involves email, authentication and verification data and an account identifier. Readers may enter a display name and preferred language and add or remove bookmarks. Article identifiers and bookmarking dates are stored. Necessary account and bookmark processing relies on Article 6(1)(b). In the proposed version, automatic recording of visible article cards stops; reading history is off by default. Only opening a specific article after separate explicit consent has been confirmed is recorded: the article identifier and opening date are stored, not list browsing or bookmarking. Proposed basis: Article 6(1)(a), and Article 9(2)(a) where applicable, subject to risk and special-category assessment. Consent may be withdrawn, recording stopped and history cleared without affecting the account. Disabling after enabling clears history after confirmation; separate clearing is also possible. Legacy records remain until removed under the plan; 30 entries displayed does not mean a database retention limit. Database restrictions, synthetic account deletion and reading-history expiry passed preview tests; they are not applied in production, and interface and operational retention tests remain required.
 
 #### Reviews and stars
 
@@ -278,7 +278,7 @@ Report unlawful content, rights violations or abuse to info@aq-law.nl with the c
 
 #### Privacy and notifications
 
-The privacy policy explains processing and rights. Notifications are optional and can be unsubscribed from. Bookmarks may be removed; in the proposed version reading history is off by default and articles are added manually after separate consent. Disabling after enabling clears history upon confirmation; separate clearing is also available. Request account or membership deletion through the email link in the account or info@aq-law.nl; the link does not delete immediately. Agreement to these terms is not blanket consent to processing requiring separate consent.
+The privacy policy explains processing and rights. Notifications are optional and can be unsubscribed from. Bookmarks may be removed; in the proposed version reading history is off by default and only opening a specific article is recorded after separate consent, not list browsing or bookmarking. Disabling after enabling clears history upon confirmation; separate clearing is also available. Request account or membership deletion through the email link in the account or info@aq-law.nl; the link does not delete immediately. Agreement to these terms is not blanket consent to processing requiring separate consent.
 
 #### Responsibility and availability
 
@@ -306,7 +306,7 @@ Kamuya açık içerik hesap olmadan okunabilir. Site ve harici kaynaklar yüklen
 
 #### Okuyucu hesapları, kaydedilen makaleler ve okuma geçmişi
 
-Kayıtta e-posta, kimlik doğrulama ve teyit verileri ile hesap tanımlayıcısı işlenir. Okuyucular görünen ad ve tercih edilen dil girebilir, makaleleri kaydedip kaldırabilir. Makale kimlikleri ve kayıt tarihleri saklanır. Gerekli hesap ve kaydetme işlemleri madde 6(1)(b)'ye dayanır. Önerilen sürümde görünür makale kartlarının otomatik kaydı durur; okuma geçmişi varsayılan olarak kapalıdır. Yalnızca ayrı açık rıza ve ekleme düğmesine basılması sonrasında seçilen makale kimliği ve tarihi saklanır. Önerilen dayanak 6(1)(a) ve uygulanabilirse 9(2)(a), risk ve özel nitelikli veri değerlendirmesine tabidir. Hesabı etkilemeden rıza geri alınabilir, kayıt durdurulabilir ve geçmiş silinebilir. Etkinleştirmeden sonra kapatma, teyitle geçmişi siler; ayrıca temizleme de mümkündür. Önceki kayıtlar plana göre silinene kadar kalır; arayüzdeki 30 kayıt veri tabanı saklama sınırı değildir. Değişiklik önizlemede test edilmiş, üretime uygulanmamıştır.
+Kayıtta e-posta, kimlik doğrulama ve teyit verileri ile hesap tanımlayıcısı işlenir. Okuyucular görünen ad ve tercih edilen dil girebilir, makaleleri kaydedip kaldırabilir. Makale kimlikleri ve kayıt tarihleri saklanır. Gerekli hesap ve kaydetme işlemleri madde 6(1)(b)'ye dayanır. Önerilen sürümde görünür makale kartlarının otomatik kaydı durur; okuma geçmişi varsayılan olarak kapalıdır. Yalnızca ayrı açık rıza doğrulandıktan sonra belirli bir makalenin açılması kaydedilir: makale kimliği ve açılma tarihi saklanır; listeye göz atma veya yer imi ekleme kaydedilmez. Önerilen dayanak 6(1)(a) ve uygulanabilirse 9(2)(a), risk ve özel nitelikli veri değerlendirmesine tabidir. Hesabı etkilemeden rıza geri alınabilir, kayıt durdurulabilir ve geçmiş silinebilir. Etkinleştirmeden sonra kapatma, teyitle geçmişi siler; ayrıca temizleme de mümkündür. Önceki kayıtlar plana göre silinene kadar kalır; arayüzdeki 30 kayıt veri tabanı saklama sınırı değildir. Veritabanı kısıtları, sentetik hesap silme ve okuma geçmişi süresinin dolması önizlemede testleri geçti; üretime uygulanmadı, arayüz ve operasyonel saklama testleri gereklidir.
 
 #### Değerlendirmeler ve yıldızlar
 
@@ -374,7 +374,7 @@ Hukuka aykırı içerik, hak ihlali veya kötüye kullanımı info@aq-law.nl adr
 
 #### Gizlilik ve bildirimler
 
-Gizlilik politikası veri işlemeyi ve hakları açıklar. Bildirimler isteğe bağlıdır ve abonelik iptal edilebilir. Kayıtlı makaleler kaldırılabilir; önerilen sürümde okuma geçmişi varsayılan olarak kapalıdır ve ayrı rızadan sonra makaleler elle eklenir. Etkinleştirmeden sonra kapatma teyitle geçmişi siler; ayrıca silme mümkündür. Hesap veya üyelik silme talebini hesaptaki e-posta bağlantısı veya info@aq-law.nl üzerinden iletin; bağlantı hemen silmez. Koşulların kabulü ayrı rıza gerektiren işlemeler için genel rıza sayılmaz.
+Gizlilik politikası veri işlemeyi ve hakları açıklar. Bildirimler isteğe bağlıdır ve abonelik iptal edilebilir. Kayıtlı makaleler kaldırılabilir; önerilen sürümde okuma geçmişi varsayılan olarak kapalıdır ve ayrı rızadan sonra yalnızca belirli bir makalenin açılması kaydedilir; listeye göz atma ve yer imi ekleme kaydedilmez. Etkinleştirmeden sonra kapatma teyitle geçmişi siler; ayrıca silme mümkündür. Hesap veya üyelik silme talebini hesaptaki e-posta bağlantısı veya info@aq-law.nl üzerinden iletin; bağlantı hemen silmez. Koşulların kabulü ayrı rıza gerektiren işlemeler için genel rıza sayılmaz.
 
 #### Sorumluluk ve kullanılabilirlik
 
