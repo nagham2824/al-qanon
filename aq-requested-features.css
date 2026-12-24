@@ -381,3 +381,27 @@ footer.aq-legal-footer .policy-footer-home svg{width:16px;height:16px;color:#e2b
  .aq-feature-card strong{font-size:16px!important}
  .aq-feature-card small{font-size:14px!important}
 }
+
+/* Editorial article ratings, isolated from the public layout. */
+.aq-article-reviews{border-top:1px solid #d6c6a7;margin-block-start:26px;padding-block-start:20px;text-align:start;min-width:0}
+.aq-rating-title{font-size:1.13rem;margin:0 0 12px;color:#142e40}
+.aq-rating-summary{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:0 0 12px}
+.aq-rating-stars{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:Arial,sans-serif;font-size:1.25rem;letter-spacing:2px;line-height:1.25;background:linear-gradient(90deg,#ac792c var(--aq-rating-fill),#d8d1c3 var(--aq-rating-fill));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.aq-rating-average{color:#142e40;font-size:1rem;direction:ltr}
+.aq-rating-muted,.aq-rating-count{font-size:.84rem;color:#615e57;margin-block:4px;line-height:1.5}
+.aq-rating-review{border-top:1px solid #ded7c9;padding-block:12px;overflow-wrap:anywhere}
+.aq-rating-review>p{margin:5px 0;white-space:pre-wrap}
+.aq-rating-more{margin-block:8px;font-size:.88rem}
+.aq-rating-actions{margin-block-start:16px}
+.aq-rating-form{display:grid;gap:8px;max-width:640px}
+.aq-rating-field{border:0;padding:0;margin:6px 0 10px;min-width:0}
+.aq-rating-field legend{font-size:.9rem;font-weight:600;margin-block-end:6px}
+.aq-rating-choices{display:flex;direction:ltr;justify-content:flex-start;gap:4px;width:max-content;max-width:100%}
+.aq-rating-choice{position:relative;display:grid;place-items:center;min-width:40px;height:44px;cursor:pointer;color:#a47731;font:30px/1 Arial,sans-serif}
+.aq-rating-choice input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+.aq-rating-choice:has(input:focus-visible){outline:2px solid #142e40;outline-offset:1px;border-radius:4px}
+.aq-rating-form textarea{box-sizing:border-box;width:100%;max-width:100%;border:1px solid #d6c6a7;border-radius:6px;background:#fff;color:#142e40;padding:10px;font:inherit;resize:vertical}
+.aq-rating-form button{justify-self:start}
+.aq-rating-comment-label{font-size:.9rem}
+.aq-rating-actions a{display:inline-flex;text-decoration:none}
+@media(max-width:480px){.aq-article-reviews{margin-block-start:20px;padding-block-start:16px}.aq-rating-summary{gap:6px 10px}.aq-rating-choice{min-width:40px}}
