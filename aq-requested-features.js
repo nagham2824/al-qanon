@@ -10,6 +10,12 @@ const sampleArticles=[
  {article_id:-101,language:'tr',title:'Önizleme örnek yazısı',status:'published'},
  {article_id:-101,language:'en',title:'Preview sample article',status:'published'}
 ];
+// Synthetic regression fixtures: one untranslated published article and a draft.
+const sampleBaseArticles=[
+ {id:-101,language:'ar',title:'مقال تجريبي للمعاينة',status:'published'},
+ {id:-102,language:'ar',title:'مقال أصلي تجريبي بلا ترجمة',status:'published'},
+ {id:-103,language:'ar',title:'مسودة تجريبية غير منشورة',status:'pending_review'}
+];
 const database=new Promise((resolve,reject)=>{
  const request=indexedDB.open('aq-qanon-synthetic-preview-v1',1);
  request.onupgradeneeded=()=>request.result.createObjectStore('state');
@@ -75,6 +81,7 @@ class Query{
   const uid=session?.user.id,role=s.users.find(u=>u.id===uid)?.role;
   const published=typeof publishedTranslations!=='undefined'&&Array.isArray(publishedTranslations)?publishedTranslations.filter(r=>r.status==='published'):[];
   const available=[...sampleArticles,...published];
+  const baseArticles=[...sampleBaseArticles,...(typeof articles!=='undefined'&&Array.isArray(articles)?articles.filter(a=>a.status==='published').map(a=>({id:Number(a.id),title:a.title,language:a.language,status:a.status})):[])];
   if(this.table==='volunteer_conditions'){
    const row=s.conditions||null;
    if(this.op==='select'){const data=row&&(row.published||role==='admin')&&this.filters.every(f=>f(row))?row:null;return {data:this.single?data:(data?[data]:[]),error:null}}
@@ -82,6 +89,7 @@ class Query{
    throw Error('Access denied.');
   }
   if(this.table==='article_translations')return {data:available.filter(r=>this.filters.every(f=>f(r))),error:null};
+  if(this.table==='articles'&&this.op==='select'){let data=baseArticles.filter(r=>this.filters.every(f=>f(r)));if(this.sort){const [k,asc]=this.sort;data.sort((a,b)=>(Number(a[k])-Number(b[k]))*(asc?1:-1))}return {data,error:null}}
   if(!allowed.has(this.table))throw Error('Unsupported preview table');
   const rows=s.tables[this.table]||=([]);
   const visible=r=>this.table==='article_reviews'?(r.status==='approved'||r.user_id===uid||role==='admin'):!!uid&&r.user_id===uid;
@@ -96,7 +104,7 @@ class Query{
    const r={...this.values};r.user_id??=uid;
    if(r.user_id!==uid)throw Error('Access denied.');
    if(this.table==='article_reviews'){
-    if(this.op!=='insert'||String(r.body||'').trim().length<5||r.body.length>500||!available.some(a=>a.article_id===r.article_id))throw Error('Invalid review.');
+    if(this.op!=='insert'||String(r.body||'').trim().length<5||r.body.length>500||!baseArticles.some(a=>String(a.id)===String(r.article_id)&&a.status==='published'))throw Error('Invalid review.');
     if(rows.some(x=>x.user_id===uid&&x.article_id===r.article_id))throw Error('A review already exists for this article.');
     Object.assign(r,{id:crypto.randomUUID(),status:'pending',display_name_at_post:'Preview reader',created_at:now()});
    }else r.created_at??=now();
@@ -170,7 +178,7 @@ let readerSession=null,bookmarks=new Set();
 function status(id,msg,error=false){const n=document.getElementById(id);if(n){n.textContent=msg||'';n.classList.toggle('error',!!error)}}
 function langName(l){return ({ar:'العربية',nl:'Nederlands',tr:'Türkçe',en:'English'})[l]||l}
 function articleCards(root,rows){root.replaceChildren();if(!rows.length){const p=document.createElement('p');p.textContent=t(root.id==='aqSavedList'?'emptySaved':'emptyHistory');root.append(p);return} rows.forEach(row=>{const c=document.createElement('article');c.className='aq-feature-item';const h=document.createElement('h3');h.textContent=row.title||('Article '+row.article_id);c.append(h);const meta=document.createElement('p');meta.className='aq-feature-meta';meta.textContent=row.last_read_at?new Date(row.last_read_at).toLocaleDateString(currentLang):'';c.append(meta);const a=document.createElement('a');a.href='#articles?article='+encodeURIComponent(row.article_id);a.dataset.page='articles';a.textContent=t('articles');c.append(a);root.append(c)})}
-async function loadReaderData(){if(!readerSession||!featureDb)return;const uid=readerSession.user.id;const [profile,bm,hist,rev]=await Promise.all([readerDb.from('reader_profiles').select('display_name,preferred_language').eq('user_id',uid).maybeSingle(),readerDb.from('reader_bookmarks').select('article_id,created_at').eq('user_id',uid).order('created_at',{ascending:false}),readerDb.from('reader_reading_history').select('article_id,last_read_at').eq('user_id',uid).order('last_read_at',{ascending:false}).limit(30),readerDb.from('article_reviews').select('id,article_id,body,status,created_at').eq('user_id',uid).order('created_at',{ascending:false})]);if(profile.data){document.getElementById('aqReaderName').value=profile.data.display_name||'';document.getElementById('aqReaderLang').value=profile.data.preferred_language||currentLang} bookmarks=new Set((bm.data||[]).map(x=>String(x.article_id)));articleCardsFromIds('aqSavedList',(bm.data||[]).map(x=>({article_id:x.article_id})));articleCardsFromIds('aqHistoryList',hist.data||[]);await loadPublicReviews();if(isAdmin)loadReviewQueue();decorateArticles()}
+async function loadReaderData(){if(!readerSession||!featureDb)return;const uid=readerSession.user.id;const [profile,bm,hist]=await Promise.all([readerDb.from('reader_profiles').select('display_name,preferred_language').eq('user_id',uid).maybeSingle(),readerDb.from('reader_bookmarks').select('article_id,created_at').eq('user_id',uid).order('created_at',{ascending:false}),readerDb.from('reader_reading_history').select('article_id,last_read_at').eq('user_id',uid).order('last_read_at',{ascending:false}).limit(30)]);if(profile.data){document.getElementById('aqReaderName').value=profile.data.display_name||'';document.getElementById('aqReaderLang').value=profile.data.preferred_language||currentLang} bookmarks=new Set((bm.data||[]).map(x=>String(x.article_id)));articleCardsFromIds('aqSavedList',(bm.data||[]).map(x=>({article_id:x.article_id})));articleCardsFromIds('aqHistoryList',hist.data||[]);await loadPublicReviews();if(isAdmin)loadReviewQueue();decorateArticles()}
 async function articleCardsFromIds(rootId,rows){const root=document.getElementById(rootId);root.replaceChildren();if(!rows.length){const p=document.createElement('p');p.textContent=t(rootId==='aqSavedList'?'emptySaved':'emptyHistory');root.append(p);return}const ids=[...new Set(rows.map(x=>Number(x.article_id)))];if(!featureDb)return;const {data}=await featureDb.from('article_translations').select('article_id,language,title').in('article_id',ids).eq('status','published');const {data:baseRows}=await featureDb.from('articles').select('id,title').in('id',ids).eq('status','published');const translatedIds=new Set((data||[]).map(r=>Number(r.article_id)));const fallback=(baseRows||[]).filter(r=>!translatedIds.has(Number(r.id))).map(r=>({article_id:r.id,title:r.title}));const preferred=(document.getElementById('aqReaderLang')?.value||currentLang);const order=new Map(rows.map((r,i)=>[Number(r.article_id),{...r,i}]));const best=new Map();[...(data||[]),...fallback].forEach(a=>{const prev=best.get(a.article_id);if(!prev||a.language===preferred)best.set(a.article_id,a)});const out=[...best.values()].sort((a,b)=>(order.get(a.article_id)?.i||0)-(order.get(b.article_id)?.i||0));articleCards(root,out.map(a=>({...a,...order.get(a.article_id)})))}
 function setReaderView(session){readerSession=session;document.getElementById('aqReaderAuth').hidden=!!session;document.getElementById('aqReaderProfile').hidden=!session;if(session){document.getElementById('aqReaderSignedIn').textContent=session.user.email||'';loadReaderData()}else{bookmarks.clear();document.getElementById('aqSavedList').replaceChildren();document.getElementById('aqHistoryList').replaceChildren()}decorateArticles()}
 if(readerDb)readerDb.auth.getSession().then(({data})=>setReaderView(data.session));
@@ -184,11 +192,82 @@ function decorateArticles(){document.querySelectorAll('#allArticles .article-ite
 document.addEventListener('click',async e=>{const b=e.target.closest('.aq-bookmark-btn');if(!b)return;e.preventDefault();e.stopPropagation();if(!readerSession){status('aqReaderAuthStatus',t('signInFirst'),true);showPage('reader-account');return}const id=Number(b.dataset.bookmarkId);if(bookmarks.has(String(id))){const {error}=await readerDb.from('reader_bookmarks').delete().eq('article_id',id);if(!error)bookmarks.delete(String(id))}else{const {error}=await readerDb.from('reader_bookmarks').insert({article_id:id});if(!error)bookmarks.add(String(id))}b.textContent=t(bookmarks.has(String(id))?'removeBookmark':'saveArticle');loadReaderData()});
 const observer=new MutationObserver(()=>{decorateArticles();watchCards()});const archive=document.getElementById('allArticles');if(archive)observer.observe(archive,{childList:true,subtree:true});
 const seen=new WeakSet();function watchCards(){if(!readerSession||!('IntersectionObserver'in window))return;document.querySelectorAll('#allArticles .article-item[data-article-id]').forEach(card=>{if(seen.has(card))return;seen.add(card);const io=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting&&!card.dataset.readRecorded){clearTimeout(card._readTimer);card._readTimer=setTimeout(()=>{if(readerSession){card.dataset.readRecorded='1';readerDb.from('reader_reading_history').upsert({user_id:readerSession.user.id,article_id:Number(card.dataset.articleId),last_read_at:new Date().toISOString()}).then(()=>loadReaderData())}},1800)}else clearTimeout(card._readTimer)})},{threshold:.45});io.observe(card)})}
-async function populateArticleSelect(){if(!featureDb)return;const sels=[document.getElementById('aqReviewArticle'),document.getElementById('aqPublicReviewArticle')].filter(Boolean);if(!sels.length)return;const {data}=await featureDb.from('article_translations').select('article_id,language,title').eq('status','published').order('title');sels.forEach(sel=>{sel.replaceChildren();const opt=document.createElement('option');opt.value='';opt.textContent='—';sel.append(opt)});const best=new Map();(data||[]).forEach(a=>{if(a.language===currentLang||!best.has(a.article_id))best.set(a.article_id,a)});best.forEach(a=>sels.forEach(sel=>{const o=document.createElement('option');o.value=a.article_id;o.textContent=a.title;sel.append(o)}));const publicSelect=document.getElementById('aqPublicReviewArticle');if(publicSelect&&best.size)publicSelect.selectedIndex=1}
-async function loadPublicReviews(){const id=Number(document.getElementById('aqPublicReviewArticle')?.value||document.getElementById('aqReviewArticle')?.value);const root=document.getElementById('aqReviewList');if(!root)return;root.replaceChildren();if(!id||!featureDb)return;const {data,error}=await featureDb.from('article_reviews').select('display_name_at_post,body,created_at').eq('article_id',id).eq('status','approved').order('created_at',{ascending:false}).limit(30);if(error)return; if(!data?.length){const p=document.createElement('p');p.textContent=t('noReviews');root.append(p);return}data.forEach(r=>{const c=document.createElement('article');c.className='aq-feature-item';const p=document.createElement('p');p.textContent=r.body;c.append(p);const m=document.createElement('p');m.className='aq-feature-meta';m.innerHTML='<span class="aq-review-source"></span> · <time></time>';m.querySelector('.aq-review-source').textContent=t('reviewSource');m.querySelector('time').dateTime=r.created_at;m.querySelector('time').textContent=t('publishedOn')+' '+new Date(r.created_at).toLocaleDateString(currentLang);c.append(m);root.append(c)})}
-document.getElementById('aqReviewArticle').addEventListener('change',loadPublicReviews);document.getElementById('aqPublicReviewArticle').addEventListener('change',loadPublicReviews);populateArticleSelect().then(loadPublicReviews);
-document.getElementById('aqReviewForm').addEventListener('submit',async e=>{e.preventDefault();if(!readerSession){status('aqReviewStatus',t('onlyReaders'),true);return}const body=document.getElementById('aqReviewBody').value.trim();if(body.length<5||body.length>500){status('aqReviewStatus',t('reviewError'),true);return}const {error}=await readerDb.from('article_reviews').insert({user_id:readerSession.user.id,article_id:Number(document.getElementById('aqReviewArticle').value),body});if(error)status('aqReviewStatus',error.message,true);else{status('aqReviewStatus',t('reviewPending'));e.target.reset();loadPublicReviews()}});
-async function loadReviewQueue(){if(!isAdmin||!featureDb)return;const root=document.getElementById('aqReviewQueue');if(!root)return;const {data,error}=await featureDb.from('article_reviews').select('id,article_id,body,created_at').eq('status','pending').order('created_at');root.replaceChildren();if(error)return;(data||[]).forEach(r=>{const c=document.createElement('article');c.className='aq-feature-item';const p=document.createElement('p');p.textContent=r.body;c.append(p);const m=document.createElement('p');m.className='aq-feature-meta';m.textContent='Article '+r.article_id+' · '+new Date(r.created_at).toLocaleDateString(currentLang);c.append(m);for(const [state,label] of [['approved',t('approve')],['rejected',t('reject')]]){const b=document.createElement('button');b.type='button';b.className='aq-feature-btn secondary';b.textContent=label;b.addEventListener('click',async()=>{await featureDb.from('article_reviews').update({status:state,moderated_at:new Date().toISOString()}).eq('id',r.id);loadReviewQueue()});c.append(b)}root.append(c)})}
+// Reviews list canonical published articles, not translations (which are optional).
+const reviewSelectors=['aqPublicReviewArticle','aqReviewArticle'].map(id=>document.getElementById(id)).filter(Boolean);
+let reviewArticleIds=new Set(),reviewSelectRequest=0,reviewReadRequest=0;
+function reviewOption(value,label){const option=document.createElement('option');option.value=String(value);option.textContent=label;return option}
+function reviewMessage(root,key){const p=document.createElement('p');p.textContent=t(key);root.replaceChildren(p)}
+async function populateArticleSelect(){
+ if(!featureDb||!reviewSelectors.length)return false;
+ const request=++reviewSelectRequest,language=currentLang;
+ let base,translated;
+ try{
+  [base,translated]=await Promise.all([
+   featureDb.from('articles').select('id,title,language').eq('status','published').order('id',{ascending:false}),
+   featureDb.from('article_translations').select('article_id,language,title').eq('status','published').eq('language',language)
+  ]);
+ }catch{base={error:true};translated={error:true}}
+ if(request!==reviewSelectRequest||language!==currentLang)return false;
+ if(base.error){++reviewReadRequest;reviewMessage(document.getElementById('aqReviewList'),'reviewError');return false}
+ const titles=new Map((translated.error?[]:(translated.data||[])).map(row=>[String(row.article_id),row.title]));
+ const published=(base.data||[]).map(row=>({id:String(row.id),title:titles.get(String(row.id))||row.title}));
+ reviewArticleIds=new Set(published.map(row=>row.id));
+ const previous=reviewSelectors[0].value||reviewSelectors[1]?.value;
+ const selected=reviewArticleIds.has(previous)?previous:published[0]?.id||'';
+ for(const select of reviewSelectors){
+  select.replaceChildren(reviewOption('','—'),...published.map(row=>reviewOption(row.id,row.title)));
+  select.value=selected;
+ }
+ return true;
+}
+async function loadPublicReviews(){
+ const id=String(reviewSelectors[0]?.value||''),root=document.getElementById('aqReviewList');
+ if(!root)return;
+ const request=++reviewReadRequest;
+ root.replaceChildren();
+ if(!reviewArticleIds.has(id)||!featureDb)return;
+ let result;
+ try{result=await featureDb.from('article_reviews').select('display_name_at_post,body,created_at').eq('article_id',Number(id)).eq('status','approved').order('created_at',{ascending:false}).limit(30)}catch{result={error:true}}
+ if(request!==reviewReadRequest||reviewSelectors[0]?.value!==id)return;
+ if(result.error){reviewMessage(root,'reviewError');return}
+ if(!result.data?.length){reviewMessage(root,'noReviews');return}
+ for(const r of result.data){
+  const c=document.createElement('article');c.className='aq-feature-item';
+  const p=document.createElement('p');p.textContent=r.body;c.append(p);
+  const m=document.createElement('p');m.className='aq-feature-meta';m.innerHTML='<span class="aq-review-source"></span> · <time></time>';
+  m.querySelector('.aq-review-source').textContent=t('reviewSource');
+  m.querySelector('time').dateTime=r.created_at;m.querySelector('time').textContent=t('publishedOn')+' '+new Date(r.created_at).toLocaleDateString(currentLang);
+  c.append(m);root.append(c)
+ }
+}
+async function refreshReaderReviews(){if(await populateArticleSelect())await loadPublicReviews()}
+for(const select of reviewSelectors)select.addEventListener('change',()=>{
+ for(const other of reviewSelectors)other.value=select.value;
+ loadPublicReviews();
+});
+const readerPage=document.getElementById('page-reader-account');
+if(readerPage){
+ const active=()=>readerPage.classList.contains('active')&&!document.hidden;
+ new MutationObserver(()=>{if(active())refreshReaderReviews()}).observe(readerPage,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('focus',()=>{if(active())refreshReaderReviews()});
+ document.addEventListener('visibilitychange',()=>{if(active())refreshReaderReviews()});
+ setInterval(()=>{if(active())refreshReaderReviews()},30000);
+}
+refreshReaderReviews();
+document.getElementById('aqReviewForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!readerSession){status('aqReviewStatus',t('onlyReaders'),true);return}
+ const input=document.getElementById('aqReviewBody'),body=input.value.trim(),id=document.getElementById('aqReviewArticle').value;
+ if(!reviewArticleIds.has(id)||body.length<5||body.length>500){status('aqReviewStatus',t('reviewError'),true);return}
+ const button=e.target.querySelector('button[type="submit"]');button.disabled=true;
+ try{
+  const {error}=await readerDb.from('article_reviews').insert({user_id:readerSession.user.id,article_id:Number(id),body});
+  if(error)status('aqReviewStatus',t('reviewError'),true);
+  else{status('aqReviewStatus',t('reviewPending'));input.value='';loadPublicReviews()}
+ }catch{status('aqReviewStatus',t('reviewError'),true)}
+ finally{button.disabled=false}
+});
+async function loadReviewQueue(){const reviewAdminDb=previewStore||db;if(!isAdmin||!reviewAdminDb)return;const root=document.getElementById('aqReviewQueue');if(!root)return;const {data,error}=await reviewAdminDb.from('article_reviews').select('id,article_id,body,created_at').eq('status','pending').order('created_at');root.replaceChildren();if(error)return;(data||[]).forEach(r=>{const c=document.createElement('article');c.className='aq-feature-item';const p=document.createElement('p');p.textContent=r.body;c.append(p);const m=document.createElement('p');m.className='aq-feature-meta';m.textContent='Article '+r.article_id+' · '+new Date(r.created_at).toLocaleDateString(currentLang);c.append(m);for(const [state,label] of [['approved',t('approve')],['rejected',t('reject')]]){const b=document.createElement('button');b.type='button';b.className='aq-feature-btn secondary';b.textContent=label;b.addEventListener('click',async()=>{await reviewAdminDb.from('article_reviews').update({status:state,moderated_at:new Date().toISOString()}).eq('id',r.id);loadReviewQueue()});c.append(b)}root.append(c)})}
 const admin=document.getElementById('page-admin');if(admin){const q=document.createElement('section');q.className='panel';q.innerHTML='<h2 data-aq-x="pendingReviews"></h2><div class="aq-feature-list" id="aqReviewQueue"></div>';admin.append(q)}
 const profile=document.getElementById('aqVolunteerProfileForm');
 async function volunteerToken(){if(!featureDb)return null;const {data,error}=await volunteerDb.auth.getSession();if(error||!data.session||!volunteerExpiresAt||Date.now()>=volunteerExpiresAt)return null;return data.session}
@@ -242,7 +321,7 @@ if(adminWorkspace)new MutationObserver(()=>{if(isAdmin&&!adminWorkspace.classLis
 if(isAdmin&&featureDb)conditionsEditor(adminWorkspace);
 loadConditions();
 const previousExtraTranslations=window.aqApplyExtraTranslations;
-window.aqApplyExtraTranslations=(lang)=>{previousExtraTranslations?.(lang);applyX();drawGlossary();loadConditions();populateArticleSelect().then(loadPublicReviews)};
+window.aqApplyExtraTranslations=(lang)=>{previousExtraTranslations?.(lang);applyX();drawGlossary();loadConditions();refreshReaderReviews()};
 applyX();drawGlossary();
 
 if(admin){new MutationObserver(()=>{if(isAdmin)loadReviewQueue()}).observe(document.getElementById('adminWorkspace'),{attributes:true,attributeFilter:['class']});if(isAdmin)loadReviewQueue()}
