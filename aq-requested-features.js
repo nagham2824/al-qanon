@@ -551,6 +551,8 @@ window.aqApplyExtraTranslations=(lang)=>{previousExtraTranslations?.(lang);apply
 applyX();drawGlossary();loadGlossary();
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#glossary'))loadGlossary()});
 window.addEventListener('focus',()=>{if(location.hash.startsWith('#glossary'))loadGlossary()});
+// Refresh open public glossary without changing any other page or enabling realtime globally.
+setInterval(()=>{if(!document.hidden&&location.hash.startsWith('#glossary'))loadGlossary()},30000);
 
 if(admin){new MutationObserver(()=>{if(isAdmin)loadReviewQueue()}).observe(document.getElementById('adminWorkspace'),{attributes:true,attributeFilter:['class']});if(isAdmin)loadReviewQueue()}
 })();
