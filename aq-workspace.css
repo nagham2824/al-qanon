@@ -277,3 +277,21 @@
 #page-reader-account #aqReviewForm>button[type=submit]:has(+#aqReaderEditCancel[hidden]){grid-column:1/-1}
 #page-reader-account #aqReviewForm #aqReviewStatus{margin:0!important}
 @media(max-width:480px){#page-reader-account #aqReviewForm{grid-template-columns:1fr!important}#page-reader-account #aqReviewForm>button:not([hidden]){justify-self:stretch!important;width:100%!important}#page-reader-account #aqReviewForm>#aqReaderEditCancel:not([hidden]){justify-self:stretch!important}}
+
+/* Legal glossary: scoped to administration only. */
+#aqGlossaryAdmin{max-width:100%;min-width:0}
+#aqGlossaryAdmin .aq-glossary-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+#aqGlossaryAdmin .aq-glossary-toolbar>input,#aqGlossaryAdmin .aq-glossary-toolbar>select{flex:1 1 155px;min-width:0;max-width:100%}
+#aqGlossaryAdmin .aq-glossary-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #d8cbb7}
+#aqGlossaryAdmin .aq-glossary-row>div{min-width:0;overflow-wrap:anywhere}
+#aqGlossaryAdmin .aq-glossary-row small{display:block;margin-top:4px}
+#aqGlossaryAdmin .aq-glossary-row button{flex:none}
+#aqGlossaryAdmin .aq-glossary-form{margin-top:20px;max-width:none;min-width:0}
+#aqGlossaryAdmin .aq-glossary-languages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#aqGlossaryAdmin fieldset{margin:0;padding:12px;min-width:0;border:1px solid #d8cbb7;border-radius:4px}
+#aqGlossaryAdmin legend{padding:0 6px;font-weight:600}
+#aqGlossaryAdmin .aq-glossary-field{display:grid;gap:6px;margin:6px 0 12px;min-width:0}
+#aqGlossaryAdmin input,#aqGlossaryAdmin textarea,#aqGlossaryAdmin select{width:100%;min-width:0;box-sizing:border-box;font:inherit}
+#aqGlossaryAdmin textarea{resize:vertical}
+#aqGlossaryAdmin [hidden]{display:none!important}
+@media(max-width:680px){#aqGlossaryAdmin .aq-glossary-languages{grid-template-columns:minmax(0,1fr)}#aqGlossaryAdmin .aq-glossary-toolbar>button{flex:1 1 auto}}
