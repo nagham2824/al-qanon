@@ -227,3 +227,43 @@
 #page-reader-account .aq-reader-guest-reviews #aqPublicReviewsTitle{display:none}
 #page-reader-account .aq-reader-guest-reviews section>p{margin-top:0}
 @media(max-width:900px){#page-reader-account .aq-workspace-shell{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}#page-reader-account .aq-workspace-nav:not(.is-open)>.aq-workspace-links,#page-reader-account .aq-workspace-nav:not(.is-open)>.actions{display:none!important}#page-reader-account .aq-workspace-pane .aq-feature-form button{max-width:100%}}
+
+/* Reader workspace v2 — ivory reading surface, editorial rows, compact mobile identity. */
+#main #page-reader-account.aq-reader-signed-in{background:#f5f0e8!important;border-radius:0!important;padding:clamp(12px,2.4vw,36px)!important}
+#page-reader-account .aq-workspace-nav{border-radius:8px!important;min-height:360px!important}
+#page-reader-account .aq-workspace-content{background:#fffdf9!important;border:1px solid #e3daca!important;border-radius:8px!important;padding:clamp(16px,3vw,34px)!important;box-shadow:none!important}
+#main #page-reader-account .aq-workspace-top h2{font-size:clamp(22px,2.6vw,31px)!important;line-height:1.35!important}
+#page-reader-account .aq-workspace-top{margin:0 0 8px!important;padding:0 0 14px!important}
+#page-reader-account .aq-workspace-pane .aq-feature-list{margin:0!important;grid-template-columns:1fr!important}
+#page-reader-account .aq-workspace-pane .aq-reader-library-row{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:14px 0!important}
+#page-reader-account .aq-reader-library-row>div{min-width:0;flex:1}
+#page-reader-account .aq-reader-library-row h3{line-height:1.6!important}
+#page-reader-account .aq-reader-library-row a{font-size:13px;font-weight:600;text-decoration:none}
+#page-reader-account .aq-reader-library-row .aq-bookmark-btn{flex:none!important;min-height:40px!important;font-size:12px!important;border:1px solid #ddd2c0!important;background:transparent!important;color:#795421!important;padding:6px 12px!important;margin:0!important;border-radius:5px!important;box-shadow:none!important}
+#page-reader-account .aq-reader-browse{margin:14px 0 0!important;min-height:42px!important;background:#102a43!important;color:#fffdf9!important;padding:8px 14px!important;border-radius:5px!important;font-size:13px!important;box-shadow:none!important}
+#page-reader-account .aq-reader-empty{font-size:14px;color:#625b50;margin:12px 0!important}
+#page-reader-account .aq-reader-review-row{border-bottom:1px solid #e3daca;padding:14px 0;overflow-wrap:anywhere}
+#page-reader-account .aq-reader-review-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#page-reader-account .aq-reader-review-head h3{font-size:16px!important;line-height:1.55!important;color:#102a43!important;margin:0 0 6px!important}
+#page-reader-account .aq-reader-review-state{font-size:11px;white-space:nowrap;color:#795421;background:#f2e7d0;padding:3px 8px;border-radius:3px}
+#page-reader-account .aq-reader-review-state[data-state=approved]{color:#28573a;background:#e6efe5}
+#page-reader-account .aq-reader-review-state[data-state=rejected]{color:#8e3730;background:#f5e6e1}
+#page-reader-account .aq-reader-review-body{font-size:14px;line-height:1.7;margin:5px 0}
+#page-reader-account .aq-reader-review-actions{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#page-reader-account .aq-reader-edit-btn,#page-reader-account .aq-reader-edit-cancel{min-height:40px!important;font-size:13px!important;color:#795421!important;background:transparent!important;border:1px solid #d5c6ae!important;border-radius:5px!important;padding:6px 12px!important;box-shadow:none!important;cursor:pointer}
+#page-reader-account .aq-reader-edit-cancel{margin:0 0 12px}
+#page-reader-account .aq-reader-public-disclosure{border-top:1px solid #e3daca;margin-top:18px;padding-top:8px}
+#page-reader-account .aq-reader-public-disclosure>summary{cursor:pointer;color:#795421;font-size:14px;padding:10px 0;min-height:44px}
+#page-reader-account .aq-reader-public-disclosure #aqPublicReviewsTitle{display:none}
+#page-reader-account .aq-reader-review-note{border-inline-start:2px solid #b78a42;padding:8px 10px;background:#f5eee2;font-size:13px!important}
+@media(max-width:900px){
+ #main #page-reader-account.aq-reader-signed-in{padding:10px!important}
+ #page-reader-account .aq-workspace-nav{min-height:0!important;padding:7px 12px!important}
+ #page-reader-account .aq-workspace-nav:not(.is-open) .aq-workspace-identity{display:block!important}
+ #page-reader-account .aq-workspace-mobilebar .aq-workspace-identity strong{font-size:14px!important}
+ #page-reader-account .aq-workspace-mobilebar .aq-workspace-identity small{font-size:11px!important}
+ #page-reader-account .aq-workspace-content{padding:16px!important}
+ #main #page-reader-account .aq-workspace-top h2{font-size:23px!important}
+ #page-reader-account .aq-workspace-pane .aq-feature-form{margin-bottom:10px!important}
+ #page-reader-account .aq-reader-review-head{flex-wrap:wrap}
+}
