@@ -1,7 +1,7 @@
 -- AQ reader retention release/runbook: REVIEW ONLY. No scheduled production job yet.
 -- Keep retention separate from deployment: the consent migration itself deletes no rows.
 -- Expires reading history only, after administrator confirms applicable exceptions and backups.
--- Run manually in an authorized maintenance window, then schedule daily with private
+-- Run manually in an authorized maintenance window, then schedule hourly with private
 -- privileged execution (not a browser/API role), after legal approval. Never run as anonymous.
 -- Read-only preflight:
 select count(*) as expired_reading_rows from public.reader_reading_history
@@ -24,3 +24,9 @@ where last_read_at < statement_timestamp() - interval '30 days';
 -- incident holds and applicable obligations. Push subscriptions: withdrawal/invalidity only.
 -- Device drafts and backups: apply actual provider/device practices, not invented durations.
 -- Log aggregate counts/date/decision and exception review only; never export reader histories.
+
+-- Prepared release-only setup: reader-retention-scheduler-setup.sql.
+-- Activation and monitoring: reader-retention-scheduler-activation.sql.
+-- Isolated expiry predicate and read-only cron run passed separately; full cleanup
+-- function install/activation not tested or applied. Production Free plan has no
+-- scheduled project backups. Do not execute until a secure restore route is verified.
