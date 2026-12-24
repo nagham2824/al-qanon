@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>AQ privacy smoke test</title><style>body{font:16px system-ui;margin:16px}iframe{display:block;border:1px solid #999;height:820px;max-width:none}pre{white-space:pre-wrap}button{padding:10px}</style><h1>AQ isolated privacy test</h1><p>Synthetic accounts and articles only. Run inside the protected preview; never in production.</p><button id="run">Run tests</button><pre id="result">Ready.</pre><iframe title="Responsive reader workspace test" id="app"></iframe><script>
+const log=document.getElementById('result'),frame=document.getElementById('app');
+const assert=(ok,label)=>{if(!ok)throw Error(label);log.textContent+='PASS '+label+'\n'};
+const wait=async(test)=>{for(let i=0;i<120;i++){if(await test())return;await new Promise(r=>setTimeout(r,100))}throw Error('Timeout waiting for UI')};
+document.getElementById('run').onclick=async()=>{
+ if(!location.hostname.endsWith('.vercel.app')&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){log.textContent='Preview host only';return}
+ document.getElementById('run').disabled=true; log.textContent='';
+ try {
+ frame.style.width='1280px';frame.src='/?lang=en&smoke=privacy-'+Date.now()+'#reader-account';await new Promise(resolve=>frame.onload=resolve);
+ const w=frame.contentWindow,d=w.document,q=id=>d.getElementById(id);
+ await wait(()=>w.AQDemo&&w.AQ_PREVIEW_STORE&&q('aqReaderSignup'));assert(!!w.AQDemo&&!!w.AQ_PREVIEW_STORE,'synthetic adapter');
+ q('aqReaderEmail').value='privacy-smoke-'+Date.now()+'@example.invalid';q('aqReaderPassword').value='SyntheticOnly!123456';q('aqReaderSignup').click();await wait(()=>!q('aqReaderProfile').hidden);
+ const nav=k=>q('aqReaderNav-'+k).click();const count=async()=>{const {data,error}=await w.AQ_PREVIEW_STORE.from('reader_reading_history').select();if(error)throw error;return data.length};
+ nav('history');await wait(()=>!q('aqHistoryToggle').disabled);assert(q('aqHistoryState').textContent.includes('disabled'),'default off');
+ w.showPage('articles');await wait(()=>d.querySelector('#archive-article-901 .aq-bookmark-btn'));await new Promise(r=>setTimeout(r,2200));assert(await count()===0&&!d.querySelector('.aq-history-add'),'no passive recording');
+ w.showPage('reader-account');nav('history');q('aqHistoryToggle').click();await wait(()=>q('aqHistoryState').textContent.includes('enabled')&&!q('aqHistoryToggle').disabled);
+ w.showPage('articles');await wait(()=>d.querySelector('#archive-article-901 .aq-history-add'));d.querySelector('#archive-article-901 .aq-history-add').click();await wait(async()=>await count()===1);assert(true,'explicit manual history addition');
+ w.showPage('reader-account');nav('history');w.confirm=()=>true;q('aqHistoryClear').click();await wait(async()=>await count()===0&&!q('aqHistoryToggle').disabled);assert(true,'clear while enabled');
+ w.showPage('articles');await wait(()=>d.querySelector('#archive-article-901 .aq-history-add'));d.querySelector('#archive-article-901 .aq-history-add').click();await wait(async()=>await count()===1);
+ w.showPage('reader-account');nav('history');q('aqHistoryToggle').click();await wait(async()=>q('aqHistoryState').textContent.includes('disabled')&&await count()===0&&!q('aqHistoryToggle').disabled);assert(true,'withdraw consent and erase');
+ w.showPage('articles');assert(!d.querySelector('.aq-history-add'),'no manual write control after withdrawal');
+ w.showPage('reader-account');
+ for(const width of [390,768,1280]){frame.style.width=width+'px';for(const lang of ['ar','nl','en','tr']){
+  q('langSelect').value=lang;q('langSelect').dispatchEvent(new w.Event('change',{bubbles:true}));await wait(()=>d.documentElement.lang===lang);
+  nav('history');await wait(()=>!q('aqHistoryToggle').disabled);assert(q('aqHistoryToggle').textContent&&q('aqHistoryClear').textContent&&q('aqHistoryControls').getBoundingClientRect().right<=width+1,'history controls '+lang+' '+width);
+  nav('profile');assert(q('aqReaderDeleteRequest').href.startsWith('mailto:info@aq-law.nl?subject=')&&q('aqReaderDeleteRequest').getBoundingClientRect().right<=width+1,'account deletion link '+lang+' '+width);
+ }}
+ log.textContent+='COMPLETE — synthetic UI only.\n';
+ }catch(e){log.textContent+='FAIL '+e.message+'\n'}finally{document.getElementById('run').disabled=false}
+};
+</script>
