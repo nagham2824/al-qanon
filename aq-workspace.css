@@ -190,3 +190,40 @@
  #page-admin #adminWorkspace .aq-push-admin form>button{width:100%!important}
  #page-admin #adminWorkspace .aq-push-admin form{gap:12px!important}
 }
+
+/* Reader workspace — same editorial surface as the volunteer area, scoped to this page. */
+#main #page-reader-account.aq-reader-signed-in{max-width:1440px!important;width:100%!important;padding:clamp(12px,2.4vw,36px)!important;margin:0 auto!important}
+#main #page-reader-account.aq-reader-signed-in>.aq-feature-card{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important;max-width:none!important}
+#page-reader-account [hidden]{display:none!important}
+#page-reader-account #aqReaderProfile.aq-workspace{border:0!important;padding:0!important;margin:0!important;width:100%!important;max-width:none!important}
+#page-reader-account .aq-workspace-shell{display:grid!important;grid-template-columns:minmax(195px,232px) minmax(0,1fr);gap:clamp(18px,3vw,40px);max-width:1360px;width:100%;margin:auto;align-items:start;direction:inherit}
+#page-reader-account .aq-workspace-content{min-width:0}
+#page-reader-account .aq-workspace-link[data-nav=saved]::before{content:'◇'}
+#page-reader-account .aq-workspace-link[data-nav=history]::before{content:'◷'}
+#page-reader-account .aq-workspace-identity strong{overflow-wrap:anywhere;line-height:1.55}
+#main #page-reader-account .aq-workspace-top h2{color:#102a43!important;font-size:clamp(25px,3vw,35px)!important}
+#page-reader-account .aq-workspace-pane .aq-feature-item{padding:14px 0!important;margin:0!important;background:transparent!important;border:0!important;border-bottom:1px solid #d8cbb7!important;border-radius:0!important;box-shadow:none!important;overflow-wrap:anywhere}
+#main #page-reader-account .aq-workspace-pane .aq-feature-item h3{color:#102a43!important;font-size:16px!important;margin-block:0 6px!important}
+#page-reader-account .aq-workspace-pane .aq-feature-item a{display:inline-block;margin-inline-end:12px;color:#795421}
+#page-reader-account .aq-workspace-pane .aq-feature-item .aq-feature-meta:empty{display:none}
+#page-reader-account .aq-workspace-pane .aq-feature-item .aq-bookmark-btn{margin-inline-start:6px;min-height:44px}
+#page-reader-account .aq-reader-browse{display:inline-flex;margin-top:16px;text-decoration:none}
+#page-reader-account .aq-workspace-pane .aq-feature-list{display:grid!important;gap:0;min-width:0}
+#page-reader-account .aq-workspace-pane .aq-feature-form{max-width:600px!important;width:100%!important;display:grid;gap:8px!important;margin:0 0 20px!important}
+#page-reader-account .aq-workspace-pane .aq-feature-form button{justify-self:start}
+#page-reader-account .aq-reader-subheading,#page-reader-account .aq-workspace-pane #aqPublicReviewsTitle{font-size:17px!important;color:#102a43!important;margin:20px 0 10px!important}
+#page-reader-account .aq-reader-review-note{font-size:.9rem;margin:0 0 12px!important}
+#page-reader-account .aq-reader-email{display:grid!important;gap:4px;padding-block:0 16px;overflow-wrap:anywhere}
+#page-reader-account .aq-reader-email-label{font-size:.82rem;color:#59636a}
+#page-reader-account #aqReaderSignedIn{font-size:1rem;direction:ltr;unicode-bidi:isolate;text-align:start}
+#page-reader-account .aq-workspace-pane #aqPublicReviewsTitle{border-top:1px solid #d8cbb7;padding-top:20px}
+#page-reader-account .aq-workspace-pane #aqPublicReviewsTitle+p{display:none}
+#page-reader-account .aq-workspace-pane .aq-rating-choice{display:grid!important;place-items:center;min-width:40px;height:44px;margin:0!important;color:#a47731!important}
+#page-reader-account .aq-workspace-pane .aq-rating-choice input{position:absolute!important;inset:0!important;opacity:0!important;width:100%!important;height:100%!important;padding:0!important;margin:0!important;cursor:pointer}
+#main #page-reader-account:not(.aq-reader-signed-in)>.aq-feature-card{max-width:700px!important;margin-inline:auto!important;box-shadow:none!important;border:1px solid #ded5c4!important;border-radius:7px!important}
+#page-reader-account .aq-reader-guest #aqReaderAuth{padding:0!important;border:0!important;margin:0!important;max-width:560px!important}
+#page-reader-account .aq-reader-guest-reviews{border-top:1px solid #d8cbb7;margin-top:24px;padding-top:16px}
+#page-reader-account .aq-reader-guest-reviews>summary{cursor:pointer;color:#795421;font-weight:600;min-height:44px;display:list-item;padding-block:8px}
+#page-reader-account .aq-reader-guest-reviews #aqPublicReviewsTitle{display:none}
+#page-reader-account .aq-reader-guest-reviews section>p{margin-top:0}
+@media(max-width:900px){#page-reader-account .aq-workspace-shell{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}#page-reader-account .aq-workspace-nav:not(.is-open)>.aq-workspace-links,#page-reader-account .aq-workspace-nav:not(.is-open)>.actions{display:none!important}#page-reader-account .aq-workspace-pane .aq-feature-form button{max-width:100%}}
