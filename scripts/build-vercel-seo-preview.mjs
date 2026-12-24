@@ -1,12 +1,12 @@
 // Isolated editorial review: never read the live article database, even during deployment.
-if(['codex/aq-editorial-workspaces-preview','codex/aq-reader-review-fix'].includes(process.env.VERCEL_GIT_COMMIT_REF)){
+if(['codex/aq-editorial-workspaces-preview','codex/aq-reader-review-fix','codex/aq-article-rating-preview'].includes(process.env.VERCEL_GIT_COMMIT_REF)){
   const {mkdir,writeFile,copyFile}=await import('node:fs/promises');
   const {execFileSync}=await import('node:child_process');
   await mkdir('seo-deploy-preview',{recursive:true});
   execFileSync('python3',['tests/build-workspace-preview.py','seo-deploy-preview/index.html'],{stdio:'inherit'});
   await writeFile('seo-deploy-preview/robots.txt','User-agent: *\nDisallow: /\n');
   await writeFile('seo-deploy-preview/_headers','/*\n  X-Robots-Tag: noindex, nofollow\n');
-  if(process.env.VERCEL_GIT_COMMIT_REF==='codex/aq-reader-review-fix')await copyFile('tests/reader-review-smoke.html','seo-deploy-preview/reader-review-smoke.html');
+  if(['codex/aq-reader-review-fix','codex/aq-article-rating-preview'].includes(process.env.VERCEL_GIT_COMMIT_REF))await copyFile('tests/reader-review-smoke.html','seo-deploy-preview/reader-review-smoke.html');
   console.log('Isolated editorial workspace built with synthetic data; no production requests.');
 } else {
   // Existing release/SEO workflow unchanged.
