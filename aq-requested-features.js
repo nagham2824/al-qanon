@@ -16,8 +16,9 @@ const sampleBaseArticles=[
  {id:-102,language:'ar',title:'مقال أصلي تجريبي بلا ترجمة',status:'published'},
  {id:-103,language:'ar',title:'مسودة تجريبية غير منشورة',status:'pending_review'}
 ];
+const smokeScope=new URLSearchParams(location.search).get('smoke');const previewScope=smokeScope&&/^[a-z0-9-]{1,60}$/i.test(smokeScope)?'-smoke-'+smokeScope:'';
 const database=new Promise((resolve,reject)=>{
- const request=indexedDB.open('aq-qanon-synthetic-preview-v1',1);
+ const request=indexedDB.open('aq-qanon-synthetic-preview-v1'+previewScope,1);
  request.onupgradeneeded=()=>request.result.createObjectStore('state');
  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
 });
@@ -33,7 +34,7 @@ function stateWork(fn){
   });
  });chain=operation.catch(()=>{});return operation;
 }
-const sid='aq-synthetic-preview-session';
+const sid='aq-synthetic-preview-session'+previewScope;
 let session=null;
 try{session=JSON.parse(sessionStorage.getItem(sid)||'null')}catch{}
 function setSession(s){session=s;if(s)sessionStorage.setItem(sid,JSON.stringify(s));else sessionStorage.removeItem(sid);return s}
@@ -186,10 +187,10 @@ function langName(l){return ({ar:'العربية',nl:'Nederlands',tr:'Türkçe',
 
 /* Reader workspace: reuse existing forms and original event handlers; no auth or data migration here. */
 const readerCopy={
- ar:{workspace:'مساحة القارئ',menu:'القائمة',saved:'مقالاتي المحفوظة',history:'سجل القراءة',reviews:'التقييمات',profile:'حسابي',account:'حساب القارئ',browse:'تصفح المقالات',public:'التقييمات المنشورة',write:'قيّم مقالاً',security:'كلمة المرور',unavailable:'هذه الخدمة غير متاحة حالياً. يرجى المحاولة لاحقاً.'},
- nl:{workspace:'Lezersruimte',menu:'Menu',saved:'Opgeslagen artikelen',history:'Leesgeschiedenis',reviews:'Beoordelingen',profile:'Mijn account',account:'Lezersaccount',browse:'Artikelen bekijken',public:'Gepubliceerde beoordelingen',write:'Beoordeel een artikel',security:'Wachtwoord',unavailable:'Deze functie is momenteel niet beschikbaar. Probeer het later opnieuw.'},
- en:{workspace:'Reader workspace',menu:'Menu',saved:'Saved articles',history:'Reading history',reviews:'Reviews',profile:'My account',account:'Reader account',browse:'Browse articles',public:'Published reviews',write:'Review an article',security:'Password',unavailable:'This feature is currently unavailable. Please try again later.'},
- tr:{workspace:'Okuyucu alanı',menu:'Menü',saved:'Kaydedilen makaleler',history:'Okuma geçmişi',reviews:'Değerlendirmeler',profile:'Hesabım',account:'Okuyucu hesabı',browse:'Makalelere göz at',public:'Yayımlanan değerlendirmeler',write:'Bir makaleyi değerlendir',security:'Şifre',unavailable:'Bu özellik şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.'}
+ ar:{workspace:'مساحة القارئ',menu:'القائمة',saved:'مقالاتي المحفوظة',history:'سجل القراءة',reviews:'تقييماتي',profile:'حسابي',account:'حساب القارئ',browse:'تصفح المقالات',public:'التقييمات المنشورة',write:'قيّم مقالاً',security:'كلمة المرور',unavailable:'هذه الخدمة غير متاحة حالياً. يرجى المحاولة لاحقاً.'},
+ nl:{workspace:'Lezersruimte',menu:'Menu',saved:'Opgeslagen artikelen',history:'Leesgeschiedenis',reviews:'Mijn beoordelingen',profile:'Mijn account',account:'Lezersaccount',browse:'Artikelen bekijken',public:'Gepubliceerde beoordelingen',write:'Beoordeel een artikel',security:'Wachtwoord',unavailable:'Deze functie is momenteel niet beschikbaar. Probeer het later opnieuw.'},
+ en:{workspace:'Reader workspace',menu:'Menu',saved:'Saved articles',history:'Reading history',reviews:'My reviews',profile:'My account',account:'Reader account',browse:'Browse articles',public:'Published reviews',write:'Review an article',security:'Password',unavailable:'This feature is currently unavailable. Please try again later.'},
+ tr:{workspace:'Okuyucu alanı',menu:'Menü',saved:'Kaydedilen makaleler',history:'Okuma geçmişi',reviews:'Değerlendirmelerim',profile:'Hesabım',account:'Okuyucu hesabı',browse:'Makalelere göz at',public:'Yayımlanan değerlendirmeler',write:'Bir makaleyi değerlendir',security:'Şifre',unavailable:'Bu özellik şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.'}
 };
 const reviewEditCopy={
  ar:{mine:'تقييماتي',edit:'تعديل التقييم',cancel:'إلغاء التعديل',saveEdit:'حفظ وإرسال للمراجعة',editNote:'سيعود التقييم للمراجعة، ولن يظهر التعديل قبل اعتماده.',none:'لم تقيّم أي مقال بعد.',approved:'منشور',pending:'قيد المراجعة',rejected:'مرفوض',open:'قراءة المقال',removed:'إزالة',newReview:'تقييم مقال',updated:'تم حفظ التعديل وإرساله للمراجعة.',stale:'تغيّر التقييم. افتحه مجدداً قبل الحفظ.'},
@@ -219,10 +220,10 @@ function initReaderWorkspace(){
  const browse=readerElement('a','aq-reader-browse aq-feature-btn secondary','browse');browse.href='#articles';browse.dataset.page='articles';
  panes.saved.append(saved,browse);panes.history.append(history);
  const mine=readerElement('div','aq-reader-my-reviews');mine.id='aqReaderMyReviews';mine.setAttribute('aria-live','polite');
- const writeTitle=readerElement('h3','aq-reader-subheading','newReview'),reviewLead=readerElement('p','aq-reader-review-note','editNote');reviewLead.hidden=true;reviewLead.id='aqReaderEditNote';
+ const writeTitle=readerElement('h3','aq-reader-subheading','newReview');writeTitle.id='aqReaderWriteTitle';const reviewLead=readerElement('p','aq-reader-review-note','editNote');reviewLead.hidden=true;reviewLead.id='aqReaderEditNote';
  const cancel=readerElement('button','aq-reader-edit-cancel','cancel');cancel.type='button';cancel.id='aqReaderEditCancel';cancel.hidden=true;cancel.addEventListener('click',()=>resetReviewEdit());
  const publicDisclosure=readerElement('details','aq-reader-public-disclosure');publicDisclosure.id='aqReaderPublicDisclosure';publicDisclosure.append(readerElement('summary','','public'));
- panes.reviews.append(mine,writeTitle,reviewLead,review,cancel,publicDisclosure);
+ panes.reviews.append(mine,writeTitle,reviewLead,review,publicDisclosure);review.querySelector('button[type=submit]').after(cancel);
  identityRow.classList.add('aq-reader-email');const emailLabel=readerElement('span','aq-reader-email-label');emailLabel.dataset.aqX='email';emailLabel.textContent=t('email');identityRow.prepend(emailLabel);
  const security=readerElement('h3','aq-reader-subheading','security');panes.profile.append(identityRow,profileForm,security,passwordForm);
  // Original headings are replaced by the corresponding section heading. Original forms and IDs remain.
@@ -339,14 +340,14 @@ function resetReviewEdit(){
  editingReview=null;const form=document.getElementById('aqReviewForm');if(!form)return;
  const body=document.getElementById('aqReviewBody');body.value='';form.querySelectorAll('.aq-rating-field input').forEach(r=>r.checked=false);form.querySelector('.aq-rating-field')?.dispatchEvent(new Event('change'));
  document.getElementById('aqReaderEditNote').hidden=true;document.getElementById('aqReaderEditCancel').hidden=true;reviewSelectors.forEach(s=>s.disabled=false);
- form.querySelector('button[type=submit]').textContent=t('submitReview');status('aqReviewStatus','');
+ form.querySelector('button[type=submit]').textContent=t('submitReview');const label=document.getElementById('aqReaderWriteTitle');label.dataset.aqReaderLabel='newReview';label.textContent=readerText('newReview');status('aqReviewStatus','');
 }
 function beginReviewEdit(row){
  if(!reviewArticleIds.has(String(row.article_id)))return;
  editingReview={...row};reviewSelectors.forEach(s=>{s.value=String(row.article_id);s.disabled=true});
  accountBody.value=row.body||'';accountForm.querySelectorAll('.aq-rating-field input').forEach(r=>r.checked=Number(r.value)===row.rating);accountForm.querySelector('.aq-rating-field').dispatchEvent(new Event('change'));
  document.getElementById('aqReaderEditNote').hidden=false;document.getElementById('aqReaderEditCancel').hidden=false;
- accountForm.querySelector('button[type=submit]').textContent=readerText('saveEdit');status('aqReviewStatus','');accountForm.scrollIntoView({block:'center',behavior:'smooth'});accountBody.focus({preventScroll:true});loadPublicReviews();
+ accountForm.querySelector('button[type=submit]').textContent=readerText('saveEdit');const label=document.getElementById('aqReaderWriteTitle');label.dataset.aqReaderLabel='edit';label.textContent=readerText('edit');status('aqReviewStatus','');accountForm.scrollIntoView({block:'center',behavior:'smooth'});accountBody.focus({preventScroll:true});loadPublicReviews();
 }
 async function loadMyReviews(){
  const root=document.getElementById('aqReaderMyReviews'),uid=readerSession?.user.id,req=++myReviewRequest;
