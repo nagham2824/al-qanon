@@ -306,7 +306,18 @@ Deno.serve(async (req: Request) => {
       return json({ success: true }, 200, origin);
     }
 
-    if (action === "submit_article" || action === "resubmit_article" || action === "list_articles") {
+    if (action === "resolve_article_removal") {
+      const user = await identify(token);
+      if (!user || user.id !== ADMIN_ID) return json({error:"Not authorized."},403,origin);
+      const articleId = body.article_id;
+      if (!Number.isSafeInteger(articleId) || articleId <= 0 || typeof body.approve !== "boolean") return json({error:"Invalid request."},400,origin);
+      const {data,error} = await admin.rpc("aq_resolve_article_removal", {p_id:articleId,p_approve:body.approve});
+      if (error) throw error;
+      if (data !== true) return json({error:"Request no longer available."},409,origin);
+      return json({success:true},200,origin);
+    }
+
+    if (["submit_article","resubmit_article","list_articles","withdraw_article","request_article_removal"].includes(action)) {
       const user = await identify(token);
       if (!user) return json({ error: "انتهت جلسة الدخول. سجّل الدخول مجدداً." }, 401, origin);
       if (user.app_metadata?.must_change_password === true) return json({ error: "يجب تغيير كلمة المرور المؤقتة قبل الوصول إلى المقالات." }, 403, origin);
@@ -317,7 +328,7 @@ Deno.serve(async (req: Request) => {
       if (action === "list_articles") {
         const status = body.status ?? "all";
         const page = body.page ?? 0;
-        if (!["all","published","rejected","pending_review"].includes(status) ||
+        if (!["all","published","rejected","pending_review","withdrawn"].includes(status) ||
             !Number.isSafeInteger(page) || page < 0 || page > Math.floor(Number.MAX_SAFE_INTEGER / 25) - 1) {
           return json({ error: "Invalid article filter or page." }, 400, origin);
         }
@@ -331,7 +342,30 @@ Deno.serve(async (req: Request) => {
         if (status !== "all") query = query.eq("status", status);
         const { data, error } = await query;
         if (error) throw error;
-        return json({ articles: data.slice(0, pageSize), hasMore: data.length > pageSize }, 200, origin);
+        const rows = data.slice(0,pageSize);
+        let requests: {article_id:number,status:string}[] = [];
+        if (rows.length) {
+          const {data:result,error:requestError} = await admin.from("article_removal_requests").select("article_id,status").in("article_id",rows.map(row=>row.id));
+          if(requestError) throw requestError;
+          requests = result || [];
+        }
+        return json({ articles: rows.map(row=>({...row,removal_request:requests.find(request=>String(request.article_id)===String(row.id))?.status||null})), hasMore: data.length > pageSize }, 200, origin);
+      }
+
+      if (action === "withdraw_article" || action === "request_article_removal") {
+        const articleId = body.article_id;
+        if (!Number.isSafeInteger(articleId) || articleId <= 0) return json({error:"Invalid article."},400,origin);
+        if(action === "withdraw_article") {
+          const {data,error} = await admin.from("articles").update({status:"withdrawn",rejection_reason:null,updated_at:new Date().toISOString()})
+            .eq("id",articleId).eq("volunteer_id",volunteer.id).eq("status","pending_review").select("id").maybeSingle();
+          if(error) throw error;
+          if(!data) return json({error:"Article no longer available for withdrawal."},409,origin);
+        } else {
+          const {data,error} = await admin.rpc("aq_request_article_removal",{p_id:articleId,p_owner:volunteer.id});
+          if(error) throw error;
+          if(data !== true) return json({error:"Article not available for a removal request."},409,origin);
+        }
+        return json({success:true},200,origin);
       }
 
       const title = String(body.title ?? "").trim();
@@ -352,13 +386,13 @@ Deno.serve(async (req: Request) => {
       }
       const fields = { title, subtitle, content, category, language, source_url: sourceUrl || null,
         source_urls: sourceUrls, legal_area, legal_branch, legal_subject, author_name: volunteer.display_name,
-        status: "pending_review", updated_at: new Date().toISOString() };
+        status: "pending_review", rejection_reason:null, updated_at: new Date().toISOString() };
       if (action === "resubmit_article") {
         const articleId = Number(body.article_id);
         if (!Number.isSafeInteger(articleId) || articleId <= 0) return json({error:"Invalid article."},400,origin);
-        // Ownership and rejected state must match at the moment of write; published articles are never edited.
+        // Ownership and rejected/withdrawn state must match at the moment of write; published articles are never edited.
         const {data,error} = await admin.from("articles").update(fields)
-          .eq("id",articleId).eq("volunteer_id",volunteer.id).eq("status","rejected")
+          .eq("id",articleId).eq("volunteer_id",volunteer.id).in("status",["rejected","withdrawn"])
           .select("id,title,status,created_at").maybeSingle();
         if(error) throw error;
         if(!data) return json({error:"Article unavailable for resubmission."},409,origin);
