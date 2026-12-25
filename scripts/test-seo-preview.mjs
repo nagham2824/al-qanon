@@ -37,6 +37,9 @@ test('SEO generator emits only published articles and escaped crawlable HTML', a
     assert.equal(schema['@graph'][0].headline,'اختبار alert(1)');
     assert.equal(schema['@graph'][0].dateCreated,'2026-12-01T10:00:00.000Z');
     assert.equal(schema['@graph'][1]['@type'],'BreadcrumbList');
+    assert.equal(schema['@graph'][0].dateModified,'2026-12-02T10:00:00.000Z');
+    assert.match(html,/آخر تحديث: <time datetime="2026-12-02T10:00:00.000Z">/);
+    assert.match(sitemap,/<lastmod>2026-12-02T10:00:00.000Z<\/lastmod>/);
     assert.match(html,/<time datetime="2026-12-01T10:00:00.000Z">/);
   } finally { await rm(dir,{recursive:true,force:true}); }
 });

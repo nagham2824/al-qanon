@@ -146,7 +146,7 @@ function decorateAdmin(){
   const title=row.querySelector('h3'),meta=row.querySelector('.article-meta'),menu=row.querySelector('.aq-row-actions');if(!title||!menu)continue;
   const main=node('div','aq-row-title'),author=node('span','aq-row-author'),date=node('span','aq-row-date'),status=node('span','aq-row-status'),small=node('small','aq-row-category');
   small.textContent=[articleCategoryName(article.category),article.language?.toUpperCase()].filter(Boolean).join(' · ');
-  main.append(title,small);author.textContent=article.author_name||'—';date.textContent=article.updatedAt?new Date(article.updatedAt).toLocaleDateString(document.documentElement.lang):'—';
+  main.append(title,small);author.textContent=article.author_name||'—';date.textContent=articleDate(article.updatedAt,true)||'—';date.title=articleDateLabel[document.documentElement.lang]+': '+date.textContent;
   status.textContent=t(article.status);status.dataset.status=article.status;
   const detail=node('details','aq-row-inspect'),summary=exLabel(node('summary'),7),body=node('div','aq-row-inspect-body');
   detail.append(summary,body);
@@ -163,7 +163,7 @@ function decorateVolunteer(){
   const article=volunteerArticles.rows[i],title=row.querySelector('h4'),badge=row.querySelector('.aq-review-status');if(!title||!badge)continue;
   const main=node('div','aq-row-title'),line=node('div','aq-volunteer-meta'),menu=node('details','aq-row-actions'),summary=node('summary'),body=node('div','aq-volunteer-actions');
   summary.textContent='⋯';summary.setAttribute('aria-label',tr(25));menu.append(summary,body);line.append(badge);
-  if(article?.updated_at||article?.created_at){const d=node('span');d.textContent=new Date(article.updated_at||article.created_at).toLocaleDateString(document.documentElement.lang);line.append(d)}
+  if(article?.updated_at||article?.created_at){const d=node('span');d.textContent=articleDate(article.updated_at||article.created_at,true);d.title=articleDateLabel[document.documentElement.lang]+': '+d.textContent;line.append(d)}
   main.append(title,line);
   for(const child of [...row.children])if(!child.matches('.aq-review-reason'))body.append(child);
   row.prepend(main,menu);row.classList.add('aq-editorial-row');
