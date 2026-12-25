@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /account/
+Disallow: /drafts/
+Disallow: /api/
 
+# Public article pages are crawlable; legacy reader and design preview use noindex.
 Sitemap: https://aq-law.nl/sitemap.xml
