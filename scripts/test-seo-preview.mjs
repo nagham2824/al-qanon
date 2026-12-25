@@ -49,3 +49,26 @@ test('SEO generator emits only published articles and escaped crawlable HTML', a
     assert.match(html,/<time datetime="2026-12-01T10:00:00.000Z">/);
   } finally { await rm(dir,{recursive:true,force:true}); }
 });
+
+
+test('approved About iframe uses content-addressed asset without removing stable link',async()=>{
+ const {versionAboutFrame}=await import('./version-about-frame.mjs');
+ const {writeFile}=await import('node:fs/promises');
+ const dir=await mkdtemp(join(tmpdir(),'aq-about-version-'));
+ const index='const f=document.querySelector("iframe");f.src="/aq-approved-about.html";';
+ try {
+  await writeFile(join(dir,'index.html'),index);
+  await writeFile(join(dir,'aq-approved-about.html'),'old approved content');
+  const old=await versionAboutFrame(dir);
+  assert.match(old,/^aq-approved-about-[a-f0-9]{16}\.html$/);
+  assert.equal(await readFile(join(dir,old),'utf8'),'old approved content');
+  assert.ok((await readFile(join(dir,'index.html'),'utf8')).includes('f.src="/'+old+'"'));
+  await writeFile(join(dir,'index.html'),index);
+  await writeFile(join(dir,'aq-approved-about.html'),'new approved content');
+  const next=await versionAboutFrame(dir);
+  assert.notEqual(old,next);
+  assert.equal(await readFile(join(dir,next),'utf8'),'new approved content');
+  assert.equal(await readFile(join(dir,'aq-approved-about.html'),'utf8'),'new approved content');
+  assert.ok((await readFile(join(dir,'index.html'),'utf8')).includes('f.src="/'+next+'"'));
+ } finally {await rm(dir,{recursive:true,force:true});}
+});
