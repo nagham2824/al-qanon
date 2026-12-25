@@ -2333,6 +2333,18 @@ body #aqFloatingSearch[hidden]{display:none!important}
 #page-articles .aq-library-content .aq-article-series{margin-top:24px}
 #page-articles #allArticles>.empty{grid-column:1/-1}
 @media(max-width:700px){#page-articles .aq-students-content{padding:26px 15px 48px}#page-articles #allArticles{grid-template-columns:1fr;gap:14px!important}#page-articles #allArticles>.article-item{padding:18px 17px!important}#page-articles .aq-series-group>summary{padding:17px 18px}#page-articles .aq-series-group>.aq-series-list{padding-inline:18px}#page-articles .aq-library-section-heading{flex-wrap:wrap}#page-articles .aq-library-actions{justify-content:space-between}#page-articles .aq-archive-controls{padding:12px!important}}
+</style><style id="aq-library-action-refinement">
+#page-articles #allArticles .aq-library-actions{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding-top:12px!important}
+#page-articles #allArticles .aq-library-actions .aq-library-read-toggle{display:inline-flex!important;align-items:center;gap:9px;justify-content:flex-start;background:transparent!important;color:#16394d!important;border:0!important;border-radius:4px!important;box-shadow:none!important;padding:8px 0!important;min-height:44px!important;width:auto!important;min-width:0!important;max-width:calc(100% - 56px)!important;flex:0 1 auto!important;font-weight:700;font-size:.95rem!important;text-underline-offset:5px;text-decoration:none}
+#page-articles #allArticles .aq-library-actions .aq-library-read-toggle::after{content:'→';color:#a67a3d;font:600 1.15rem/1 system-ui}
+[dir=rtl] #page-articles #allArticles .aq-library-actions .aq-library-read-toggle::after{content:'←'}
+#page-articles #allArticles .aq-library-actions .aq-library-read-toggle[aria-expanded=true]::after{content:'↑'}
+#page-articles #allArticles .aq-library-actions .aq-library-read-toggle:hover{text-decoration:underline}
+#page-articles #allArticles .aq-library-actions .aq-bookmark-btn{display:inline-grid!important;place-items:center!important;flex:0 0 44px!important;min-width:44px!important;max-width:44px!important;width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:0!important;margin:0!important;overflow:hidden!important;font-size:0!important;line-height:0!important;color:#16394d!important;background:#fffdf8!important;border:1px solid #c9ab7d!important;border-radius:50%!important;box-shadow:none!important;cursor:pointer}
+#page-articles #allArticles .aq-library-actions .aq-bookmark-btn::before{content:'';display:block;width:21px;height:21px;background:currentColor;mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4h12v17l-6-4-6 4z' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#page-articles #allArticles .aq-library-actions .aq-bookmark-btn[aria-pressed=true]{background:#efe2c9!important;color:#8c652d!important}
+#page-articles #allArticles .aq-library-actions .aq-bookmark-btn[aria-pressed=true]::before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4h12v17l-6-4-6 4z' fill='black' stroke='black' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#page-articles #allArticles .aq-library-actions :is(.aq-library-read-toggle,.aq-bookmark-btn):focus-visible{outline:2px solid #a87d45!important;outline-offset:3px}
 </style></head>
 <body>
 <a class="skip" data-i18n="skip" href="#main">تجاوز إلى المحتوى</a>
