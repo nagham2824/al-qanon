@@ -14,7 +14,7 @@ test('SEO generator emits only published articles and escaped crawlable HTML', a
     if (u.searchParams.get('status') !== 'eq.published') throw Error('Missing published filter');
     return {ok:true,json:async()=>[{
       id:'16',
-      title:'اختبار <script>alert(1)</script>',content:'نص **قانوني** تجريبي',language:'ar',author_name:'مؤلف',status:'published',created_at:'2026-12-01T10:00:00Z',updated_at:'2026-12-02T10:00:00Z',series_title:'حقوق العامل في هولندا',series_position:2
+      title:'اختبار <script>alert(1)</script>',content:'نص **قانوني** تجريبي',language:'ar',author_name:'مؤلف',author_credentials:'دراسة قانون <img src=x onerror=alert(1)>',status:'published',created_at:'2026-12-01T10:00:00Z',updated_at:'2026-12-02T10:00:00Z',series_title:'حقوق العامل في هولندا',series_position:2
     },{id:15,title:'First',content:'Synthetic',language:'ar',status:'published',series_title:'حقوق العامل في هولندا',series_position:1},{id:17,title:'Third',content:'Synthetic',language:'ar',status:'published',series_title:'حقوق العامل في هولندا',series_position:3},{id:18,title:'Other series',content:'Synthetic',language:'ar',status:'published',series_title:'Other',series_position:1}]};
   };`);
   const script = new URL('./generate-seo-preview.mjs', import.meta.url).pathname;
@@ -33,6 +33,8 @@ test('SEO generator emits only published articles and escaped crawlable HTML', a
     assert.doesNotMatch(html,/<script>alert/);
     assert.match(html,/<meta name="robots" content="index,follow">/);
     assert.match(sitemap,/16.html/);
+    assert.match(html,/author-credentials[^>]*>دراسة قانون &lt;img src=x onerror=alert\(1\)&gt;<\/span>/);
+    assert.doesNotMatch(html,/<img src=x onerror=/);
     assert.match(html,/المقال السابق: First/);
     assert.match(html,/المقال التالي: Third/);
     assert.match(html,/aria-current="page"/);

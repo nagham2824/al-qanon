@@ -335,7 +335,7 @@ Deno.serve(async (req: Request) => {
         const pageSize = 25;
         const offset = page * pageSize;
         let query = admin.from("articles")
-          .select("id,title,subtitle,content,category,language,status,rejection_reason,source_url,source_urls,legal_area,legal_branch,legal_subject,updated_at")
+          .select("id,title,subtitle,content,category,language,status,rejection_reason,source_url,source_urls,legal_area,legal_branch,legal_subject,updated_at,author_credentials")
           .eq("volunteer_id", volunteer.id)
           .order("id", { ascending: false })
           .range(offset, offset + pageSize);
@@ -371,6 +371,11 @@ Deno.serve(async (req: Request) => {
       const title = String(body.title ?? "").trim();
       const content = String(body.content ?? "");
       const subtitle = String(body.subtitle ?? "");
+      // Explicitly supplied public author line; no private profile fields are copied.
+      if (body.author_credentials != null && typeof body.author_credentials !== "string") return json({error:"Invalid author credentials."},400,origin);
+      const credentials = typeof body.author_credentials === "string" ? body.author_credentials.trim().replace(/\s+/g," ") : null;
+      if (credentials && credentials.length > 180) return json({error:"Author credentials exceed 180 characters."},400,origin);
+
       const sourceUrls = body.source_urls ?? [];
       const validUrl = (v: unknown) => { if(typeof v !== "string" || v.length > 1000) return false; try {return new URL(v).protocol === "https:";} catch {return false;} };
       if(!Array.isArray(sourceUrls) || sourceUrls.length>12 || sourceUrls.some(v=>!validUrl(v))) return json({error:"Invalid source links."},400,origin);
@@ -384,7 +389,7 @@ Deno.serve(async (req: Request) => {
       if (!title || title.length > 180 || !content.trim() || content.length > 30000 || subtitle.length > 180 || (sourceUrl && !validUrl(sourceUrl)) || !allowedCategories.includes(category) || !["ar","nl","tr","en"].includes(language) || sourceUrl.length > 1000) {
         return json({ error: "راجع بيانات المقال؛ هناك حقل ناقص أو يتجاوز الحد المسموح." }, 400, origin);
       }
-      const fields = { title, subtitle, content, category, language, source_url: sourceUrl || null,
+      const fields = { title, subtitle, content, category, language, ...(Object.hasOwn(body,"author_credentials")?{author_credentials:credentials||null}:{}), source_url: sourceUrl || null,
         source_urls: sourceUrls, legal_area, legal_branch, legal_subject, author_name: volunteer.display_name,
         status: "pending_review", rejection_reason:null, updated_at: new Date().toISOString() };
       if (action === "resubmit_article") {
