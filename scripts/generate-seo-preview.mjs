@@ -1,6 +1,6 @@
 // Preview-only generator. Run locally with SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.
 // Writes to seo-preview-output/ only; does not modify production files.
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, rm } from 'node:fs/promises';
 const base = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_PUBLISHABLE_KEY;
 if (!base || !key || !/^https:\/\//.test(base)) throw Error('Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY');
@@ -24,11 +24,12 @@ const renderArticle = source => String(source ?? '').replace(/\r\n?/g,'\n').spli
 }).join('\n');
 const langs = new Set(['ar','nl','en','tr']);
 const out = 'seo-preview-output';
+await rm(out, { recursive:true, force:true });
 await mkdir(out + '/articles', { recursive:true });
 let rows = [], offset = 0;
 while (true) {
   const url = new URL('/rest/v1/articles',base);
-  url.searchParams.set('select','id,title,content,language,author_name,updated_at');
+  url.searchParams.set('select','id,title,content,language,author_name,status,created_at,updated_at');
   url.searchParams.set('status','eq.published');
   url.searchParams.set('order','id.asc');
   url.searchParams.set('limit','500');
@@ -37,22 +38,39 @@ while (true) {
   if (!response.ok) throw Error('Supabase request failed: '+response.status);
   const page = await response.json();
   if (!Array.isArray(page)) throw Error('Unexpected response');
+  if (page.some(a => a.status !== 'published')) throw Error('Unexpected non-public article');
   rows.push(...page);
   if (page.length < 500) break;
   offset += page.length;
 }
+const links = [];
 const urls = ['https://aq-law.nl/','https://aq-law.nl/privacy-policy.html','https://aq-law.nl/general-conditions.html','https://aq-law.nl/public-law.html'];
 for (const a of rows) {
-  if (!/^[1-9][0-9]*$/.test(String(a.id))) continue;
+  if (!/^[1-9][0-9]*$/.test(String(a.id))) throw Error('Invalid published article ID');
   const lang = langs.has(a.language) ? a.language : 'ar';
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
   const title = plain(a.title) || 'مقال قانوني';
   const body = plain(a.content);
   const formattedBody = renderArticle(a.content);
-  if (!body) continue;
+  if (!body || !plain(a.title)) throw Error('Published article missing title/content: '+a.id);
   const path = '/articles/'+a.id+'.html';
   const canonical = 'https://aq-law.nl'+path;
-  const html = `<!doctype html><html lang="${lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title>${escape(title)} | منصة القانون AQ</title><meta name="description" content="${escape(body.slice(0,155))}"><link rel="canonical" href="${canonical}"><meta property="og:type" content="article"><meta property="og:title" content="${escape(title)}"><style>
+  const iso = value => value && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : '';
+  const created = iso(a.created_at);
+  const updated = iso(a.updated_at);
+  const author = String(a.author_name || '').trim();
+  const labels = {ar:['الصفحة الرئيسية','تاريخ إنشاء المقال','آخر تحديث'],nl:['Home','Aangemaakt','Laatst bijgewerkt'],en:['Home','Created','Last updated'],tr:['Ana sayfa','Oluşturulma tarihi','Son güncelleme']}[lang];
+  const description = body.slice(0,155);
+  const date = value => value ? new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'Europe/Amsterdam'}).format(new Date(value)) : '';
+  const schema = {'@context':'https://schema.org','@graph':[
+    {'@type':'Article','@id':canonical+'#article',headline:title,description,inLanguage:lang,mainEntityOfPage:canonical,
+      ...(author ? {author:{'@type':'Person',name:author}} : {}),
+      publisher:{'@type':'Organization',name:'AL-QANON AQ',url:'https://aq-law.nl/'},
+      ...(created ? {dateCreated:created} : {}),...(updated && (!created || updated>=created) ? {dateModified:updated} : {})},
+    {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:labels[0],item:'https://aq-law.nl/'},{'@type':'ListItem',position:2,name:title,item:canonical}]}
+  ]};
+  const jsonLd = JSON.stringify(schema).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
+  const html = `<!doctype html><html lang="${lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title>${escape(title)} | منصة القانون AQ</title><meta name="description" content="${escape(body.slice(0,155))}"><link rel="canonical" href="${canonical}"><meta property="og:type" content="article"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><script type="application/ld+json">${jsonLd}</script><style>
 :root{--navy:#0b2033;--navy2:#102d43;--gold:#c89a50;--ivory:#f8f4e9;--ink:#193346}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#fffaf0 0%,#f5f0e3 62%,#efe8d9 100%);color:var(--ink);font:clamp(16px,1.3vw,18px)/1.95 system-ui,Tahoma,Arial,sans-serif}
 a{color:inherit}header{position:relative;background:linear-gradient(115deg,#091d2f 0%,#133750 65%,#091d2f 100%);border-bottom:2px solid var(--gold);box-shadow:0 8px 24px #0719271f}
@@ -72,10 +90,13 @@ section{overflow-wrap:anywhere;line-height:2.1;font-size:clamp(16px,2.5vw,19px)}
 section p{margin:0 0 1.45em}section h2,section h3,section h4,section h5,section h6{font-size:clamp(19px,3vw,25px);color:#9b7138;line-height:1.6;margin:1.8em 0 .65em;font-weight:750}
 footer{max-width:1010px;margin:0 auto 35px;padding:0 25px;text-align:center;color:#7b725f;font-size:12px}
 @media(max-width:600px){.nav{min-height:72px;padding:13px 18px}.brand-logo{width:150px}.brandname{font-size:14px}.brandname small{font-size:9px}.back{font-size:11px;padding:6px 10px}.intro{padding:35px 18px 26px}.intro h1{font-size:clamp(27px,7vw,37px)}main{padding:0 13px;margin-bottom:38px}article{padding:30px 25px;border-radius:19px}article:before{inset:7px}section{font-size:17px;line-height:2}section h2,section h3,section h4{font-size:20px}}
-</style></head><body><header><nav class="nav"><a class="brand" href="/" aria-label="Al-Qanon"><img class="brand-logo" src="/logo.png" alt="منصة القانون AL-QANON"></a><a class="back" href="/">الصفحة الرئيسية</a></nav></header><div class="intro"><p class="eyebrow">AL-QANON · LEGAL ARTICLES</p><h1>${escape(title)}</h1><div class="rule" aria-hidden="true"></div></div><main><article><p class="meta">${escape(a.author_name || "منصة القانون AQ")}</p><section>${formattedBody}</section></article></main><footer>منصة القانون AQ · معلومات قانونية للتوعية والمعرفة</footer></body></html>`;
+</style></head><body><header><nav class="nav"><a class="brand" href="/" aria-label="Al-Qanon"><img class="brand-logo" src="/logo.png" alt="منصة القانون AL-QANON"></a><a class="back" href="/">الصفحة الرئيسية</a></nav></header><div class="intro"><p class="eyebrow">AL-QANON · LEGAL ARTICLES</p><h1>${escape(title)}</h1><div class="rule" aria-hidden="true"></div></div><main><article><p class="meta">${escape(author || "منصة القانون AQ")}${created ? ` · ${labels[1]}: <time datetime="${created}">${escape(date(created))}</time>` : ""}${updated && updated>=created ? ` · ${labels[2]}: <time datetime="${updated}">${escape(date(updated))}</time>` : ""}</p><section>${formattedBody}</section></article></main><footer>منصة القانون AQ · معلومات قانونية للتوعية والمعرفة</footer></body></html>`;
   await writeFile(out+path,html,'utf8');
   urls.push(canonical);
+  links.push({url:canonical,title,description,lang,updated:updated||created});
 }
-const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'  <url><loc>'+escape(u)+'</loc></url>').join('\n')+'\n</urlset>\n';
+const dates = new Map(links.map(a=>[a.url,a.updated]));
+const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'  <url><loc>'+escape(u)+'</loc>'+(dates.get(u)?'<lastmod>'+escape(dates.get(u))+'</lastmod>':'')+'</url>').join('\n')+'\n</urlset>\n';
 await writeFile(out+'/sitemap.xml',xml,'utf8');
+await writeFile(out+'/published-links.json',JSON.stringify(links),'utf8');
 console.log('Preview generated:',urls.length-4,'published article pages. Nothing deployed.');
