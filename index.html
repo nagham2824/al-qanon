@@ -2285,6 +2285,54 @@ body #aqFloatingSearch[hidden]{display:none!important}
 .aq-series-directory,.aq-article-series{background:#fffaf0;border:1px solid #d5bc8d;border-radius:12px;padding:14px 16px;margin-block:16px;color:#183748;min-width:0;overflow-wrap:anywhere}
 .aq-series-directory[hidden]{display:none!important}.aq-series-directory h3{margin:0 0 10px}.aq-series-group+.aq-series-group{margin-top:10px}.aq-series-group summary,.aq-article-series summary{cursor:pointer;font-weight:650;color:#183748}.aq-series-list{padding-inline-start:1.75rem;margin:.5rem 0}.aq-series-list li{padding-block:.25rem}.aq-series-list a,.aq-series-controls a{text-decoration:underline;text-underline-offset:3px;color:#174b66}.aq-series-list [aria-current=page]{font-weight:750}.aq-series-controls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-block:12px}.aq-series-controls a{flex:1 1 200px}
 #page-admin .aq-article-series{padding:8px;margin:6px 0}
+</style><style id="aq-editorial-library-style">
+#page-articles .aq-students-content{max-width:1160px;padding-block:34px 72px}
+#page-articles .aq-articles-intro{margin-block-end:38px;max-width:860px}
+#page-articles .aq-articles-intro h2{margin-block-end:12px}
+#page-articles .aq-library-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 16px}
+#page-articles .aq-library-section-heading h2,#page-articles .aq-library-section-heading h3{margin:0;color:#142e40;font-weight:800;font-size:clamp(1.3rem,3vw,1.9rem)}
+#page-articles .aq-library-section-heading h2:after{width:64px;height:2px;margin-top:8px}
+#aqLibraryArticleCount{color:#785829;font-size:.82rem;white-space:nowrap;letter-spacing:.02em}
+#page-articles .aq-series-directory{background:transparent;border:0;border-radius:0;padding:0;margin:0 0 34px}
+#page-articles #aqSeriesDirectoryList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+#page-articles .aq-series-group{margin:0;background:#10293b;color:#f8f2e8;border:1px solid #b8945e;border-radius:15px;overflow:hidden;box-shadow:0 8px 26px #10293b12}
+#page-articles .aq-series-group>summary{list-style:none;padding:20px 24px;color:#f8f2e8;position:relative;display:grid;gap:6px;cursor:pointer}
+#page-articles .aq-series-group>summary::-webkit-details-marker{display:none}
+#page-articles .aq-series-group>summary:after{content:'+';position:absolute;inset-inline-end:22px;top:24px;color:#e3c18a;font-size:1.35rem}
+#page-articles .aq-series-group[open]>summary:after{content:'−'}
+#page-articles .aq-library-series-name{font-size:clamp(1.18rem,2.4vw,1.6rem);font-weight:750;padding-inline-end:25px;line-height:1.5}
+#page-articles .aq-library-series-count{font-size:.77rem;color:#e8c996;letter-spacing:.02em}
+#page-articles .aq-series-group>.aq-series-list{list-style:none;padding:0 24px 12px;margin:0;counter-reset:none}
+#page-articles .aq-series-group>.aq-series-list li{position:relative;border-top:1px solid #ffffff24;padding:13px 0;display:flex;align-items:baseline;gap:12px}
+#page-articles .aq-series-group>.aq-series-list li:before{content:attr(value);color:#e5c28b;font:600 .85rem/1.5 system-ui;min-width:28px;text-align:center;border:1px solid #b8945e75;border-radius:5px;padding:3px}
+#page-articles .aq-series-group>.aq-series-list a{color:#f8f2e8;text-decoration:none;line-height:1.7;font-size:.92rem}
+#page-articles .aq-series-group>.aq-series-list a:hover{text-decoration:underline;text-underline-offset:4px}
+#page-articles .aq-archive-controls{background:#fffaf4!important;border:1px solid #ddcfb9!important;border-radius:14px!important;padding:18px!important;box-shadow:0 4px 16px #16344809}
+#page-articles .aq-article-filter label{font-size:.83rem;color:#3b4e56;font-weight:650}
+#page-articles .aq-article-filter :is(input,select){border-color:#d6c6a9;border-radius:8px;background:#fffefa!important;color:#163448}
+#page-articles .aq-articles-note{font-size:.82rem;color:#5a625f;margin:10px 0 20px}
+#page-articles #allArticles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px!important;margin-block-start:18px}
+#page-articles #allArticles>.article-item{display:flex;flex-direction:column;min-width:0;position:relative;padding:22px 24px!important;border:1px solid #e0d1b8!important;background:#fffdf8!important;border-radius:15px!important;box-shadow:0 7px 22px #10293b0b!important;overflow-wrap:anywhere;align-self:stretch}
+#page-articles #allArticles>.article-item:before{content:'';position:absolute;inset-inline-start:24px;top:0;width:46px;height:2px;background:#bc9456}
+#page-articles .aq-library-kicker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.76rem;color:#79592a;font-weight:700;margin-bottom:12px}
+#page-articles .aq-library-kicker>span{padding:4px 9px;border-radius:5px;background:#f4ead9;border:1px solid #dfcfb4}
+#page-articles .aq-library-kicker>.aq-library-part{background:transparent;color:#163448;border-color:#cdbb9c}
+#page-articles #allArticles>.article-item h3{font-size:clamp(1.15rem,2.4vw,1.42rem)!important;margin:0 0 10px!important;line-height:1.65!important;color:#10293b!important}
+#page-articles #allArticles>.article-item .article-meta{display:grid;gap:3px;font-size:.81rem!important;line-height:1.65;color:#775a34!important;margin:0 0 13px}#page-articles .aq-library-author{color:#40535d;font-weight:600;unicode-bidi:plaintext}#page-articles #allArticles>.article-item .article-meta time{font-size:.74rem;display:block}
+#page-articles #allArticles>.article-item .aq-library-excerpt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 16px;font-size:.94rem;line-height:1.8!important;color:#40535d!important}
+#page-articles .aq-library-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:auto;padding-top:14px;border-top:1px solid #e6dac6}
+#page-articles .aq-library-read-toggle{background:#16394d;border:1px solid #a87d45;color:#fffaf0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:650;font-size:.86rem;min-height:44px;cursor:pointer}
+#page-articles .aq-library-read-toggle:hover{background:#254f62}
+#page-articles .aq-library-actions .aq-bookmark-btn{margin:0;min-height:44px;border-radius:7px;font-size:.82rem}
+#page-articles .aq-library-content[hidden],#page-articles .article-item:not(.aq-library-expanded)>.aq-article-reviews{display:none!important}
+#page-articles #allArticles>.aq-library-expanded{grid-column:1/-1;padding:clamp(22px,4vw,42px)!important}
+#page-articles #allArticles>.aq-library-expanded .aq-library-excerpt{display:none!important}
+#page-articles .aq-library-content{padding-top:22px;min-width:0}
+#page-articles .aq-library-content>p{max-height:none!important;overflow:visible!important}
+#page-articles .aq-library-content>.article-source{display:block;overflow-wrap:anywhere}
+#page-articles .aq-library-content .aq-article-series{margin-top:24px}
+#page-articles #allArticles>.empty{grid-column:1/-1}
+@media(max-width:700px){#page-articles .aq-students-content{padding:26px 15px 48px}#page-articles #allArticles{grid-template-columns:1fr;gap:14px!important}#page-articles #allArticles>.article-item{padding:18px 17px!important}#page-articles .aq-series-group>summary{padding:17px 18px}#page-articles .aq-series-group>.aq-series-list{padding-inline:18px}#page-articles .aq-library-section-heading{flex-wrap:wrap}#page-articles .aq-library-actions{justify-content:space-between}#page-articles .aq-archive-controls{padding:12px!important}}
 </style></head>
 <body>
 <a class="skip" data-i18n="skip" href="#main">تجاوز إلى المحتوى</a>
@@ -2454,7 +2502,7 @@ body #aqFloatingSearch[hidden]{display:none!important}
 </svg><div class="aq-students-hero-copy"><span class="aq-students-eyebrow">AL-QANON AQ · LEGAL ARTICLES</span><h1>المقالات</h1><p>مقالات قانونية مبسّطة وموثوقة لفهم القوانين الهولندية، مع الإحالة إلى المصادر الرسمية.</p></div><svg aria-hidden="true" class="aq-volunteer-wave" preserveaspectratio="none" viewbox="0 0 1200 100"><g><path d="M0 32C200 156 360 7 590 13S940 37 1200 17V100H0Z" fill="#d6a758"></path><path d="M0 38C200 162 360 13 590 19S940 43 1200 23V100H0Z" fill="#faf8f2"></path></g></svg></div>
 <div class="aq-students-content">
 <section class="aq-articles-intro"><h2>المقالات القانونية</h2><p>تصفّح المقالات القانونية المنشورة في مختلف المجالات، وابحث عن الموضوع الذي يهمّك.</p></section>
-<section class="aq-articles-list"><h2>جميع المقالات</h2><div aria-label="تصفية المقالات" class="aq-archive-controls">
+<section class="aq-articles-list"><section id="aqSeriesDirectory" class="aq-series-directory" hidden aria-labelledby="aqSeriesDirectoryTitle"><div class="aq-library-section-heading"><h3 id="aqSeriesDirectoryTitle" data-i18n="seriesDirectory">سلاسل المقالات</h3></div><div id="aqSeriesDirectoryList"></div></section><div class="aq-library-section-heading"><h2 data-i18n="libraryAll">جميع المقالات</h2><span id="aqLibraryArticleCount" aria-live="polite"></span></div><div aria-label="تصفية المقالات" class="aq-archive-controls">
 <div class="aq-article-filter" id="aqCategoryField">
 <label for="aqArchiveCategory">القسم القانوني</label>
 <select id="aqArchiveCategory">
@@ -2471,7 +2519,7 @@ body #aqFloatingSearch[hidden]{display:none!important}
 <label for="aqArchiveSubject">الموضوع</label>
 <select id="aqArchiveSubject"><option value="all">كل المواضيع</option></select>
 </div>
-<div class="aq-article-filter aq-article-search"><input aria-label="البحث في جميع المقالات" id="allArticlesSearch" placeholder="ابحث في المقالات..." type="search"/></div><button id="aqArchiveReset" type="button">إظهار الكل</button></div><p class="aq-articles-note" data-i18n="articleNotice">المقالات المنشورة متاحة للقراءة فقط. إرسال المقالات للمراجعة متاح للمتطوعين أصحاب العضوية الفعّالة من مساحة المتطوع.</p><section id="aqSeriesDirectory" class="aq-series-directory" hidden aria-labelledby="aqSeriesDirectoryTitle"><h3 id="aqSeriesDirectoryTitle" data-i18n="seriesDirectory">سلاسل المقالات</h3><div id="aqSeriesDirectoryList"></div></section><div aria-live="polite" class="article-list" id="allArticles"></div></section>
+<div class="aq-article-filter aq-article-search"><input aria-label="البحث في جميع المقالات" id="allArticlesSearch" placeholder="ابحث في المقالات..." type="search"/></div><button id="aqArchiveReset" type="button">إظهار الكل</button></div><p class="aq-articles-note" data-i18n="articleNotice">المقالات المنشورة متاحة للقراءة فقط. إرسال المقالات للمراجعة متاح للمتطوعين أصحاب العضوية الفعّالة من مساحة المتطوع.</p><div aria-live="polite" class="article-list" id="allArticles"></div></section>
 </div>
 </section>
 <section class="page aq-published-about" id="page-about"><iframe class="aq-approved-iframe" id="aqApprovedAboutFrame" loading="lazy" referrerpolicy="no-referrer" scrolling="no" title="About Al-Qanon AQ - Dr. Nour Adham Dlikan"></iframe></section>
@@ -2814,6 +2862,26 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
     tr:{seriesName:'Seri adı (isteğe bağlı)',seriesPosition:'Bölüm numarası',seriesDirectory:'Makale serileri',seriesPart:'Bölüm',seriesAll:'Serinin tüm bölümleri',seriesPrevious:'Önceki makale',seriesNext:'Sonraki makale',seriesInvalid:'Seri adı ve geçerli bölüm numarası girin ya da ikisini de boş bırakın.',seriesDuplicate:'Bu bölüm numarası zaten kullanılıyor.'}
   };
   for(const [lang,labels] of Object.entries(seriesCopy)) Object.assign(translations[lang],labels);
+  const libraryCopy={
+    ar:{libraryAll:'جميع المقالات',libraryRead:'اقرأ المقال',libraryClose:'طيّ المقال',libraryCount:'المقالات',librarySeriesParts:'الأجزاء المنشورة'},
+    nl:{libraryAll:'Alle artikelen',libraryRead:'Lees artikel',libraryClose:'Artikel sluiten',libraryCount:'Artikelen',librarySeriesParts:'Gepubliceerde delen'},
+    en:{libraryAll:'All articles',libraryRead:'Read article',libraryClose:'Close article',libraryCount:'Articles',librarySeriesParts:'Published parts'},
+    tr:{libraryAll:'Tüm makaleler',libraryRead:'Makaleyi oku',libraryClose:'Makaleyi kapat',libraryCount:'Makaleler',librarySeriesParts:'Yayımlanan bölümler'}
+  };
+  for(const [lang,labels] of Object.entries(libraryCopy))Object.assign(translations[lang],labels);
+  const expandedLibraryArticles=new Set();
+  function libraryExcerpt(content){
+    const paragraphs=String(content||'').trim().split(/\n\s*\n/).map(x=>x.replace(/\*\*/g,'').trim()).filter(Boolean);
+    const first=paragraphs.find(x=>!/(?:^بقلم:|^بِقَلَم|^الدراسات القانونية|^by:|^door:|^yazar:)/i.test(x))||paragraphs[0]||'';
+    const plain=first.replace(/\s+/g,' ');return plain.length>200?plain.slice(0,200).trim().replace(/\s+\S*$/,'')+'…':plain;
+  }
+  function setLibraryOpen(card,open){
+    const button=card.querySelector('.aq-library-read-toggle'),content=card.querySelector('.aq-library-content');
+    if(!button||!content)return;
+    card.classList.toggle('aq-library-expanded',open);
+    content.hidden=!open;button.setAttribute('aria-expanded',String(open));button.textContent=t(open?'libraryClose':'libraryRead');
+    if(open)expandedLibraryArticles.add(card.dataset.articleId);else expandedLibraryArticles.delete(card.dataset.articleId);
+  }
   const laborSeriesName='حقوق العامل في هولندا';
   function seriesDisplayName(name){return name===laborSeriesName?({ar:laborSeriesName,nl:'Werknemersrechten in Nederland',en:'Workers’ rights in the Netherlands',tr:'Hollanda’da çalışan hakları'}[currentLang]||name):name;}
   function seriesRows(name){return articles.filter(a=>a.status==='published'&&a.seriesTitle===name&&Number.isInteger(a.seriesPosition)&&a.seriesPosition>0).sort((a,b)=>a.seriesPosition-b.seriesPosition||Number(a.id)-Number(b.id));}
@@ -2827,7 +2895,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
     const directory=document.getElementById('aqSeriesDirectory'),list=document.getElementById('aqSeriesDirectoryList'),options=document.getElementById('aqSeriesOptions');
     list.replaceChildren();options.replaceChildren();
     const names=[...new Set(articles.filter(a=>a.status==='published'&&a.seriesTitle&&a.seriesPosition).map(a=>a.seriesTitle))];
-    for(const name of names){const details=document.createElement('details');details.className='aq-series-group';const heading=document.createElement('summary');const rows=seriesRows(name);heading.textContent=seriesDisplayName(name)+' · '+rows.length;details.append(heading,seriesList(rows));list.append(details);}
+    for(const name of names){const details=document.createElement('details');details.className='aq-series-group';details.open=true;const heading=document.createElement('summary');const rows=seriesRows(name),copy=document.createElement('span'),count=document.createElement('span');copy.textContent=seriesDisplayName(name);copy.className='aq-library-series-name';count.textContent=t('librarySeriesParts')+' · '+rows.length;count.className='aq-library-series-count';heading.append(copy,count);details.append(heading,seriesList(rows));list.append(details);}
     directory.hidden=!names.length;
     if(isAdmin)for(const name of [...new Set([laborSeriesName,...articles.map(a=>a.seriesTitle).filter(Boolean)])]){const opt=document.createElement('option');opt.value=name;opt.label=seriesDisplayName(name);options.append(opt);}
   }
@@ -2895,6 +2963,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
     const target=document.getElementById('archive-article-'+requestedArticle);
     if(!target)return;
     focusedArticle=requestedArticle;
+    setLibraryOpen(target,true);
     target.tabIndex=-1;
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'start',behavior:'instant'});
@@ -3070,6 +3139,12 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
     }
     list.forEach(article=>{
       const item=document.createElement('article');item.className='article-item';item.dataset.articleId=String(article.id);
+      const libraryView=id==='allArticles'&&!adminView,contentRoot=libraryView?document.createElement('div'):item;
+      if(libraryView){
+        contentRoot.className='aq-library-content';contentRoot.id='aq-library-content-'+article.id;
+        const kicker=document.createElement('div');kicker.className='aq-library-kicker';const tag=document.createElement('span');tag.textContent=articleCategoryName(article.category);kicker.append(tag);
+        if(article.seriesTitle&&article.seriesPosition){const part=document.createElement('span');part.className='aq-library-part';part.textContent=t('seriesPart')+' '+article.seriesPosition;kicker.append(part);}item.append(kicker);
+      }
       if(id==='allArticles'){
         if(article.id===focusedArticle)item.tabIndex=-1;
         item.id='archive-article-'+article.id;
@@ -3078,10 +3153,10 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
       const title=document.createElement('h3');title.lang=article.language||'ar';title.dir=title.lang==='ar'?'rtl':'ltr';title.textContent=article.title;item.append(title);
       const meta=document.createElement('div');meta.className='article-meta';
       const date=articleDate(article.updatedAt,true);
-      const parts=[];if(adminView)parts.push(t(article.status),article.language.toUpperCase());if(article.author_name)parts.push(article.author_name);parts.push(articleCategoryName(article.category));meta.textContent=parts.join(' · ');if(date){const time=document.createElement('time');time.dateTime=article.updatedAt;time.textContent=articleDateLabel[currentLang]+': '+date;meta.append(' · ',time);}item.append(meta);
-      const body=document.createElement('p');body.lang=article.language||'ar';body.dir=body.lang==='ar'?'rtl':'ltr';body.textContent=article.body;if(adminView){const detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent=window.AQWorkspace?.tr(32)||t('articleBody');detail.append(summary,body);item.append(detail);}else{if(article.subtitle){const sub=document.createElement('p');sub.className='article-subtitle';sub.textContent=article.subtitle;item.append(sub);}item.append(body);}
-      for(const raw of [...new Set([article.source_url,...(Array.isArray(article.source_urls)?article.source_urls:[])])]){if(!raw)continue;const source=safeHttpUrl(raw);if(source){const link=document.createElement('a');link.className='article-source';link.href=source;link.target='_blank';link.rel='noopener noreferrer';link.textContent=t('sourceLabel')+': '+source;item.append(link);}}
-      renderSeriesArticle(item,article,adminView);
+      const parts=[];if(adminView)parts.push(t(article.status),article.language.toUpperCase());if(article.author_name)parts.push(article.author_name);if(!libraryView)parts.push(articleCategoryName(article.category));if(libraryView){const author=document.createElement('span');author.className='aq-library-author';author.textContent=article.author_name||'';if(author.textContent)meta.append(author);}else meta.textContent=parts.join(' · ');if(date){const time=document.createElement('time');time.dateTime=article.updatedAt;time.textContent=articleDateLabel[currentLang]+': '+date;if(!libraryView)meta.append(' · ');meta.append(time);}item.append(meta);
+      const body=document.createElement('p');body.lang=article.language||'ar';body.dir=body.lang==='ar'?'rtl':'ltr';body.textContent=article.body;if(adminView){const detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent=window.AQWorkspace?.tr(32)||t('articleBody');detail.append(summary,body);item.append(detail);}else{if(article.subtitle){const sub=document.createElement('p');sub.className='article-subtitle';sub.textContent=article.subtitle;contentRoot.append(sub);}contentRoot.append(body);}
+      for(const raw of [...new Set([article.source_url,...(Array.isArray(article.source_urls)?article.source_urls:[])])]){if(!raw)continue;const source=safeHttpUrl(raw);if(source){const link=document.createElement('a');link.className='article-source';link.href=source;link.target='_blank';link.rel='noopener noreferrer';link.textContent=t('sourceLabel')+': '+source;contentRoot.append(link);}}
+      renderSeriesArticle(contentRoot,article,adminView);
       if(adminView&&isAdmin){
         const actions=document.createElement('div');actions.className='actions';
         const edit=document.createElement('button');edit.type='button';edit.className='btn secondary small aq-article-action aq-article-action--edit';edit.textContent=t('edit');edit.addEventListener('click',()=>editArticle(article.id));if(article.status!=='withdrawn')actions.append(edit);
@@ -3092,7 +3167,13 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
         const menu=document.createElement('details');menu.className='aq-row-actions';const summary=document.createElement('summary');summary.textContent=window.AQWorkspace?.tr(25)||t('edit');menu.append(summary,actions);item.append(menu);if(article.rejectionReason){const reason=document.createElement('p');reason.className='article-meta';reason.textContent=article.rejectionReason;item.append(reason);}
       }
       if(adminView&&isAdmin&&article.status!=='withdrawn')renderTranslationEditor(item,article);
-      if(!adminView)renderArticleLanguage(item,article,title,body);
+      if(!adminView)renderArticleLanguage(contentRoot,article,title,body);
+      if(libraryView){
+        const excerpt=document.createElement('p');excerpt.className='aq-library-excerpt';excerpt.lang=body.lang;excerpt.dir=body.dir;excerpt.textContent=article.subtitle||libraryExcerpt(body.textContent);item.append(excerpt);
+        const actions=document.createElement('div');actions.className='aq-library-actions';
+        const read=document.createElement('button');read.type='button';read.className='aq-library-read-toggle';read.setAttribute('aria-controls',contentRoot.id);read.addEventListener('click',()=>setLibraryOpen(item,!item.classList.contains('aq-library-expanded')));actions.append(read);item.append(actions,contentRoot);
+        setLibraryOpen(item,expandedLibraryArticles.has(article.id)||requestedArticle===article.id);
+      }
       root.append(item);
     });
   }
@@ -3321,7 +3402,8 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
   }
 
   function renderFilteredArticles(list = articles.filter(article => article.status === 'published')) {
-    renderArticleTarget('allArticles', filterAqArchive(list));
+    const filtered=filterAqArchive(list);document.getElementById('aqLibraryArticleCount').textContent=t('libraryCount')+' · '+filtered.length;
+    renderArticleTarget('allArticles', filtered);
     focusRequestedArticle();
   }
 

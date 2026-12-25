@@ -1,5 +1,5 @@
 // Isolated editorial review: never read the live article database, even during deployment.
-if(['feat/article-series','codex/aq-editorial-workspaces-preview','codex/aq-reader-review-fix','codex/aq-article-rating-preview','codex/aq-reader-workspace-preview','codex/aq-legal-glossary-preview'].includes(process.env.VERCEL_GIT_COMMIT_REF)){
+if(['feat/editorial-article-library','feat/article-series','codex/aq-editorial-workspaces-preview','codex/aq-reader-review-fix','codex/aq-article-rating-preview','codex/aq-reader-workspace-preview','codex/aq-legal-glossary-preview'].includes(process.env.VERCEL_GIT_COMMIT_REF)){
   const {mkdir,writeFile,copyFile}=await import('node:fs/promises');
   const {execFileSync}=await import('node:child_process');
   await mkdir('seo-deploy-preview',{recursive:true});

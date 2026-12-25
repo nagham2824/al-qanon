@@ -27,7 +27,7 @@ const {pathToFileURL}=require('node:url');
  await page.locator('#articleSeriesTitle').fill('حقوق العامل في هولندا');await page.locator('#articleSeriesPosition').fill('1');await page.locator('#articleForm button[type=submit]').click();
  await page.waitForFunction(()=>document.querySelector('#articleStatus').classList.contains('error'));assert.equal(await page.evaluate(()=>AQDemo.articles().find(a=>a.id===904).series_position),undefined);
  await page.evaluate(()=>{showPage('articles');});
- const directory=page.locator('#aqSeriesDirectory');await directory.waitFor();await directory.locator('summary').click();
+ const directory=page.locator('#aqSeriesDirectory');await directory.waitFor();if(!(await directory.locator('details').first().getAttribute('open')!==null))await directory.locator('summary').first().click();
  assert.equal(await directory.locator('li').count(),2);assert.equal(await directory.locator('li').nth(1).getAttribute('value'),'3');
  assert.doesNotMatch(await directory.innerText(),/مسودة مراجعة/);
  await directory.locator('li a').first().click();
