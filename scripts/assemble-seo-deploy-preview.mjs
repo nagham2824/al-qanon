@@ -2,6 +2,7 @@
 // Does not run wrangler, change main, or deploy.
 import { readdir, cp, mkdir, copyFile, readFile, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+import { versionAboutFrame } from './version-about-frame.mjs';
 const output='seo-deploy-preview';
 // Publish only browser-facing assets; never copy backend source, SQL, or build configs.
 const skip=new Set(['.git','.github','node_modules','scripts','seo-preview-output','seo-deploy-preview','supabase','api','wrangler.jsonc','vercel.json','README.md','aq-worker.js','REQUESTED-FEATURES-REVIEW.md','WEB-PUSH-PREVIEW.md','package.json','package-lock.json']);
@@ -11,6 +12,7 @@ for(const entry of await readdir('.',{withFileTypes:true})){
   if(skip.has(entry.name)||entry.name.startsWith('.')) continue;
   if(entry.isFile() && (/\.(?:html|css|js|png|jpg|jpeg|webp|svg|ico|txt)$/i.test(entry.name) || ['_headers','CNAME'].includes(entry.name))) await cp(entry.name,join(output,entry.name));
 }
+await versionAboutFrame(output);
 await mkdir(join(output,'articles'),{recursive:true});
 for(const entry of await readdir('seo-preview-output/articles',{withFileTypes:true})){
   if(!entry.isFile()||!/^[0-9]+[.]html$/.test(entry.name)) throw Error('Unexpected generated article asset');
