@@ -29,7 +29,7 @@ await mkdir(out + '/articles', { recursive:true });
 let rows = [], offset = 0;
 while (true) {
   const url = new URL('/rest/v1/articles',base);
-  url.searchParams.set('select','id,title,content,language,author_name,status,created_at,updated_at');
+  url.searchParams.set('select','id,title,content,language,author_name,status,created_at,updated_at,series_title,series_position');
   url.searchParams.set('status','eq.published');
   url.searchParams.set('order','id.asc');
   url.searchParams.set('limit','500');
@@ -44,6 +44,24 @@ while (true) {
   offset += page.length;
 }
 const links = [];
+const seriesCopy = {
+  ar:['الجزء','جميع أجزاء السلسلة','المقال السابق','المقال التالي','حقوق العامل في هولندا'],
+  nl:['Deel','Alle delen','Vorig artikel','Volgend artikel','Werknemersrechten in Nederland'],
+  en:['Part','All parts in this series','Previous article','Next article','Workers’ rights in the Netherlands'],
+  tr:['Bölüm','Serinin tüm bölümleri','Önceki makale','Sonraki makale','Hollanda’da çalışan hakları']
+};
+const validPart=a=>typeof a.series_title==='string'&&a.series_title.trim()&&Number.isInteger(a.series_position)&&a.series_position>0;
+const articleLink=(a,text)=>{if(!/^[1-9][0-9]*$/.test(String(a.id)))throw Error('Invalid series article ID');return '<a href="/articles/'+a.id+'.html">'+escape(text||plain(a.title))+'</a>';};
+function articleSeries(a,lang){
+  if(!validPart(a))return '';
+  const c=seriesCopy[lang],name=a.series_title==='حقوق العامل في هولندا'?c[4]:a.series_title;
+  const members=rows.filter(b=>validPart(b)&&b.status==='published'&&b.series_title===a.series_title).sort((a,b)=>a.series_position-b.series_position||Number(a.id)-Number(b.id));
+  const i=members.findIndex(b=>String(b.id)===String(a.id));
+  const previous=i>0?articleLink(members[i-1],c[2]+': '+plain(members[i-1].title)):'';
+  const next=i+1<members.length?articleLink(members[i+1],c[3]+': '+plain(members[i+1].title)):'';
+  return '<nav class="article-series" aria-label="'+escape(name)+'"><strong>'+escape(name)+' · '+escape(c[0])+' '+a.series_position+'</strong><div class="series-links">'+previous+next+'</div><details><summary>'+escape(c[1])+'</summary><ol>'+members.map(b=>'<li value="'+b.series_position+'">'+(String(b.id)===String(a.id)?'<span aria-current="page">'+escape(plain(b.title))+'</span>':articleLink(b))+'</li>').join('')+'</ol></details></nav>';
+}
+
 const urls = ['https://aq-law.nl/','https://aq-law.nl/privacy-policy.html','https://aq-law.nl/general-conditions.html','https://aq-law.nl/public-law.html'];
 for (const a of rows) {
   if (!/^[1-9][0-9]*$/.test(String(a.id))) throw Error('Invalid published article ID');
@@ -88,9 +106,10 @@ article:before{content:"";position:absolute;inset:10px;border:1px solid #d9bd8a5
 .meta{font-size:13px;color:#876c44;margin:0 0 28px;padding-bottom:20px;border-bottom:1px solid #e8dcc6}
 section{overflow-wrap:anywhere;line-height:2.1;font-size:clamp(16px,2.5vw,19px)}
 section p{margin:0 0 1.45em}section h2,section h3,section h4,section h5,section h6{font-size:clamp(19px,3vw,25px);color:#9b7138;line-height:1.6;margin:1.8em 0 .65em;font-weight:750}
+.article-series{background:#fffaf0;border:1px solid #d5bc8d;border-radius:12px;padding:14px 16px;margin-top:24px;overflow-wrap:anywhere;font-size:16px}.article-series summary{cursor:pointer;font-weight:650}.series-links{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.series-links a{flex:1 1 200px}.article-series ol{padding-inline-start:1.75rem}.article-series a{text-decoration:underline;text-underline-offset:3px;color:#174b66}.article-series [aria-current=page]{font-weight:750}
 footer{max-width:1010px;margin:0 auto 35px;padding:0 25px;text-align:center;color:#7b725f;font-size:12px}
 @media(max-width:600px){.nav{min-height:72px;padding:13px 18px}.brand-logo{width:150px}.brandname{font-size:14px}.brandname small{font-size:9px}.back{font-size:11px;padding:6px 10px}.intro{padding:35px 18px 26px}.intro h1{font-size:clamp(27px,7vw,37px)}main{padding:0 13px;margin-bottom:38px}article{padding:30px 25px;border-radius:19px}article:before{inset:7px}section{font-size:17px;line-height:2}section h2,section h3,section h4{font-size:20px}}
-</style></head><body><header><nav class="nav"><a class="brand" href="/" aria-label="Al-Qanon"><img class="brand-logo" src="/logo.png" alt="منصة القانون AL-QANON"></a><a class="back" href="/">الصفحة الرئيسية</a></nav></header><div class="intro"><p class="eyebrow">AL-QANON · LEGAL ARTICLES</p><h1>${escape(title)}</h1><div class="rule" aria-hidden="true"></div></div><main><article><p class="meta">${escape(author || "منصة القانون AQ")}${created ? ` · ${labels[1]}: <time datetime="${created}">${escape(date(created))}</time>` : ""}${updated && updated>=created ? ` · ${labels[2]}: <time datetime="${updated}">${escape(date(updated,true))}</time>` : ""}</p><section>${formattedBody}</section></article></main><footer>منصة القانون AQ · معلومات قانونية للتوعية والمعرفة</footer></body></html>`;
+</style></head><body><header><nav class="nav"><a class="brand" href="/" aria-label="Al-Qanon"><img class="brand-logo" src="/logo.png" alt="منصة القانون AL-QANON"></a><a class="back" href="/">الصفحة الرئيسية</a></nav></header><div class="intro"><p class="eyebrow">AL-QANON · LEGAL ARTICLES</p><h1>${escape(title)}</h1><div class="rule" aria-hidden="true"></div></div><main><article><p class="meta">${escape(author || "منصة القانون AQ")}${created ? ` · ${labels[1]}: <time datetime="${created}">${escape(date(created))}</time>` : ""}${updated && updated>=created ? ` · ${labels[2]}: <time datetime="${updated}">${escape(date(updated,true))}</time>` : ""}</p><section>${formattedBody}</section>${articleSeries(a,lang)}</article></main><footer>منصة القانون AQ · معلومات قانونية للتوعية والمعرفة</footer></body></html>`;
   await writeFile(out+path,html,'utf8');
   urls.push(canonical);
   links.push({url:canonical,title,description,lang,updated:updated||created});
