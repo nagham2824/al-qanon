@@ -1,0 +1,10 @@
+const {PGlite}=require('@electric-sql/pglite'),assert=require('node:assert/strict'),fs=require('node:fs');
+(async()=>{const db=new PGlite();await db.exec("create role anon;create role authenticated;create table public.articles(id bigint primary key,status text not null);insert into articles values(1,'published'),(2,'pending_review'),(3,'published');alter table articles enable row level security;grant select on articles to anon,authenticated;create policy published_read on articles for select to anon,authenticated using(status='published');");await db.exec(fs.readFileSync('supabase/release/author-credentials.sql','utf8'));const q=async(sql,args=[]) => (await db.query(sql,args)).rows;
+assert.deepEqual(await q("select id,author_credentials from articles order by id"),[1,2,3].map(id=>({id,author_credentials:null})));
+await q("update articles set author_credentials='Studies only' where id=1");await q("update articles set author_credentials='Pending private until approval' where id=2");
+await assert.rejects(q("update articles set author_credentials=repeat('x',181) where id=3"),/check constraint/);
+await assert.rejects(q("update articles set author_credentials=' ' where id=3"),/check constraint/);
+await db.exec("set role anon");
+assert.deepEqual(await q("select id,author_credentials from articles order by id"),[{id:1,author_credentials:'Studies only'},{id:3,author_credentials:null}]);
+await assert.rejects(q("update articles set author_credentials='changed' where id=1"),/permission denied/);
+await db.close();console.log("PASS optional credentials migration, existing rows unchanged, max length, pending hidden, anonymous update denied.");})().catch(err=>{console.error(err);process.exit(1)});
