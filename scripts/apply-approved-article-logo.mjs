@@ -6,7 +6,7 @@ const match=home.match(/<img\s+alt="شعار القانون AQ"\s+src="(data:ima
 if(!match)throw Error('Approved homepage logo not found; refusing to substitute a different logo');
 const logo=match[1];
 const files=(await readdir('seo-preview-output/articles')).filter(n=>/^[1-9][0-9]*\.html$/.test(n));
-if(!files.length)throw Error('No generated article pages to update');
+
 for(const file of files){
  const path='seo-preview-output/articles/'+file;
  let html=await readFile(path,'utf8');

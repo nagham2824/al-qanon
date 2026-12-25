@@ -23,7 +23,7 @@ try{
   const articlePaths=[...new Set([...sitemap.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)]
     .map(match=>new URL(match[1].trim()).pathname)
     .filter(path=>/^\/articles\/\d+\.html$/.test(path)))];
-  for(const path of ['/','/sitemap.xml',...articlePaths]){
+  for(const path of ['/','/sitemap.xml','/privacy-policy.html','/general-conditions.html','/public-law.html',...articlePaths]){
     const response=await fetch(origin+path);
     assert.equal(response.status,200,path+' must return HTTP 200');
     const body=await response.text();
