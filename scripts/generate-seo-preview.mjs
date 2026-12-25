@@ -61,7 +61,7 @@ for (const a of rows) {
   const author = String(a.author_name || '').trim();
   const labels = {ar:['الصفحة الرئيسية','تاريخ إنشاء المقال','آخر تحديث'],nl:['Home','Aangemaakt','Laatst bijgewerkt'],en:['Home','Created','Last updated'],tr:['Ana sayfa','Oluşturulma tarihi','Son güncelleme']}[lang];
   const description = body.slice(0,155);
-  const date = value => value ? new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'Europe/Amsterdam'}).format(new Date(value)) : '';
+  const date = (value,withTime=false) => value ? new Intl.DateTimeFormat(lang,{dateStyle:'long',...(withTime?{timeStyle:'short'}:{}),timeZone:'Europe/Amsterdam'}).format(new Date(value)) : '';
   const schema = {'@context':'https://schema.org','@graph':[
     {'@type':'Article','@id':canonical+'#article',headline:title,description,inLanguage:lang,mainEntityOfPage:canonical,
       ...(author ? {author:{'@type':'Person',name:author}} : {}),
@@ -90,7 +90,7 @@ section{overflow-wrap:anywhere;line-height:2.1;font-size:clamp(16px,2.5vw,19px)}
 section p{margin:0 0 1.45em}section h2,section h3,section h4,section h5,section h6{font-size:clamp(19px,3vw,25px);color:#9b7138;line-height:1.6;margin:1.8em 0 .65em;font-weight:750}
 footer{max-width:1010px;margin:0 auto 35px;padding:0 25px;text-align:center;color:#7b725f;font-size:12px}
 @media(max-width:600px){.nav{min-height:72px;padding:13px 18px}.brand-logo{width:150px}.brandname{font-size:14px}.brandname small{font-size:9px}.back{font-size:11px;padding:6px 10px}.intro{padding:35px 18px 26px}.intro h1{font-size:clamp(27px,7vw,37px)}main{padding:0 13px;margin-bottom:38px}article{padding:30px 25px;border-radius:19px}article:before{inset:7px}section{font-size:17px;line-height:2}section h2,section h3,section h4{font-size:20px}}
-</style></head><body><header><nav class="nav"><a class="brand" href="/" aria-label="Al-Qanon"><img class="brand-logo" src="/logo.png" alt="منصة القانون AL-QANON"></a><a class="back" href="/">الصفحة الرئيسية</a></nav></header><div class="intro"><p class="eyebrow">AL-QANON · LEGAL ARTICLES</p><h1>${escape(title)}</h1><div class="rule" aria-hidden="true"></div></div><main><article><p class="meta">${escape(author || "منصة القانون AQ")}${created ? ` · ${labels[1]}: <time datetime="${created}">${escape(date(created))}</time>` : ""}${updated && updated>=created ? ` · ${labels[2]}: <time datetime="${updated}">${escape(date(updated))}</time>` : ""}</p><section>${formattedBody}</section></article></main><footer>منصة القانون AQ · معلومات قانونية للتوعية والمعرفة</footer></body></html>`;
+</style></head><body><header><nav class="nav"><a class="brand" href="/" aria-label="Al-Qanon"><img class="brand-logo" src="/logo.png" alt="منصة القانون AL-QANON"></a><a class="back" href="/">الصفحة الرئيسية</a></nav></header><div class="intro"><p class="eyebrow">AL-QANON · LEGAL ARTICLES</p><h1>${escape(title)}</h1><div class="rule" aria-hidden="true"></div></div><main><article><p class="meta">${escape(author || "منصة القانون AQ")}${created ? ` · ${labels[1]}: <time datetime="${created}">${escape(date(created))}</time>` : ""}${updated && updated>=created ? ` · ${labels[2]}: <time datetime="${updated}">${escape(date(updated,true))}</time>` : ""}</p><section>${formattedBody}</section></article></main><footer>منصة القانون AQ · معلومات قانونية للتوعية والمعرفة</footer></body></html>`;
   await writeFile(out+path,html,'utf8');
   urls.push(canonical);
   links.push({url:canonical,title,description,lang,updated:updated||created});

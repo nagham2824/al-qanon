@@ -2554,10 +2554,12 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
 <option data-i18n="volunteerArticlesApproved" value="published">مقبولة ومنشورة</option>
 <option data-i18n="volunteerArticlesDeclined" value="rejected">مرفوضة</option>
 <option data-i18n="pending_review" value="pending_review">قيد المراجعة</option>
+<option data-i18n="withdrawn" value="withdrawn">مسحوبة من المراجعة</option>
 </select>
 </div>
 <button class="btn secondary small" data-i18n="volunteerArticlesRefresh" id="refreshVolunteerArticles" type="button">تحديث القائمة</button>
 </div>
+<p aria-live="polite" class="status" id="volunteerRemovalStatus" role="status"></p>
 <div aria-live="polite" id="volunteerArticlesList"></div>
 <div class="actions">
 <button class="btn secondary small" data-i18n="volunteerArticlesPrevious" hidden="" id="previousVolunteerArticles" type="button">الصفحة السابقة</button>
@@ -2637,13 +2639,14 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
 <div class="panel" id="adminArticleManager">
 <h3 data-i18n="manageArticles">إدارة المقالات</h3>
 <div aria-label="تصفية مقالات الإدارة" class="aq-admin-article-filters" id="aqAdminFilterGroup" role="group">
-<div class="form-row"><label for="aqAdminArticleStatus">حالة المقال</label><select class="field" id="aqAdminArticleStatus"><option value="all">كل المقالات</option><option value="published">مقبولة ومنشورة</option><option value="rejected">مرفوضة</option><option value="pending_review">قيد المراجعة</option></select></div>
+<div class="form-row"><label for="aqAdminArticleStatus">حالة المقال</label><select class="field" id="aqAdminArticleStatus"><option value="all">كل المقالات</option><option value="published">مقبولة ومنشورة</option><option value="rejected">مرفوضة</option><option value="pending_review">قيد المراجعة</option><option value="withdrawn">مسحوبة من المراجعة</option></select></div>
 <div class="form-row"><label for="aqAdminLegalArea">القسم القانوني</label><select class="field" id="aqAdminLegalArea"><option value="all">كل الأقسام</option></select></div>
 <div class="form-row"><label for="aqAdminLegalBranch">الفرع القانوني</label><select class="field" id="aqAdminLegalBranch"><option value="all">كل الأفرع</option></select></div>
 <div class="form-row"><label for="aqAdminLegalSubject">الموضوع</label><select class="field" id="aqAdminLegalSubject"><option value="all">كل المواضيع</option></select></div>
 <div class="form-row"><label for="aqAdminArticleSearch">بحث في المقالات</label><input class="field" id="aqAdminArticleSearch" placeholder="ابحث في العنوان أو المحتوى أو الكاتب" type="search"/></div>
 <div class="form-row aq-admin-filter-reset"><label aria-hidden="true"> </label><button class="btn secondary" id="aqAdminArticleReset" type="button">إظهار الكل</button></div>
 </div>
+<details id="aqAdminRemovalQueue" class="aq-editor-group" hidden><summary data-i18n="removalRequests">طلبات حذف المقالات المنشورة</summary><div class="actions"><button class="btn secondary small" id="aqRefreshRemovalRequests" type="button" data-i18n="volunteerArticlesRefresh">تحديث القائمة</button></div><p id="aqAdminRemovalStatus" class="status" aria-live="polite"></p><div id="aqAdminRemovalList" class="article-list"></div></details>
 <p aria-live="polite" class="aq-admin-article-count" id="aqAdminArticleCount" role="status"></p>
 <div aria-live="polite" class="article-list" id="adminArticles"></div>
 </div>
@@ -2791,6 +2794,13 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
     tr:{articleLanguageAr:'Arapça',articleLanguageNl:'Felemenkçe',articleLanguageTr:'Türkçe',articleLanguageEn:'İngilizce'}
   };
   for(const [lang, labels] of Object.entries(articleReviewTranslations)) Object.assign(translations[lang],labels,articleLanguageLabels[lang]);
+  const removalCopy = {
+    ar:{withdrawn:'مسحوبة من المراجعة',withdrawArticle:'سحب من المراجعة',confirmWithdraw:'هل تريد سحب المقال من المراجعة؟ سيبقى محفوظاً ويمكنك تعديله وإرساله مجدداً.',requestRemoval:'طلب حذف المقال المنشور',confirmRequestRemoval:'إرسال طلب حذف المقال إلى الإدارة؟ سيظل منشوراً حتى موافقتها.',removalPending:'طلب الحذف قيد المراجعة',removalDeclined:'لم توافق الإدارة على طلب الحذف',removalRequests:'طلبات حذف المقالات المنشورة',approveRemoval:'الموافقة والحذف',declineRemoval:'رفض الطلب',confirmApproveRemoval:'هل تريد حذف هذا المقال نهائياً؟ سيُحذف أيضاً ما يرتبط به وفق قاعدة البيانات.',confirmDeclineRemoval:'هل تريد رفض طلب حذف المقال؟ سيبقى المقال موجوداً.',removalDone:'تم تنفيذ الطلب.',removalEmpty:'لا توجد طلبات حذف معلّقة.',removalError:'تعذر تنفيذ الطلب. حدّث القائمة وحاول مجدداً.',draftDeleteConfirm:'هل تريد حذف هذه المسودة من هذا الجهاز؟',draftDeleteError:'تعذر حذف المسودة من الجهاز.'},
+    nl:{withdrawn:'Ingetrokken',withdrawArticle:'Intrekken uit beoordeling',confirmWithdraw:'Artikel intrekken? Het blijft bewaard en kan worden bewerkt en opnieuw ingediend.',requestRemoval:'Verwijdering aanvragen',confirmRequestRemoval:'Verwijdering aanvragen bij het beheer? Het artikel blijft gepubliceerd tot goedkeuring.',removalPending:'Verwijderingsverzoek in behandeling',removalDeclined:'Verwijderingsverzoek afgewezen',removalRequests:'Verzoeken om gepubliceerde artikelen te verwijderen',approveRemoval:'Goedkeuren en verwijderen',declineRemoval:'Verzoek afwijzen',confirmApproveRemoval:'Dit artikel definitief verwijderen? Gekoppelde gegevens worden volgens de database verwijderd.',confirmDeclineRemoval:'Verwijderingsverzoek afwijzen? Het artikel blijft bestaan.',removalDone:'Verzoek verwerkt.',removalEmpty:'Geen openstaande verwijderingsverzoeken.',removalError:'Verzoek mislukt. Vernieuw de lijst en probeer opnieuw.',draftDeleteConfirm:'Dit concept van dit apparaat verwijderen?',draftDeleteError:'Het concept kon niet worden verwijderd.'},
+    en:{withdrawn:'Withdrawn',withdrawArticle:'Withdraw from review',confirmWithdraw:'Withdraw this article from review? It stays saved and can be edited and resubmitted.',requestRemoval:'Request article removal',confirmRequestRemoval:'Ask the administrator to remove this published article? It stays published until approved.',removalPending:'Removal request pending',removalDeclined:'Removal request declined',removalRequests:'Published article removal requests',approveRemoval:'Approve and delete',declineRemoval:'Decline request',confirmApproveRemoval:'Permanently delete this article? Associated records will be removed according to the database rules.',confirmDeclineRemoval:'Decline the request? The article will remain.',removalDone:'Request completed.',removalEmpty:'No pending removal requests.',removalError:'Could not complete the request. Refresh the list and try again.',draftDeleteConfirm:'Delete this draft from this device?',draftDeleteError:'Could not delete the draft.'},
+    tr:{withdrawn:'Geri çekildi',withdrawArticle:'İncelemeden geri çek',confirmWithdraw:'Makale incelemeden geri çekilsin mi? Saklanır, düzenlenebilir ve yeniden gönderilebilir.',requestRemoval:'Makalenin kaldırılmasını iste',confirmRequestRemoval:'Yöneticiden makalenin kaldırılmasını istemek istiyor musunuz? Onaylanana kadar yayımlanır.',removalPending:'Kaldırma talebi inceleniyor',removalDeclined:'Kaldırma talebi reddedildi',removalRequests:'Yayımlanmış makale kaldırma talepleri',approveRemoval:'Onayla ve sil',declineRemoval:'Talebi reddet',confirmApproveRemoval:'Makaleyi kalıcı olarak silmek istiyor musunuz? Bağlantılı kayıtlar veritabanı kurallarına göre silinir.',confirmDeclineRemoval:'Talep reddedilsin mi? Makale kalır.',removalDone:'Talep işlendi.',removalEmpty:'Bekleyen kaldırma talebi yok.',removalError:'Talep işlenemedi. Listeyi yenileyip tekrar deneyin.',draftDeleteConfirm:'Bu taslak bu cihazdan silinsin mi?',draftDeleteError:'Taslak silinemedi.'}
+  };
+  for(const [lang,labels] of Object.entries(removalCopy)) Object.assign(translations[lang],labels);
   function t(key){return translations[currentLang]?.[key] ?? translations.en[key] ?? key;}
   function setStatus(id,message,error=false){const el=document.getElementById(id);if(!el)return;delete el.dataset.statusKey;delete el.dataset.statusSuffix;el.textContent=message;el.classList.toggle('error',error);}
   function setLocalizedStatus(id,key,suffix='',error=false){
@@ -2845,7 +2855,9 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'start',behavior:'instant'});
   }
-  function articleFromRow(row){return{id:String(row.id),title:row.title||'',body:row.content||'',category:row.category||'general',legalArea:row.legal_area,legalBranch:row.legal_branch,legalSubject:row.legal_subject,author_name:row.author_name||'',status:row.status||'pending_review',language:row.language||'ar',source_url:row.source_url||'',subtitle:row.subtitle||'',source_urls:row.source_urls||[],rejectionReason:row.rejection_reason||'',updatedAt:row.updated_at||row.created_at||new Date().toISOString()};}
+  function articleFromRow(row){return{id:String(row.id),title:row.title||'',body:row.content||'',category:row.category||'general',legalArea:row.legal_area,legalBranch:row.legal_branch,legalSubject:row.legal_subject,author_name:row.author_name||'',status:row.status||'pending_review',language:row.language||'ar',source_url:row.source_url||'',subtitle:row.subtitle||'',source_urls:row.source_urls||[],rejectionReason:row.rejection_reason||'',createdAt:row.created_at||'',updatedAt:row.updated_at||row.created_at||''};}
+  const articleDateLabel={ar:'آخر تحديث',nl:'Laatst bijgewerkt',en:'Last updated',tr:'Son güncelleme'};
+  function articleDate(value,withTime=false){if(!value||!Number.isFinite(Date.parse(value)))return '';return new Intl.DateTimeFormat(currentLang,{dateStyle:'medium',...(withTime?{timeStyle:'short'}:{}),timeZone:'Europe/Amsterdam'}).format(new Date(value));}
   function articleCategoryName(category){const key=({ 'public-law':'navPublic','private-law':'navPrivate',student:'studentsTitle',refugee:'refugeeTitle',resident:'residentTitle',undocumented:'undocumentedTitle',general:'generalTitle' })[category];return key?t(key):t('generalTitle');}
   let publishedTranslations=[];
   const translationNames={ar:'العربية',nl:'Nederlands',en:'English',tr:'Türkçe'};
@@ -3004,6 +3016,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
     publishedTranslations=translationsResult.data||[];
     articleLoadState='ready';
     renderArticles();
+    if(isAdmin)void loadAdminRemovalRequests();else clearAdminRemovalRequests();
   }
   function renderArticleTarget(id,list,adminView=false){
     const root=document.getElementById(id);if(!root)return;root.replaceChildren();
@@ -3020,20 +3033,20 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
       }
       const title=document.createElement('h3');title.lang=article.language||'ar';title.dir=title.lang==='ar'?'rtl':'ltr';title.textContent=article.title;item.append(title);
       const meta=document.createElement('div');meta.className='article-meta';
-      const date=article.updatedAt?new Date(article.updatedAt).toLocaleDateString(currentLang==='ar'?'ar':currentLang):'';
-      const parts=[];if(adminView)parts.push(t(article.status),article.language.toUpperCase());if(article.author_name)parts.push(article.author_name);parts.push(articleCategoryName(article.category));if(date)parts.push(date);meta.textContent=parts.join(' · ');item.append(meta);
+      const date=articleDate(article.updatedAt,true);
+      const parts=[];if(adminView)parts.push(t(article.status),article.language.toUpperCase());if(article.author_name)parts.push(article.author_name);parts.push(articleCategoryName(article.category));meta.textContent=parts.join(' · ');if(date){const time=document.createElement('time');time.dateTime=article.updatedAt;time.textContent=articleDateLabel[currentLang]+': '+date;meta.append(' · ',time);}item.append(meta);
       const body=document.createElement('p');body.lang=article.language||'ar';body.dir=body.lang==='ar'?'rtl':'ltr';body.textContent=article.body;if(adminView){const detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent=window.AQWorkspace?.tr(32)||t('articleBody');detail.append(summary,body);item.append(detail);}else{if(article.subtitle){const sub=document.createElement('p');sub.className='article-subtitle';sub.textContent=article.subtitle;item.append(sub);}item.append(body);}
       for(const raw of [...new Set([article.source_url,...(Array.isArray(article.source_urls)?article.source_urls:[])])]){if(!raw)continue;const source=safeHttpUrl(raw);if(source){const link=document.createElement('a');link.className='article-source';link.href=source;link.target='_blank';link.rel='noopener noreferrer';link.textContent=t('sourceLabel')+': '+source;item.append(link);}}
       if(adminView&&isAdmin){
         const actions=document.createElement('div');actions.className='actions';
-        const edit=document.createElement('button');edit.type='button';edit.className='btn secondary small aq-article-action aq-article-action--edit';edit.textContent=t('edit');edit.addEventListener('click',()=>editArticle(article.id));actions.append(edit);
-        if(article.status!=='published'){const publish=document.createElement('button');publish.type='button';publish.className='btn small aq-article-action aq-article-action--publish';publish.textContent=t('publishAction');publish.addEventListener('click',()=>updateArticleStatus(article.id,'published'));actions.append(publish);}
-        const reject=document.createElement('button');reject.type='button';reject.className='btn danger small aq-article-action aq-article-action--reject';reject.textContent=t(article.status==='rejected'?'articleRejectionEdit':'reject');reject.addEventListener('click',()=>rejectArticle(article));actions.append(reject);
+        const edit=document.createElement('button');edit.type='button';edit.className='btn secondary small aq-article-action aq-article-action--edit';edit.textContent=t('edit');edit.addEventListener('click',()=>editArticle(article.id));if(article.status!=='withdrawn')actions.append(edit);
+        if(article.status!=='published'&&article.status!=='withdrawn'){const publish=document.createElement('button');publish.type='button';publish.className='btn small aq-article-action aq-article-action--publish';publish.textContent=t('publishAction');publish.addEventListener('click',()=>updateArticleStatus(article.id,'published',null,article.status));actions.append(publish);}
+        const reject=document.createElement('button');reject.type='button';reject.className='btn danger small aq-article-action aq-article-action--reject';reject.textContent=t(article.status==='rejected'?'articleRejectionEdit':'reject');reject.addEventListener('click',()=>rejectArticle(article));if(article.status!=='withdrawn')actions.append(reject);
         if(article.status==='published'){const unpublish=document.createElement('button');unpublish.type='button';unpublish.className='btn secondary small aq-article-action aq-article-action--unpublish';unpublish.textContent=t('unpublish');unpublish.addEventListener('click',()=>updateArticleStatus(article.id,'pending_review'));actions.append(unpublish);}
         const remove=document.createElement('button');remove.type='button';remove.className='btn danger small aq-article-action aq-article-action--delete';remove.textContent=t('delete');remove.addEventListener('click',()=>deleteArticle(article.id));actions.append(remove);
         const menu=document.createElement('details');menu.className='aq-row-actions';const summary=document.createElement('summary');summary.textContent=window.AQWorkspace?.tr(25)||t('edit');menu.append(summary,actions);item.append(menu);if(article.rejectionReason){const reason=document.createElement('p');reason.className='article-meta';reason.textContent=article.rejectionReason;item.append(reason);}
       }
-      if(adminView&&isAdmin)renderTranslationEditor(item,article);
+      if(adminView&&isAdmin&&article.status!=='withdrawn')renderTranslationEditor(item,article);
       if(!adminView)renderArticleLanguage(item,article,title,body);
       root.append(item);
     });
@@ -3112,7 +3125,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
       const summary=document.createElement('p');const content=(version?.content||article.body||'').replace(/\s+/g,' ');
       summary.textContent=content.slice(0,135)+(content.length>135?'…':'');summary.lang=language;summary.dir=title.dir;card.append(summary);
       const foot=document.createElement('div');foot.className='aq-latest-card-foot';
-      const date=document.createElement('time');if(article.updatedAt)date.dateTime=article.updatedAt;date.textContent=article.updatedAt?new Date(article.updatedAt).toLocaleDateString(currentLang,{year:'numeric',month:'short',day:'numeric'}):'';foot.append(date);
+      const date=document.createElement('time');if(article.updatedAt)date.dateTime=article.updatedAt;date.textContent=articleDate(article.updatedAt);if(date.textContent){date.title=articleDateLabel[currentLang]+': '+articleDate(article.updatedAt,true);date.setAttribute('aria-label',date.title);}foot.append(date);
       const link=document.createElement('a');link.href='#articles?'+new URLSearchParams({article:article.id});
       link.textContent=(latestUi[currentLang]||latestUi.ar).read+(currentLang==='ar'?' ←':' →');
       link.setAttribute('aria-label',latestUi[currentLang].read+' — '+title.textContent);
@@ -3143,6 +3156,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
     en:{group:'Filter admin articles',status:'Article status',all:'All articles',published:'Approved and published',rejected:'Declined',pending_review:'Pending review',search:'Search articles',hint:'Search title, content or author',reset:'Show all',count:'Showing {shown} of {total} articles',empty:'No articles match these filters.'},
     tr:{group:'Yönetici makalelerini filtrele',status:'Makale durumu',all:'Tüm makaleler',published:'Onaylandı ve yayımlandı',rejected:'Reddedildi',pending_review:'İnceleniyor',search:'Makale ara',hint:'Başlık, içerik veya yazara göre ara',reset:'Tümünü göster',count:'{total} makaleden {shown} tanesi gösteriliyor',empty:'Bu filtrelerle eşleşen makale yok.'}
   };
+  for(const lang of Object.keys(adminFilterCopy))adminFilterCopy[lang].withdrawn=removalCopy[lang].withdrawn;
   const filterLabels = {
     ar:['تصفية المقالات','القسم القانوني','كل الأقسام','القانون العام','القانون الخاص','الفرع القانوني','كل الأفرع','الموضوع','كل المواضيع','إظهار الكل','ابحث في المقالات'],
     nl:['Artikelen filteren','Rechtsgebied','Alle rechtsgebieden','Publiekrecht','Privaatrecht','Rechtstak','Alle rechtstakken','Onderwerp','Alle onderwerpen','Alles tonen','Zoek in de artikelen'],
@@ -3483,7 +3497,9 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
       legal_branch:selected(articleEditor.branch),
       legal_subject:selected(articleEditor.subject)
     };
-    const result=id?await db.from('articles').update(payload).eq('id',Number(id)):await db.from('articles').insert([payload]);
+    const original=id?articles.find(a=>a.id===String(id)):null;
+    if(id&&(!original||original.status==='withdrawn')){setStatus('articleStatus',t('removalError'),true);return;}
+    const result=id?await db.from('articles').update(payload).eq('id',Number(id)).eq('status',original.status).select('id').single():await db.from('articles').insert([payload]);
     if(result.error){console.error(result.error);setStatus('articleStatus',t('saveError'),true);return;}
     window.AQWorkspace?.submitted('admin');clearArticleForm();setStatus('articleStatus',id?t('updated'):t('saved'));await refreshArticles();
   });
@@ -3501,6 +3517,22 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
     const result=await response.json().catch(()=>({error:'تعذر قراءة استجابة الخادم.'}));
     if(!response.ok)throw Object.assign(new Error(result.error||'تعذر تنفيذ الطلب.'),{status:response.status});
     return result;
+  }
+  let adminRemovalRows=[],adminRemovalGeneration=0,adminRemovalFailed=false;
+  function clearAdminRemovalRequests(){adminRemovalGeneration++;adminRemovalRows=[];adminRemovalFailed=false;document.getElementById('aqAdminRemovalQueue').hidden=true;document.getElementById('aqAdminRemovalList').replaceChildren();setStatus('aqAdminRemovalStatus','');}
+  function renderAdminRemovalRequests(){
+    const queue=document.getElementById('aqAdminRemovalQueue'),root=document.getElementById('aqAdminRemovalList');
+    queue.hidden=!isAdmin;root.replaceChildren();if(!isAdmin)return;
+    if(adminRemovalFailed){root.textContent=t('removalError');return;}
+    if(!adminRemovalRows.length){root.textContent=t('removalEmpty');return;}
+    for(const request of adminRemovalRows){const row=document.createElement('article');row.className='article-item';const title=document.createElement('strong');const article=articles.find(a=>a.id===String(request.article_id));title.textContent=article?.title||'#'+request.article_id;row.append(title);const meta=document.createElement('p');meta.textContent=[article?.author_name,new Date(request.requested_at).toLocaleDateString(currentLang)].filter(Boolean).join(' · ');row.append(meta);const actions=document.createElement('div');actions.className='actions';for(const approve of [true,false]){const button=document.createElement('button');button.type='button';button.className=approve?'btn danger small':'btn secondary small';button.textContent=t(approve?'approveRemoval':'declineRemoval');button.addEventListener('click',async()=>{if(!window.confirm(t(approve?'confirmApproveRemoval':'confirmDeclineRemoval')))return;for(const b of actions.querySelectorAll('button'))b.disabled=true;try{const {data:{session}}=await db.auth.getSession();if(!isAdmin||!session)throw Error('No admin session');await volunteerRequest('resolve_article_removal',{article_id:Number(request.article_id),approve},session.access_token);setLocalizedStatus('aqAdminRemovalStatus','removalDone');await refreshArticles();}catch{setLocalizedStatus('aqAdminRemovalStatus','removalError','',true);for(const b of actions.querySelectorAll('button'))b.disabled=false;}});actions.append(button);}row.append(actions);root.append(row);}
+  }
+  async function loadAdminRemovalRequests(){if(!isAdmin||!db)return;const generation=++adminRemovalGeneration;try{const {data,error}=await db.from('article_removal_requests').select('article_id,requested_at,status').eq('status','pending').order('requested_at',{ascending:true});if(error)throw error;if(generation!==adminRemovalGeneration||!isAdmin)return;adminRemovalRows=data||[];adminRemovalFailed=false;}catch{if(generation!==adminRemovalGeneration||!isAdmin)return;adminRemovalRows=[];adminRemovalFailed=true;}renderAdminRemovalRequests();}
+  document.getElementById('aqRefreshRemovalRequests').addEventListener('click',loadAdminRemovalRequests);
+  new MutationObserver(()=>renderAdminRemovalRequests()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  async function volunteerRemovalAction(article,action,button){
+    const withdraw=action==='withdraw_article';if(!window.confirm(t(withdraw?'confirmWithdraw':'confirmRequestRemoval')))return;
+    button.disabled=true;try{const {data:{session}}=await volunteerDb.auth.getSession();if(!session)throw Object.assign(Error('No volunteer session'),{status:401});await volunteerRequest(action,{article_id:Number(article.id)},session.access_token);setLocalizedStatus('volunteerRemovalStatus','removalDone');if(withdraw&&volunteerArticles.filter.value==='pending_review'){volunteerArticles.filter.value='withdrawn';volunteerArticles.filter.dispatchEvent(new Event('change',{bubbles:true}));}else await loadVolunteerArticles(0);}catch(error){if(error.status===401){await endVolunteerSession(t('sessionExpired'));return;}setLocalizedStatus('volunteerRemovalStatus','removalError','',true);button.disabled=false;if(error.status===409)await loadVolunteerArticles(0);}
   }
   const volunteerArticles = {
     root:document.getElementById('volunteerArticlesList'),
@@ -3535,7 +3567,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
       const badge=document.createElement('span');
       badge.className='aq-review-status';
       badge.dataset.status=article.status;
-      badge.textContent=t(article.status==='published'?'volunteerArticlesApproved':article.status==='rejected'?'volunteerArticlesDeclined':'pending_review');
+      badge.textContent=t(article.status==='published'?'volunteerArticlesApproved':article.status==='rejected'?'volunteerArticlesDeclined':article.status==='withdrawn'?'withdrawn':'pending_review');
       item.append(title,badge);
       if(article.status==='rejected'){
         const reason=document.createElement('p');
@@ -3546,8 +3578,13 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
         note.dir='auto';
         note.textContent=article.rejection_reason||t('articleRejectionReasonMissing');
         reason.append(label,note);
-        item.append(reason);const edit=document.createElement('button');edit.type='button';edit.className='btn secondary small';edit.textContent=window.AQWorkspace?.tr(33)||t('edit');edit.addEventListener('click',()=>window.AQWorkspace?.editVolunteer(article));item.append(edit);
+        item.append(reason);
       }
+      if(article.status==='rejected'||article.status==='withdrawn'){const edit=document.createElement('button');edit.type='button';edit.className='btn secondary small';edit.textContent=window.AQWorkspace?.tr(33)||t('edit');edit.addEventListener('click',()=>window.AQWorkspace?.editVolunteer(article));item.append(edit);
+      }
+      if(article.status==='pending_review'||(article.status==='published'&&!article.removal_request)){
+        const action=article.status==='pending_review'?'withdraw_article':'request_article_removal';const button=document.createElement('button');button.type='button';button.className='btn secondary small';button.textContent=t(action==='withdraw_article'?'withdrawArticle':'requestRemoval');button.dataset.articleAction=action;button.addEventListener('click',()=>volunteerRemovalAction(article,action,button));item.append(button);
+      }else if(article.removal_request){const status=document.createElement('p');status.className='aq-review-reason';status.textContent=t(article.removal_request==='pending'?'removalPending':'removalDeclined');item.append(status);}
       const details=document.createElement('details');
       const summary=document.createElement('summary');
       summary.textContent=t('articleTextLabel');
@@ -3614,7 +3651,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
   async function endVolunteerSession(message=''){
     volunteerExpiresAt=null;volunteerDisplayName='';volunteerMustChangePassword=false;sessionStorage.removeItem('aqVolunteerExpiresAt');sessionStorage.removeItem('aqVolunteerDisplayName');sessionStorage.removeItem('aqVolunteerMustChangePassword');
     Object.assign(volunteerArticles,{rows:[],page:0,hasMore:false,state:'idle',request:volunteerArticles.request+1});
-    volunteerArticles.filter.value='all';renderVolunteerArticles();
+    volunteerArticles.filter.value='all';setStatus('volunteerRemovalStatus','');renderVolunteerArticles();
     await volunteerDb?.auth.signOut();showVolunteerWorkspace();document.getElementById('volunteerClaimForm').reset();document.getElementById('volunteerLoginForm').reset();
     if(message)setStatus('volunteerLoginStatus',volunteerErrorMessage(message),true);
   }
