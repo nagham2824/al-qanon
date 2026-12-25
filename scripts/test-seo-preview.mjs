@@ -14,7 +14,7 @@ test('SEO generator emits only published articles and escaped crawlable HTML', a
     if (u.searchParams.get('status') !== 'eq.published') throw Error('Missing published filter');
     return {ok:true,json:async()=>[{
       id:'16',
-      title:'اختبار <script>alert(1)</script>',content:'نص **قانوني** تجريبي',language:'ar',author_name:'مؤلف'
+      title:'اختبار <script>alert(1)</script>',content:'نص **قانوني** تجريبي',language:'ar',author_name:'مؤلف',status:'published',created_at:'2026-12-01T10:00:00Z',updated_at:'2026-12-02T10:00:00Z'
     }]};
   };`);
   const script = new URL('./generate-seo-preview.mjs', import.meta.url).pathname;
@@ -33,5 +33,10 @@ test('SEO generator emits only published articles and escaped crawlable HTML', a
     assert.doesNotMatch(html,/<script>alert/);
     assert.match(html,/<meta name="robots" content="index,follow">/);
     assert.match(sitemap,/16.html/);
+    const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1]);
+    assert.equal(schema['@graph'][0].headline,'اختبار alert(1)');
+    assert.equal(schema['@graph'][0].dateCreated,'2026-12-01T10:00:00.000Z');
+    assert.equal(schema['@graph'][1]['@type'],'BreadcrumbList');
+    assert.match(html,/<time datetime="2026-12-01T10:00:00.000Z">/);
   } finally { await rm(dir,{recursive:true,force:true}); }
 });
