@@ -2845,7 +2845,9 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'start',behavior:'instant'});
   }
-  function articleFromRow(row){return{id:String(row.id),title:row.title||'',body:row.content||'',category:row.category||'general',legalArea:row.legal_area,legalBranch:row.legal_branch,legalSubject:row.legal_subject,author_name:row.author_name||'',status:row.status||'pending_review',language:row.language||'ar',source_url:row.source_url||'',subtitle:row.subtitle||'',source_urls:row.source_urls||[],rejectionReason:row.rejection_reason||'',updatedAt:row.updated_at||row.created_at||new Date().toISOString()};}
+  function articleFromRow(row){return{id:String(row.id),title:row.title||'',body:row.content||'',category:row.category||'general',legalArea:row.legal_area,legalBranch:row.legal_branch,legalSubject:row.legal_subject,author_name:row.author_name||'',status:row.status||'pending_review',language:row.language||'ar',source_url:row.source_url||'',subtitle:row.subtitle||'',source_urls:row.source_urls||[],rejectionReason:row.rejection_reason||'',createdAt:row.created_at||'',updatedAt:row.updated_at||row.created_at||''};}
+  const articleDateLabel={ar:'آخر تحديث',nl:'Laatst bijgewerkt',en:'Last updated',tr:'Son güncelleme'};
+  function articleDate(value,withTime=false){if(!value||!Number.isFinite(Date.parse(value)))return '';return new Intl.DateTimeFormat(currentLang,{dateStyle:'medium',...(withTime?{timeStyle:'short'}:{}),timeZone:'Europe/Amsterdam'}).format(new Date(value));}
   function articleCategoryName(category){const key=({ 'public-law':'navPublic','private-law':'navPrivate',student:'studentsTitle',refugee:'refugeeTitle',resident:'residentTitle',undocumented:'undocumentedTitle',general:'generalTitle' })[category];return key?t(key):t('generalTitle');}
   let publishedTranslations=[];
   const translationNames={ar:'العربية',nl:'Nederlands',en:'English',tr:'Türkçe'};
@@ -3020,8 +3022,8 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
       }
       const title=document.createElement('h3');title.lang=article.language||'ar';title.dir=title.lang==='ar'?'rtl':'ltr';title.textContent=article.title;item.append(title);
       const meta=document.createElement('div');meta.className='article-meta';
-      const date=article.updatedAt?new Date(article.updatedAt).toLocaleDateString(currentLang==='ar'?'ar':currentLang):'';
-      const parts=[];if(adminView)parts.push(t(article.status),article.language.toUpperCase());if(article.author_name)parts.push(article.author_name);parts.push(articleCategoryName(article.category));if(date)parts.push(date);meta.textContent=parts.join(' · ');item.append(meta);
+      const date=articleDate(article.updatedAt,true);
+      const parts=[];if(adminView)parts.push(t(article.status),article.language.toUpperCase());if(article.author_name)parts.push(article.author_name);parts.push(articleCategoryName(article.category));meta.textContent=parts.join(' · ');if(date){const time=document.createElement('time');time.dateTime=article.updatedAt;time.textContent=articleDateLabel[currentLang]+': '+date;meta.append(' · ',time);}item.append(meta);
       const body=document.createElement('p');body.lang=article.language||'ar';body.dir=body.lang==='ar'?'rtl':'ltr';body.textContent=article.body;if(adminView){const detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent=window.AQWorkspace?.tr(32)||t('articleBody');detail.append(summary,body);item.append(detail);}else{if(article.subtitle){const sub=document.createElement('p');sub.className='article-subtitle';sub.textContent=article.subtitle;item.append(sub);}item.append(body);}
       for(const raw of [...new Set([article.source_url,...(Array.isArray(article.source_urls)?article.source_urls:[])])]){if(!raw)continue;const source=safeHttpUrl(raw);if(source){const link=document.createElement('a');link.className='article-source';link.href=source;link.target='_blank';link.rel='noopener noreferrer';link.textContent=t('sourceLabel')+': '+source;item.append(link);}}
       if(adminView&&isAdmin){
@@ -3112,7 +3114,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
       const summary=document.createElement('p');const content=(version?.content||article.body||'').replace(/\s+/g,' ');
       summary.textContent=content.slice(0,135)+(content.length>135?'…':'');summary.lang=language;summary.dir=title.dir;card.append(summary);
       const foot=document.createElement('div');foot.className='aq-latest-card-foot';
-      const date=document.createElement('time');if(article.updatedAt)date.dateTime=article.updatedAt;date.textContent=article.updatedAt?new Date(article.updatedAt).toLocaleDateString(currentLang,{year:'numeric',month:'short',day:'numeric'}):'';foot.append(date);
+      const date=document.createElement('time');if(article.updatedAt)date.dateTime=article.updatedAt;date.textContent=articleDate(article.updatedAt);if(date.textContent){date.title=articleDateLabel[currentLang]+': '+articleDate(article.updatedAt,true);date.setAttribute('aria-label',date.title);}foot.append(date);
       const link=document.createElement('a');link.href='#articles?'+new URLSearchParams({article:article.id});
       link.textContent=(latestUi[currentLang]||latestUi.ar).read+(currentLang==='ar'?' ←':' →');
       link.setAttribute('aria-label',latestUi[currentLang].read+' — '+title.textContent);
