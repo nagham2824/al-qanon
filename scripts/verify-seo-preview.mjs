@@ -14,6 +14,9 @@ for(const name of names){
   const html=await readFile(dir+'/articles/'+name,'utf8');
   assert.ok(html.includes('<link rel="canonical" href="'+url+'">'),'Missing canonical');
   assert.ok(html.includes('<meta name="robots" content="index,follow">'),'Not indexable');
+  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1]);
+  assert.equal(schema['@graph'][0].mainEntityOfPage,url);
+  assert.equal(schema['@graph'][1]['@type'],'BreadcrumbList');
   assert.match(html,/<h1>[^<]+<\/h1>/,'Missing article heading');
   assert.match(html,/<section>[\s\S]*?<p>[^<]+<\/p>[\s\S]*?<\/section>/,'Missing article content');
 }
