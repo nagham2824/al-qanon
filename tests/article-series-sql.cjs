@@ -1,0 +1,35 @@
+// Synthetic PostgreSQL fixture. Existing RLS rules are recreated, not modified.
+const {PGlite}=require('@electric-sql/pglite');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+(async()=>{
+ const db=new PGlite(),admin='04a0788a-6043-4383-875e-8edd68c9adf3',other='00000000-0000-4000-8000-000000000022';
+ await db.exec(`create role anon;create role authenticated;create schema auth;
+ create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+ grant usage on schema auth to authenticated;grant execute on function auth.uid() to authenticated;
+ create table articles(id bigint primary key,status text not null, title text not null);
+ insert into articles values(1,'published','one'),(2,'pending_review','two'),(3,'published','three');
+ grant select,update on articles to anon,authenticated;
+ alter table articles enable row level security;
+ create policy public_read on articles for select to anon,authenticated using(status='published');
+ create policy admin_read on articles for select to authenticated using(auth.uid()='${admin}');
+ create policy admin_update on articles for update to authenticated using(auth.uid()='${admin}') with check(auth.uid()='${admin}');`);
+ await db.exec(fs.readFileSync('supabase/release/article-series.sql','utf8'));
+ const q=async(sql,args=[])=>(await db.query(sql,args)).rows;
+ assert.deepEqual(await q('select id,series_title,series_position from articles order by id'),[1,2,3].map(id=>({id,series_title:null,series_position:null})));
+ await db.exec('set role authenticated');
+ await q("select set_config('request.jwt.claim.sub',$1,false)",[admin]);
+ await q("update articles set series_title='Test',series_position=1 where id=1");
+ await q("update articles set series_title='Test',series_position=2 where id=2");
+ await assert.rejects(q("update articles set series_title='Test',series_position=1 where id=3"),/unique/);
+ await assert.rejects(q("update articles set series_title='Test',series_position=null where id=3"),/check constraint/);
+ await assert.rejects(q("update articles set series_title=null,series_position=2 where id=3"),/check constraint/);
+ await assert.rejects(q("update articles set series_title='Test',series_position=0 where id=3"),/check constraint/);
+ await q("select set_config('request.jwt.claim.sub',$1,false)",[other]);
+ assert.equal((await q("update articles set series_title=null,series_position=null where id=1 returning id")).length,0);
+ assert.deepEqual(await q("select id,series_position from articles order by id"),[{id:1,series_position:1},{id:3,series_position:null}]);
+ await db.exec('reset role;set role anon');
+ assert.equal((await q("update articles set series_title=null,series_position=null where id=1 returning id")).length,0);
+ assert.deepEqual(await q("select id,series_position from articles order by id"),[{id:1,series_position:1},{id:3,series_position:null}]);
+ await db.close();console.log('PASS additive migration, paired values, unique positions, unpublished row hidden, non-admin writes blocked.');
+})().catch(err=>{console.error(err);process.exit(1)});
