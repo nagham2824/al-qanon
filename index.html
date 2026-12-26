@@ -2364,7 +2364,22 @@ body #aqFloatingSearch[hidden]{display:none!important}
 .aq-section-library>.empty{
   grid-column:1/-1;background:#fffdf8!important;color:#64533c!important;border-color:#d5bc8d!important;border-radius:12px!important
 }
-</style></head>
+</style><style id="aq-desktop-hero-alignment-20261226">
+/* The courthouse photo is on the physical left; keep the copy in the dark right half. */
+@media(min-width:851px){
+  #page-home > .aq-hero .aq-hero-copy{
+    box-sizing:border-box!important;
+    width:min(50%,740px)!important;
+    margin:0 0 0 auto!important;
+    padding:clamp(24px,3vw,42px) clamp(30px,5vw,86px) 74px 20px!important;
+    text-align:start!important;
+  }
+  html[dir=ltr] #page-home > .aq-hero .aq-hero-copy{direction:ltr!important}
+  html[dir=ltr] #page-home > .aq-hero .aq-hero-copy .aq-actions{direction:ltr!important;justify-content:flex-start!important}
+  html[dir=ltr] #page-home > .aq-hero .aq-hero-logo{margin-left:0!important;margin-right:auto!important}
+}
+</style>
+</head>
 <body>
 <a class="skip" data-i18n="skip" href="#main">تجاوز إلى المحتوى</a>
 <div class="top"><div class="wrap"><span data-i18n="topNote">مرجع مبسّط لشرح القوانين الهولندية</span><span>AR · NL · TR · EN</span></div></div>
