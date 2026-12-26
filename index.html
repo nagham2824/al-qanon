@@ -2379,6 +2379,65 @@ body #aqFloatingSearch[hidden]{display:none!important}
   html[dir=ltr] #page-home > .aq-hero .aq-hero-logo{margin-left:0!important;margin-right:auto!important}
 }
 </style>
+<style id="aq-audience-balanced-grid-20261226">
+/* Only the homepage audience cards. Three plus two centered on wide screens. */
+body #page-home section.aq-audience{
+  padding-block:clamp(28px,4vw,48px)!important;
+}
+body #page-home section.aq-audience .grid{
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  grid-auto-rows:1fr!important;
+  gap:clamp(14px,1.8vw,22px)!important;
+  align-items:stretch!important;
+}
+body #page-home section.aq-audience .grid > article.card{
+  grid-column:span 2;
+  margin:0!important;
+  width:100%!important;
+  height:auto!important;
+  align-self:stretch!important;
+  transform:none!important;
+}
+body #page-home section.aq-audience .grid > article.card:nth-child(4){grid-column:2 / span 2;grid-row:2}
+body #page-home section.aq-audience .grid > article.card:nth-child(5){grid-column:4 / span 2;grid-row:2}
+body #page-home section.aq-audience article.card > img{
+  height:clamp(150px,17vw,205px)!important;
+  min-height:0!important;
+  flex:none!important;
+}
+body #page-home section.aq-audience article.card .card-body{
+  flex:1!important;display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;text-align:start!important;
+}
+body #page-home section.aq-audience article.card .card-body h3{
+  line-height:1.4!important;min-height:2.8em!important;
+  margin-block:0 .45rem!important;overflow-wrap:anywhere;
+}
+body #page-home section.aq-audience article.card .card-body p{
+  flex:1!important;margin-block:0 1.1rem!important;overflow-wrap:anywhere;
+}
+body #page-home section.aq-audience article.card .card-body a.btn{
+  margin-top:auto!important;min-height:42px!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;text-align:center!important;
+}
+@media(max-width:900px){
+  body #page-home section.aq-audience .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+  body #page-home section.aq-audience .grid > article.card:nth-child(4){grid-column:span 2;grid-row:auto}
+  body #page-home section.aq-audience .grid > article.card:nth-child(5){grid-column:2 / span 2;grid-row:3}
+}
+@media(max-width:767px){
+  body #page-home section.aq-audience .grid{gap:12px!important;grid-auto-rows:auto!important}
+  body #page-home section.aq-audience article.card > img{height:105px!important;min-height:105px!important;max-height:105px!important}
+  body #page-home section.aq-audience article.card .card-body{text-align:center!important}
+  body #page-home section.aq-audience article.card .card-body h3{line-height:1.35!important;min-height:2.7em!important}
+  body #page-home section.aq-audience article.card .card-body a.btn{min-height:36px!important}
+}
+@media(max-width:360px){
+  body #page-home section.aq-audience .grid{gap:9px!important}
+  body #page-home section.aq-audience article.card > img{height:92px!important;min-height:92px!important;max-height:92px!important}
+}
+</style>
 </head>
 <body>
 <a class="skip" data-i18n="skip" href="#main">تجاوز إلى المحتوى</a>
