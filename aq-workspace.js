@@ -166,6 +166,7 @@ function decorateVolunteer(){
   summary.textContent='⋯';summary.setAttribute('aria-label',tr(25));menu.append(summary,body);line.append(badge);
   if(article?.updated_at||article?.created_at){const d=node('span');d.textContent=articleDate(article.updated_at||article.created_at,true);d.title=articleDateLabel[document.documentElement.lang]+': '+d.textContent;line.append(d)}
   main.append(title,line);
+  const edit=row.querySelector(':scope > [data-aq-volunteer-edit]');if(edit)main.append(edit);
   for(const child of [...row.children])if(!child.matches('.aq-review-reason'))body.append(child);
   row.prepend(main,menu);row.classList.add('aq-editorial-row');
  }
