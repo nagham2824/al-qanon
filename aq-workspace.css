@@ -295,3 +295,7 @@
 #aqGlossaryAdmin textarea{resize:vertical}
 #aqGlossaryAdmin [hidden]{display:none!important}
 @media(max-width:680px){#aqGlossaryAdmin .aq-glossary-languages{grid-template-columns:minmax(0,1fr)}#aqGlossaryAdmin .aq-glossary-toolbar>button{flex:1 1 auto}}
+
+/* Returned articles: edit is a direct, accessible action, not hidden in the overflow menu. */
+.aq-workspace #volunteerArticlesList .aq-volunteer-edit{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px!important;width:auto!important;max-width:100%;margin:8px 0 0!important;padding:8px 14px!important;font-weight:650!important;border:1px solid #ba9456!important;color:#16394d!important;background:#fffdf9!important;border-radius:6px!important}
+.aq-workspace #volunteerArticlesList .aq-volunteer-edit:focus-visible{outline:2px solid #a87d45;outline-offset:2px}
