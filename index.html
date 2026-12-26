@@ -2345,7 +2345,56 @@ body #aqFloatingSearch[hidden]{display:none!important}
 #page-articles #allArticles .aq-library-actions .aq-bookmark-btn[aria-pressed=true]{background:#efe2c9!important;color:#8c652d!important}
 #page-articles #allArticles .aq-library-actions .aq-bookmark-btn[aria-pressed=true]::before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4h12v17l-6-4-6 4z' fill='black' stroke='black' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E")}
 #page-articles #allArticles .aq-library-actions :is(.aq-library-read-toggle,.aq-bookmark-btn):focus-visible{outline:2px solid #a87d45!important;outline-offset:3px}
-</style><style id="aq-author-credentials-style">.aq-author-credentials{display:block;color:#54636a;font-size:.81rem;line-height:1.55;overflow-wrap:anywhere;unicode-bidi:plaintext}.aq-row-author .aq-author-credentials{font-weight:400;font-size:.75rem;margin-top:3px}#page-admin .aq-author-credentials{color:inherit}.aq-library-author+.aq-author-credentials{font-weight:400}</style></head>
+</style><style id="aq-author-credentials-style">.aq-author-credentials{display:block;color:#54636a;font-size:.81rem;line-height:1.55;overflow-wrap:anywhere;unicode-bidi:plaintext}.aq-row-author .aq-author-credentials{font-weight:400;font-size:.75rem;margin-top:3px}#page-admin .aq-author-credentials{color:inherit}.aq-library-author+.aq-author-credentials{font-weight:400}</style><style id="aq-section-article-reading-20261226">
+/* One light editorial reading layout for the public subject/audience sections.
+   The library, home, account panels, content and navigation are otherwise unchanged. */
+:is(#page-public-law,#page-private-law,#page-student,#page-refugee,#page-resident,#page-general,#page-undocumented) .article-list{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:22px!important;margin-block:20px 28px!important
+}
+:is(#page-public-law,#page-private-law,#page-student,#page-refugee,#page-resident,#page-general,#page-undocumented) .article-list>.article-item{
+  position:relative;min-width:0;width:100%;margin:0 auto;max-width:980px;
+  padding:clamp(22px,4vw,48px)!important;background:#fffdf8!important;color:#263746!important;
+  border:1px solid #e0d1b8!important;border-radius:16px!important;
+  box-shadow:0 7px 22px #10293b0b!important;overflow-wrap:anywhere
+}
+:is(#page-public-law,#page-private-law,#page-student,#page-refugee,#page-resident,#page-general,#page-undocumented) .article-list>.article-item::before{
+  content:"";position:absolute;inset-inline-start:clamp(22px,4vw,48px);top:0;width:58px;height:3px;background:#bc9456;border-radius:0 0 3px 3px
+}
+:is(#page-public-law,#page-private-law,#page-student,#page-refugee,#page-resident,#page-general,#page-undocumented) .article-list>.article-item>h3{
+  color:#10293b!important;font-size:clamp(1.25rem,2.4vw,1.85rem)!important;font-weight:800;line-height:1.55!important;margin:0 0 13px!important;text-align:start
+}
+:is(#page-public-law,#page-private-law,#page-student,#page-refugee,#page-resident,#page-general,#page-undocumented) .article-item>.article-meta{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:#775a34!important;line-height:1.65!important;
+  font-size:.82rem!important;margin:0 0 23px!important;padding-bottom:15px;border-bottom:1px solid #e6dac6
+}
+.aq-section-author{color:#40535d;font-weight:700;unicode-bidi:plaintext}
+.aq-section-category{color:#79592a;background:#f4ead9;border:1px solid #dfcfb4;border-radius:5px;padding:3px 9px;font-size:.76rem}
+:is(#page-public-law,#page-private-law,#page-student,#page-refugee,#page-resident,#page-general,#page-undocumented) .article-item>.article-meta time{flex-basis:100%;color:#775a34}
+:is(#page-public-law,#page-private-law,#page-student,#page-refugee,#page-resident,#page-general,#page-undocumented) .article-item>.article-meta .aq-author-credentials{flex-basis:100%;color:#54636a}
+:is(#page-public-law,#page-private-law,#page-student,#page-refugee,#page-resident,#page-general,#page-undocumented) .article-item>p,
+#page-articles .aq-library-content>p{
+  color:#263746!important;font-size:clamp(1rem,1.5vw,1.07rem)!important;line-height:2!important;
+  max-height:none!important;overflow:visible!important;margin:0 0 20px!important;
+  white-space:pre-wrap;overflow-wrap:anywhere;text-align:start
+}
+:is(#page-public-law,#page-private-law,#page-student,#page-refugee,#page-resident,#page-general,#page-undocumented) .article-item>p.article-subtitle,
+#page-articles .aq-library-content>p.article-subtitle{
+  color:#40535d!important;font-weight:700;line-height:1.8!important;margin-bottom:24px!important
+}
+:is(#page-public-law,#page-private-law,#page-student,#page-refugee,#page-resident,#page-general,#page-undocumented) .article-item>.article-source,
+#page-articles .aq-library-content>.article-source{
+  display:block;color:#79592a!important;font-size:.88rem;font-weight:700;text-decoration:underline;text-underline-offset:3px;
+  overflow-wrap:anywhere;margin-block:10px
+}
+:is(#page-public-law,#page-private-law,#page-student,#page-refugee,#page-resident,#page-general,#page-undocumented) .article-list>.empty{
+  background:#fffdf8!important;color:#64533c!important;border-color:#d5bc8d!important;border-radius:12px!important
+}
+@media(max-width:600px){
+  :is(#page-public-law,#page-private-law,#page-student,#page-refugee,#page-resident,#page-general,#page-undocumented) .article-list{gap:16px!important}
+  :is(#page-public-law,#page-private-law,#page-student,#page-refugee,#page-resident,#page-general,#page-undocumented) .article-list>.article-item{padding:21px 17px!important;border-radius:13px!important}
+  :is(#page-public-law,#page-private-law,#page-student,#page-refugee,#page-resident,#page-general,#page-undocumented) .article-list>.article-item::before{inset-inline-start:17px}
+}
+</style></head>
 <body>
 <a class="skip" data-i18n="skip" href="#main">تجاوز إلى المحتوى</a>
 <div class="top"><div class="wrap"><span data-i18n="topNote">مرجع مبسّط لشرح القوانين الهولندية</span><span>AR · NL · TR · EN</span></div></div>
@@ -3235,8 +3284,8 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
       const title=document.createElement('h3');title.lang=article.language||'ar';title.dir=title.lang==='ar'?'rtl':'ltr';title.textContent=article.title;item.append(title);
       const meta=document.createElement('div');meta.className='article-meta';
       const date=articleDate(article.updatedAt,true);
-      const parts=[];if(adminView)parts.push(t(article.status),article.language.toUpperCase());if(article.author_name)parts.push(article.author_name);if(!libraryView)parts.push(articleCategoryName(article.category));if(libraryView){const author=document.createElement('span');author.className='aq-library-author';author.textContent=article.author_name||'';if(author.textContent)meta.append(author);}else meta.textContent=parts.join(' · ');if(article.authorCredentials){const credentials=document.createElement('span');credentials.className='aq-author-credentials';credentials.dir='auto';credentials.textContent=article.authorCredentials;meta.append(credentials);}if(date){const time=document.createElement('time');time.dateTime=article.updatedAt;time.textContent=articleDateLabel[currentLang]+': '+date;if(!libraryView)meta.append(' · ');meta.append(time);}item.append(meta);
-      const body=document.createElement('p');body.lang=article.language||'ar';body.dir=body.lang==='ar'?'rtl':'ltr';body.textContent=article.body;if(adminView){const detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent=window.AQWorkspace?.tr(32)||t('articleBody');detail.append(summary,body);item.append(detail);}else{if(article.subtitle){const sub=document.createElement('p');sub.className='article-subtitle';sub.textContent=article.subtitle;contentRoot.append(sub);}contentRoot.append(body);}
+      const parts=[];if(adminView)parts.push(t(article.status),article.language.toUpperCase());if(article.author_name)parts.push(article.author_name);if(!libraryView)parts.push(articleCategoryName(article.category));if(libraryView){const author=document.createElement('span');author.className='aq-library-author';author.textContent=article.author_name||'';if(author.textContent)meta.append(author);}else if(adminView){meta.textContent=parts.join(' · ');}else{if(article.author_name){const author=document.createElement('span');author.className='aq-section-author';author.textContent=article.author_name;meta.append(author);}const category=document.createElement('span');category.className='aq-section-category';category.textContent=articleCategoryName(article.category);meta.append(category);}if(article.authorCredentials){const credentials=document.createElement('span');credentials.className='aq-author-credentials';credentials.dir='auto';credentials.textContent=article.authorCredentials;meta.append(credentials);}if(date){const time=document.createElement('time');time.dateTime=article.updatedAt;time.textContent=articleDateLabel[currentLang]+': '+date;if(adminView)meta.append(' · ');meta.append(time);}item.append(meta);
+      const body=document.createElement('p');body.lang=article.language||'ar';body.dir=body.lang==='ar'?'rtl':'ltr';body.textContent=article.body;if(adminView){const detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent=window.AQWorkspace?.tr(32)||t('articleBody');detail.append(summary,body);item.append(detail);}else{if(article.subtitle){const sub=document.createElement('p');sub.className='article-subtitle';sub.lang=article.language||'ar';sub.dir=sub.lang==='ar'?'rtl':'ltr';sub.textContent=article.subtitle;contentRoot.append(sub);}contentRoot.append(body);}
       for(const raw of [...new Set([article.source_url,...(Array.isArray(article.source_urls)?article.source_urls:[])])]){if(!raw)continue;const source=safeHttpUrl(raw);if(source){const link=document.createElement('a');link.className='article-source';link.href=source;link.target='_blank';link.rel='noopener noreferrer';link.textContent=t('sourceLabel')+': '+source;contentRoot.append(link);}}
       renderSeriesArticle(contentRoot,article,adminView);
       if(adminView&&isAdmin){
