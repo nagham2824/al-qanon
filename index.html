@@ -2438,6 +2438,50 @@ body #page-home section.aq-audience article.card .card-body a.btn{
   body #page-home section.aq-audience article.card > img{height:92px!important;min-height:92px!important;max-height:92px!important}
 }
 </style>
+<style id="aq-audience-mobile-compact-20261226">
+/* Compact two-column tiles; the fifth long-title tile fills the final row. */
+@media(max-width:767px){
+  body #page-home section.aq-audience .grid{
+    grid-auto-rows:1fr!important;
+    gap:10px!important;
+  }
+  body #page-home section.aq-audience .grid > article.card:nth-child(5){
+    grid-column:1 / -1;grid-row:3;flex-direction:row!important;
+  }
+  body #page-home section.aq-audience .grid > article.card:nth-child(5)>img{
+    width:35%!important;height:auto!important;min-height:0!important;
+    max-height:none!important;align-self:stretch!important;
+  }
+  body #page-home section.aq-audience .grid > article.card:nth-child(5)::before{
+    left:auto!important;right:auto!important;
+    inset-inline-start:0!important;inset-inline-end:auto!important;
+    width:35%!important;max-width:35%!important;box-sizing:border-box!important;padding:0!important;pointer-events:none!important;
+  }
+  body #page-home section.aq-audience .grid > article.card:nth-child(5) .card-body::before{display:none!important}
+  body #page-home section.aq-audience .grid > article.card:nth-child(5) .card-body{
+    min-width:0!important;justify-content:center!important;
+  }
+  body #page-home section.aq-audience article.card>img{
+    height:clamp(78px,22vw,98px)!important;
+    min-height:0!important;max-height:none!important;
+  }
+  body #page-home section.aq-audience article.card .card-body{
+    min-height:0!important;padding:9px 8px 10px!important;gap:6px!important;
+  }
+  body #page-home section.aq-audience article.card .card-body h3{
+    min-height:0!important;margin:0!important;padding:0!important;
+    display:block!important;line-height:1.35!important;
+  }
+  body #page-home section.aq-audience article.card .card-body p{
+    min-height:0!important;margin:0!important;padding:0!important;
+    line-height:1.5!important;
+  }
+  body #page-home section.aq-audience article.card .card-body a.btn{
+    margin:4px 0 0!important;height:auto!important;min-height:36px!important;
+    padding:6px 3px!important;
+  }
+}
+</style>
 </head>
 <body>
 <a class="skip" data-i18n="skip" href="#main">تجاوز إلى المحتوى</a>
