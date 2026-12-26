@@ -2345,16 +2345,7 @@ body #aqFloatingSearch[hidden]{display:none!important}
 #page-articles #allArticles .aq-library-actions .aq-bookmark-btn[aria-pressed=true]{background:#efe2c9!important;color:#8c652d!important}
 #page-articles #allArticles .aq-library-actions .aq-bookmark-btn[aria-pressed=true]::before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4h12v17l-6-4-6 4z' fill='black' stroke='black' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E")}
 #page-articles #allArticles .aq-library-actions :is(.aq-library-read-toggle,.aq-bookmark-btn):focus-visible{outline:2px solid #a87d45!important;outline-offset:3px}
-</style><style id="aq-author-credentials-style">.aq-author-credentials{display:block;color:#54636a;font-size:.81rem;line-height:1.55;overflow-wrap:anywhere;unicode-bidi:plaintext}.aq-row-author .aq-author-credentials{font-weight:400;font-size:.75rem;margin-top:3px}#page-admin .aq-author-credentials{color:inherit}.aq-library-author+.aq-author-credentials{font-weight:400}</style><style id="aq-back-navigation-style">
-#aqBackBar[hidden]{display:none!important}
-#aqBackBar{position:sticky;top:var(--aq-back-header-height,0px);z-index:90;background:#f8f5ee;border-bottom:1px solid #e6d7bd;padding:2px max(16px,calc((100vw - 1200px)/2));}
-#aqBackButton{display:inline-flex!important;align-items:center;gap:8px;min-height:44px;background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 8px!important;color:#16394d!important;font:inherit;font-weight:650;font-size:.92rem;cursor:pointer;width:auto!important}
-#aqBackButton svg{width:20px;height:20px;color:#a87938;flex:none}
-[dir=rtl] #aqBackButton svg{transform:scaleX(-1)}
-#aqBackButton:focus-visible{outline:2px solid #a87d45;outline-offset:2px}
-#allArticles [data-archive-article]{scroll-margin-top:calc(var(--aq-back-header-height,100px) + 60px)}
-</style>
-</head>
+</style><style id="aq-author-credentials-style">.aq-author-credentials{display:block;color:#54636a;font-size:.81rem;line-height:1.55;overflow-wrap:anywhere;unicode-bidi:plaintext}.aq-row-author .aq-author-credentials{font-weight:400;font-size:.75rem;margin-top:3px}#page-admin .aq-author-credentials{color:inherit}.aq-library-author+.aq-author-credentials{font-weight:400}</style></head>
 <body>
 <a class="skip" data-i18n="skip" href="#main">تجاوز إلى المحتوى</a>
 <div class="top"><div class="wrap"><span data-i18n="topNote">مرجع مبسّط لشرح القوانين الهولندية</span><span>AR · NL · TR · EN</span></div></div>
@@ -2421,7 +2412,6 @@ body #aqFloatingSearch[hidden]{display:none!important}
 </div>
 </dialog>
 <main id="main" tabindex="-1">
-<div id="aqBackBar" hidden><button type="button" id="aqBackButton"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span id="aqBackLabel">رجوع</span></button></div>
 <section class="page active" id="page-home">
 <section class="aq-hero">
 <div class="wrap aq-hero-grid">
@@ -2968,8 +2958,6 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
   function volunteerErrorMessage(error){const message=String(error?.message||error||'');if(/رمز العضوية|كلمة المرور|بيانات الدخول|غير نشط|غير مفعّل|غير فعّال|credentials|invalid login/i.test(message))return t('invalidCredentials');if(/انتهت جلسة|انتهاء الجلسة|session expired/i.test(message))return t('sessionExpired');if(/[\u0600-\u06FF]/.test(message))return t('genericVolunteerError');return message||t('genericVolunteerError');}
   function safeHttpUrl(value){if(!value)return '';try{const url=new URL(value);return url.protocol==='https:'?url.href:null;}catch{return null;}}
   // Internal back navigation: each route and expanded article is a real history entry.
-  const aqBackBar=document.getElementById('aqBackBar'),aqBackButton=document.getElementById('aqBackButton');
-  const aqBackLabels={ar:'رجوع',nl:'Terug',en:'Back',tr:'Geri'};
   const aqNavigationViews=new Map();
   let aqDisplayedRoute='',aqNavigationSequence=0;
   const aqNavigationSession=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
@@ -2985,10 +2973,6 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
     if(!view||!Object.hasOwn(view.filters,'category'))return false;
     for(const key of ['category','branch','subject']){articleFilters[key].value=view.filters[key];syncLegalOptions(articleFilters);}
     articleFilters.search.value=view.filters.search;return true;
-  }
-  function aqUpdateBack(){
-    aqBackBar.hidden=aqDisplayedRoute==='#home';
-    document.getElementById('aqBackLabel').textContent=aqBackLabels[currentLang]||aqBackLabels.ar;
   }
   function aqWriteRoute(route,previous,replace=false){
     const nav={route,previous,id:aqNavigationSession+'-'+(++aqNavigationSequence)};
@@ -3011,13 +2995,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
     showPage('home',false);
     window.dispatchEvent(new HashChangeEvent('hashchange',{oldURL:old,newURL:location.href}));
   }
-  aqBackButton.addEventListener('click',()=>aqBack());
   document.querySelector('a.skip')?.addEventListener('click',event=>{event.preventDefault();document.getElementById('main').focus();});
-  const aqHeader=document.querySelector('header.aq-reference-header');
-  if(aqHeader){
-    const measure=()=>document.documentElement.style.setProperty('--aq-back-header-height',aqHeader.getBoundingClientRect().height+'px');
-    measure();if(window.ResizeObserver)new ResizeObserver(measure).observe(aqHeader);
-  }
   // Save the prior scroll/filter state even for normal hash anchors.
   document.addEventListener('click',event=>{const a=event.target.closest('a[href]');if(a){const url=new URL(a.href,location.href);if(url.origin===location.origin&&url.pathname===location.pathname&&url.hash)aqRememberView();}},true);
   function showPage(pageId,updateHash=true,articleId=null,keepFilters=false){
@@ -3039,7 +3017,6 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
       if(link.dataset.page===pageId)link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     });
-    aqUpdateBack();
     if(changed)window.scrollTo({top:0,behavior:'instant'});
     renderArticles();
     if(push)window.dispatchEvent(new HashChangeEvent('hashchange',{oldURL:old,newURL:location.href}));
@@ -3706,7 +3683,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
 
   document.querySelectorAll('[data-page]').forEach(element=>element.addEventListener('click',event=>{const page=element.dataset.page;if(!page)return;event.preventDefault();showPage(page);}));
   window.addEventListener('hashchange',showPageFromHash);window.addEventListener('popstate',showPageFromHash);
-  function applyTranslations(){aqUpdateBack();document.documentElement.lang=currentLang;document.documentElement.dir=currentLang==='ar'?'rtl':'ltr';document.body.dir=currentLang==='ar'?'rtl':'ltr';document.title=t('brand');document.getElementById('langSelect').setAttribute('aria-label',t('language'));document.querySelectorAll('[data-i18n]').forEach(element=>{const key=element.dataset.i18n;const value=translations[currentLang]?.[key];if(value!==undefined){if(element.tagName==='INPUT'||element.tagName==='TEXTAREA'){if(element.hasAttribute('placeholder'))element.placeholder=value;}else element.textContent=value;}});document.querySelectorAll('[data-status-key]').forEach(element=>{element.textContent=t(element.dataset.statusKey)+element.dataset.statusSuffix;});if(window.aqApplyExtraTranslations)window.aqApplyExtraTranslations(currentLang);updateLatestUi();renderArticles();renderVolunteerArticles();if(isAdmin)refreshVolunteers();}
+  function applyTranslations(){document.documentElement.lang=currentLang;document.documentElement.dir=currentLang==='ar'?'rtl':'ltr';document.body.dir=currentLang==='ar'?'rtl':'ltr';document.title=t('brand');document.getElementById('langSelect').setAttribute('aria-label',t('language'));document.querySelectorAll('[data-i18n]').forEach(element=>{const key=element.dataset.i18n;const value=translations[currentLang]?.[key];if(value!==undefined){if(element.tagName==='INPUT'||element.tagName==='TEXTAREA'){if(element.hasAttribute('placeholder'))element.placeholder=value;}else element.textContent=value;}});document.querySelectorAll('[data-status-key]').forEach(element=>{element.textContent=t(element.dataset.statusKey)+element.dataset.statusSuffix;});if(window.aqApplyExtraTranslations)window.aqApplyExtraTranslations(currentLang);updateLatestUi();renderArticles();renderVolunteerArticles();if(isAdmin)refreshVolunteers();}
   document.getElementById('langSelect').addEventListener('change',event=>{currentLang=translations[event.target.value]?event.target.value:'ar';syncArticleFilters();applyTranslations();});
 
   // Article submission is restricted to authenticated, active volunteers via volunteer-auth.
