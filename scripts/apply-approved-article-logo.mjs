@@ -17,7 +17,7 @@ const files=(await readdir('seo-preview-output/articles')).filter(n=>/^[1-9][0-9
 for(const file of files){
  const path='seo-preview-output/articles/'+file;
  let html=await readFile(path,'utf8');
- const old=/<img class="brand-logo" src="\/logo\.png" alt="منصة القانون AL-QANON">/;
+ const old=/<img class="brand-logo" src="\/logo\.png" alt="منصة القانون AL-QANUN">/;
  if(!old.test(html))throw Error('Expected article logo reference not found: '+file);
  html=html.replace(old,'<img class="brand-logo" src="'+logo+'" alt="شعار القانون AQ">');
  await writeFile(path,html);
