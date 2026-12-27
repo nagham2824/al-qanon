@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script src="/aq-article-format.js?v=1"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,follow">
 <meta name="description" content="مقالات قانونية توعوية من منصة القانون AQ.">
@@ -17,7 +17,7 @@ main{max-width:940px;margin:32px auto;padding:0 18px}article{background:#fffdf8;
 #content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2.15}#status{color:#526274}footer{text-align:center;padding:25px;color:#526274;font-size:13px}
 </style></head>
 <body><header><strong>AQ | القانون</strong><a href="/">العودة إلى المنصة ←</a></header>
-<main><article><div class="kicker">AL-QANON AQ · LEGAL ARTICLE</div><h1 id="title">المقال القانوني</h1><p id="status" role="status">جارٍ تحميل المقال…</p><div id="content"></div></article></main>
+<main><article><div class="kicker">AL-QANUN AQ · LEGAL ARTICLE</div><h1 id="title">المقال القانوني</h1><p id="status" role="status">جارٍ تحميل المقال…</p><div id="content"></div></article></main>
 <footer>معلومات قانونية عامة للتوعية، وليست استشارة قانونية فردية.</footer>
 <script>
 (async()=>{
@@ -34,10 +34,10 @@ const data=await response.json(),article=data[0];
 if(!article){status.textContent='هذا المقال غير متاح للنشر.';return;}
 title.textContent=article.title||'مقال قانوني';
 document.title=title.textContent+' | منصة القانون AQ';
-const summary=String(article.content||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,155);
+const summary=AQArticleFormat.text(article.content).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,155);
 document.querySelector('meta[name="description"]').setAttribute('content',summary||'مقال قانوني من منصة القانون AQ');
 const canonical=document.createElement('link');canonical.rel='canonical';canonical.href=location.origin+'/article.html?id='+encodeURIComponent(article.id);document.head.appendChild(canonical);
-content.textContent=String(article.content||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+AQArticleFormat.paint(content,article.content);
 if(article.language&&['ar','nl','en','tr'].includes(article.language)){document.documentElement.lang=article.language;document.documentElement.dir=article.language==='ar'?'rtl':'ltr';}
 status.textContent=article.author_name?'بقلم: '+article.author_name:'';
 }catch(e){status.textContent='تعذّر تحميل المقال حالياً. يرجى المحاولة لاحقاً.';}

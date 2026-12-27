@@ -6,7 +6,8 @@ await page.goto(pathToFileURL(process.env.AQ_PREVIEW_PATH||'/tmp/aq-credentials-
 await page.locator('#demoVolunteer').click();await page.locator('#volunteerWorkspace:not(.hidden) .aq-workspace-shell').waitFor();
 await page.locator('#volunteerWorkspace [data-nav=editor]').click();
 await page.locator('#volunteerArticleTitle').fill('Synthetic credential test');
-await page.locator('#volunteerArticleBody').fill('Synthetic article only.');
+await page.locator('#volunteerArticleForm .aq-rich-editor').fill('Synthetic article only.');
+await page.locator('#volunteerArticleForm .aq-editor-group').first().locator('summary').click();
 await page.locator('#volunteerArticleCredentials').fill('Studies only <b> not degree');
 await page.waitForTimeout(700);
 await page.locator('#volunteerArticleForm button[type=submit]').click();

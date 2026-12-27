@@ -59,6 +59,22 @@ async function identify(token: string) {
   const { data, error } = await client.auth.getUser(token);
   return error ? null : data.user;
 }
+// A rich article is data, never raw HTML. Reject unsupported nodes and unsafe links
+// server-side as well as in the editor. Legacy text continues to be stored as text.
+function validRichContent(value: string): boolean {
+  const prefix="AQ-RICH-V1\n";
+  if(!value.startsWith(prefix))return true;
+  const tags=new Set(["p","div","h2","h3","strong","em","u","ul","ol","li","blockquote","a","br","img"]);
+  const safeUrl=(v:unknown,img=false)=>{if(typeof v!=="string"||!/^https:\/\//i.test(v))return false;try{const u=new URL(v);return u.protocol==="https:"&&!u.username&&!u.password&&(!img||(u.hostname==="aq-law.nl"&&!u.port))}catch{return false}};
+  const walk=(nodes:unknown,depth=0):boolean=>Array.isArray(nodes)&&depth<=16&&nodes.every(n=>{
+    if(typeof n==="string")return true;
+    if(!n||typeof n!=="object"||!tags.has(n.t))return false;
+    if(n.t==="br")return Object.keys(n).every(k=>k==="t");
+    if(n.t==="img")return safeUrl(n.src,true)&&typeof n.alt==="string"&&!!n.alt.trim()&&n.alt.length<=200&&Object.keys(n).every(k=>["t","src","alt"].includes(k));
+    return (n.t!=="a"||safeUrl(n.href))&&Object.keys(n).every(k=>["t","c",...(n.t==="a"?["href"]:[])].includes(k))&&walk(n.c,depth+1);
+  });
+  try {return value.length<=30000&&walk(JSON.parse(value.slice(prefix.length)))}catch{return false}
+}
 async function volunteerFor(userId: string) {
   const { data, error } = await admin.from("volunteers").select("*").eq("auth_user_id", userId).maybeSingle();
   if (error) throw error;
@@ -161,34 +177,49 @@ Deno.serve(async (req: Request) => {
       if (volunteer.session_expires_at && new Date(volunteer.session_expires_at).getTime() <= Date.now()) {
         return json({ error: "انتهت الجلسة. سجّل الدخول مجدداً." }, 401, origin);
       }
+      const langs = ["ar", "nl", "en", "tr"];
+      // Existing identity and author attribution stay in their legacy fields. The
+      // additive migration backfills versions once; changing preferences never moves text.
+      const localizedProfile = (row: Record<string, unknown>, language: string) => {
+        if (!(`profile_name_${language}` in row)) throw Error("Localized profiles migration required.");
+        return {
+          display_name: row[`profile_name_${language}`] ?? "",
+          bio: row[`profile_bio_${language}`] ?? "",
+          preferred_language: row.preferred_language ?? "ar",
+          avatar_path: row.avatar_path ?? null,
+          profile_language: language,
+        };
+      };
+      // Older clients can still read and update the legacy profile. The updated client
+      // always supplies an explicit profileLanguage; it never overwrites other versions.
+      const language = body.profileLanguage === undefined ? null : String(body.profileLanguage);
+      if (language !== null && !langs.includes(language)) return json({error:"Invalid profile language."},400,origin);
       if (action === "get_profile") {
-        return json({ profile: {
-          display_name: volunteer.display_name ?? "",
-          bio: volunteer.bio ?? "",
-          preferred_language: volunteer.preferred_language ?? "ar",
-          avatar_path: volunteer.avatar_path ?? null,
+        return json({ profile: language ? localizedProfile(volunteer, language) : {
+          display_name: volunteer.display_name ?? "", bio: volunteer.bio ?? "",
+          preferred_language: volunteer.preferred_language ?? "ar", avatar_path: volunteer.avatar_path ?? null,
         } }, 200, origin);
       }
-      const displayName = String(body.displayName ?? "").trim();
-      const bio = String(body.bio ?? "").trim();
-      const preferredLanguage = String(body.preferredLanguage ?? "ar");
+      if (typeof body.displayName !== "string" || typeof body.bio !== "string") return json({error:"Invalid profile fields."},400,origin);
+      const displayName = body.displayName.trim();
+      const bio = body.bio.trim();
+      const preferredLanguage = String(body.preferredLanguage ?? volunteer.preferred_language ?? "ar");
       const avatarPath = body.avatarPath === undefined ? volunteer.avatar_path : String(body.avatarPath);
-      if (!displayName || displayName.length > 100 || bio.length > 1000 ||
-          !["ar", "nl", "tr", "en"].includes(preferredLanguage)) {
+      if ((!language && !displayName) || displayName.length > 100 || bio.length > 1000 || !langs.includes(preferredLanguage)) {
         return json({ error: "تحقق من الاسم والنبذة واللغة." }, 400, origin);
       }
       if (avatarPath && !new RegExp("^" + user.id.replaceAll("-", "\\-") + "/avatar\\.(png|jpg|webp)$").test(avatarPath)) {
         return json({ error: "مسار الصورة غير صالح." }, 400, origin);
       }
+      const localizedFields = language ? { [`profile_name_${language}`]: displayName, [`profile_bio_${language}`]: bio } : {display_name:displayName,bio};
       const { data, error } = await admin.from("volunteers").update({
-        display_name: displayName,
-        bio,
-        preferred_language: preferredLanguage,
-        avatar_path: avatarPath,
+        ...localizedFields, preferred_language: preferredLanguage, avatar_path: avatarPath,
         profile_updated_at: new Date().toISOString(),
-      }).eq("auth_user_id", user.id).select("display_name,bio,preferred_language,avatar_path").single();
+      }).eq("auth_user_id", user.id).eq("status","active").select("*").single();
       if (error) throw error;
-      return json({ profile: data }, 200, origin);
+      return json({ profile: language ? localizedProfile(data,language) : {
+        display_name:data.display_name,bio:data.bio,preferred_language:data.preferred_language,avatar_path:data.avatar_path,
+      } }, 200, origin);
     }
 
     if (action === "create_volunteer" || action === "set_volunteer_status" || action === "list_volunteers" || action === "reset_volunteer_password" || action === "reset_volunteer_code" || action === "delete_volunteer") {
@@ -203,6 +234,7 @@ Deno.serve(async (req: Request) => {
           member_code_hash: await sha256(code),
           member_code_hint: code.slice(-4),
           display_name: name,
+          profile_name_ar: name.length <= 100 ? name : "",
           status: "invited",
           created_by: ADMIN_ID,
         }).select("id,display_name,status,created_at,member_code_hint").single();
@@ -386,7 +418,7 @@ Deno.serve(async (req: Request) => {
       const language = String(body.language ?? "ar");
       const sourceUrl = String(body.source_url ?? "").trim();
       const allowedCategories = ["public-law","private-law","student","refugee","resident","general","undocumented"];
-      if (!title || title.length > 180 || !content.trim() || content.length > 30000 || subtitle.length > 180 || (sourceUrl && !validUrl(sourceUrl)) || !allowedCategories.includes(category) || !["ar","nl","tr","en"].includes(language) || sourceUrl.length > 1000) {
+      if (!title || title.length > 180 || !content.trim() || content.length > 30000 || !validRichContent(content) || subtitle.length > 180 || (sourceUrl && !validUrl(sourceUrl)) || !allowedCategories.includes(category) || !["ar","nl","tr","en"].includes(language) || sourceUrl.length > 1000) {
         return json({ error: "راجع بيانات المقال؛ هناك حقل ناقص أو يتجاوز الحد المسموح." }, 400, origin);
       }
       const fields = { title, subtitle, content, category, language, ...(Object.hasOwn(body,"author_credentials")?{author_credentials:credentials||null}:{}), source_url: sourceUrl || null,

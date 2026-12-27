@@ -1,6 +1,7 @@
 // Preview-only generator. Run locally with SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.
 // Writes to seo-preview-output/ only; does not modify production files.
 import { mkdir, writeFile, rm } from 'node:fs/promises';
+import format from '../aq-article-format.js';
 const base = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_PUBLISHABLE_KEY;
 if (!base || !key || !/^https:\/\//.test(base)) throw Error('Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY');
@@ -68,8 +69,8 @@ for (const a of rows) {
   const lang = langs.has(a.language) ? a.language : 'ar';
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
   const title = plain(a.title) || 'مقال قانوني';
-  const body = plain(a.content);
-  const formattedBody = renderArticle(a.content);
+  const body = plain(format.text(a.content));
+  let formattedBody;try{formattedBody=format.decode(a.content)?format.render(a.content):renderArticle(a.content)}catch{formattedBody=renderArticle(a.content)}
   if (!body || !plain(a.title)) throw Error('Published article missing title/content: '+a.id);
   const path = '/articles/'+a.id+'.html';
   const canonical = 'https://aq-law.nl'+path;
@@ -84,14 +85,14 @@ for (const a of rows) {
   const schema = {'@context':'https://schema.org','@graph':[
     {'@type':'Article','@id':canonical+'#article',headline:title,description,inLanguage:lang,mainEntityOfPage:canonical,
       ...(author ? {author:{'@type':'Person',name:author}} : {}),
-      publisher:{'@type':'Organization',name:'AL-QANON AQ',url:'https://aq-law.nl/'},
+      publisher:{'@type':'Organization',name:'AL-QANUN AQ',url:'https://aq-law.nl/'},
       ...(created ? {dateCreated:created} : {}),...(updated && (!created || updated>=created) ? {dateModified:updated} : {})},
     {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:labels[0],item:'https://aq-law.nl/'},{'@type':'ListItem',position:2,name:title,item:canonical}]}
   ]};
   const jsonLd = JSON.stringify(schema).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
   const html = `<!doctype html><html lang="${lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title>${escape(title)} | منصة القانون AQ</title><meta name="description" content="${escape(body.slice(0,155))}"><link rel="canonical" href="${canonical}"><meta property="og:type" content="article"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><script type="application/ld+json">${jsonLd}</script><style>
 :root{--navy:#0b2033;--navy2:#102d43;--gold:#c89a50;--ivory:#f8f4e9;--ink:#193346}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#fffaf0 0%,#f5f0e3 62%,#efe8d9 100%);color:var(--ink);font:clamp(16px,1.3vw,18px)/1.95 system-ui,Tahoma,Arial,sans-serif}
+*{box-sizing:border-box}article img{max-width:100%;height:auto}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#fffaf0 0%,#f5f0e3 62%,#efe8d9 100%);color:var(--ink);font:clamp(16px,1.3vw,18px)/1.95 system-ui,Tahoma,Arial,sans-serif}
 a{color:inherit}header{position:relative;background:linear-gradient(115deg,#091d2f 0%,#133750 65%,#091d2f 100%);border-bottom:2px solid var(--gold);box-shadow:0 8px 24px #0719271f}
 .nav{max-width:1100px;margin:auto;min-height:82px;padding:15px clamp(20px,4vw,44px);display:flex;align-items:center;justify-content:space-between;gap:20px}
 .brand{display:flex;align-items:center;gap:13px;text-decoration:none;color:var(--ivory);font-weight:700;letter-spacing:.01em}
@@ -111,7 +112,7 @@ section p{margin:0 0 1.45em}section h2,section h3,section h4,section h5,section 
 .article-series{background:#fffaf0;border:1px solid #d5bc8d;border-radius:12px;padding:14px 16px;margin-top:24px;overflow-wrap:anywhere;font-size:16px}.article-series summary{cursor:pointer;font-weight:650}.series-links{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.series-links a{flex:1 1 200px}.article-series ol{padding-inline-start:1.75rem}.article-series a{text-decoration:underline;text-underline-offset:3px;color:#174b66}.article-series [aria-current=page]{font-weight:750}
 footer{max-width:1010px;margin:0 auto 35px;padding:0 25px;text-align:center;color:#7b725f;font-size:12px}
 @media(max-width:600px){.nav{min-height:72px;padding:13px 18px}.brand-logo{width:150px}.brandname{font-size:14px}.brandname small{font-size:9px}.back{font-size:11px;padding:6px 10px}.intro{padding:35px 18px 26px}.intro h1{font-size:clamp(27px,7vw,37px)}main{padding:0 13px;margin-bottom:38px}article{padding:30px 25px;border-radius:19px}article:before{inset:7px}section{font-size:17px;line-height:2}section h2,section h3,section h4{font-size:20px}}
-</style></head><body><header><nav class="nav"><a class="brand" href="/" aria-label="Al-Qanon"><img class="brand-logo" src="/logo.png" alt="منصة القانون AL-QANON"></a><a class="back" href="/">الصفحة الرئيسية</a></nav></header><div class="intro"><p class="eyebrow">AL-QANON · LEGAL ARTICLES</p><h1>${escape(title)}</h1><div class="rule" aria-hidden="true"></div></div><main><article><p class="meta">${escape(author || "منصة القانون AQ")}${credentials ? `<span class="author-credentials" dir="auto">${escape(credentials)}</span>` : ""}${created ? ` · ${labels[1]}: <time datetime="${created}">${escape(date(created))}</time>` : ""}${updated && updated>=created ? ` · ${labels[2]}: <time datetime="${updated}">${escape(date(updated,true))}</time>` : ""}</p><section>${formattedBody}</section>${articleSeries(a,lang)}</article></main><footer>منصة القانون AQ · معلومات قانونية للتوعية والمعرفة</footer></body></html>`;
+</style></head><body><header><nav class="nav"><a class="brand" href="/" aria-label="Al-Qanun"><img class="brand-logo" src="/logo.png" alt="منصة القانون AL-QANUN"></a><a class="back" href="/">الصفحة الرئيسية</a></nav></header><div class="intro"><p class="eyebrow">AL-QANUN · LEGAL ARTICLES</p><h1>${escape(title)}</h1><div class="rule" aria-hidden="true"></div></div><main><article><p class="meta">${escape(author || "منصة القانون AQ")}${credentials ? `<span class="author-credentials" dir="auto">${escape(credentials)}</span>` : ""}${created ? ` · ${labels[1]}: <time datetime="${created}">${escape(date(created))}</time>` : ""}${updated && updated>=created ? ` · ${labels[2]}: <time datetime="${updated}">${escape(date(updated,true))}</time>` : ""}</p><section>${formattedBody}</section>${articleSeries(a,lang)}</article></main><footer>منصة القانون AQ · معلومات قانونية للتوعية والمعرفة</footer></body></html>`;
   await writeFile(out+path,html,'utf8');
   urls.push(canonical);
   links.push({url:canonical,title,description,lang,updated:updated||created});

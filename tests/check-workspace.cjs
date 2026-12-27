@@ -14,7 +14,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
    await page.locator('#adminWorkspace [data-pane='+key+']').waitFor();await page.screenshot({path:'/mnt/data/aq-workspace-preview/admin-'+key+'.png'});
  }
  await page.locator('#adminWorkspace .aq-workspace-link').nth(1).click();
- await page.locator('#articleTitle').fill('عنوان تجريبي');await page.locator('#articleBody').fill('نص تجريبي\n\nدون تغيير.');await page.locator('#articleSources').fill('https://example.invalid/a\nhttps://example.invalid/b');await page.waitForTimeout(800);
+ await page.locator('#articleTitle').fill('عنوان تجريبي');await page.locator('#articleForm .aq-rich-editor').fill('نص تجريبي\n\nدون تغيير.');await page.locator('#articleSources').fill('https://example.invalid/a\nhttps://example.invalid/b');await page.waitForTimeout(800);
  console.log('draft',await page.locator('#adminWorkspace .aq-draft-status').innerText());
  await page.locator('#adminWorkspace .aq-editor-tools').count();
  await page.locator('#adminWorkspace [data-aq-workspace-label="16"]').click();await page.locator('dialog[open]').waitFor();assert.equal(await page.locator('dialog[open] .aq-preview-copy a').count(),2);await page.locator('dialog[open] [data-aq-workspace-label="19"]').click();
@@ -23,9 +23,9 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
  await page.locator('#demoVolunteer').click();await page.locator('#volunteerWorkspace:not(.hidden) .aq-workspace-shell').waitFor();await page.waitForTimeout(400);
  await page.screenshot({path:'/mnt/data/aq-workspace-preview/volunteer-desktop.png'});
  await page.locator('#volunteerWorkspace .aq-workspace-link').nth(1).click();await page.screenshot({path:'/mnt/data/aq-workspace-preview/volunteer-editor.png'});
- await page.locator('#volunteerArticleTitle').fill('مسودة متطوع تجريبية');await page.locator('#volunteerArticleBody').fill('نص لا يرسل تلقائيا');await page.waitForTimeout(700);assert.match(await page.locator('#volunteerWorkspace .aq-draft-status').innerText(),/حُفظت/);
+ await page.locator('#volunteerArticleTitle').fill('مسودة متطوع تجريبية');await page.locator('#volunteerArticleForm .aq-rich-editor').fill('نص لا يرسل تلقائيا');await page.waitForTimeout(700);assert.match(await page.locator('#volunteerWorkspace .aq-draft-status').innerText(),/حُفظت/);
  await page.locator('#volunteerArticleForm button[type=submit]').click();await page.waitForTimeout(400);assert.equal(await page.evaluate(()=>AQDemo.log.filter(a=>a==='submit_article').length),1);
- await page.locator('#volunteerWorkspace .aq-status-tabs button').nth(4).click();await page.locator('#volunteerArticlesList button').first().click();assert.equal(await page.locator('#volunteerEditId').inputValue(),'903');await page.locator('#volunteerArticleBody').fill('تصحيح تجريبي');await page.locator('#volunteerArticleForm button[type=submit]').click();await page.waitForTimeout(500);assert.equal(await page.evaluate(()=>AQDemo.log.filter(a=>a==='resubmit_article').length),1);
+ await page.locator('#volunteerWorkspace .aq-status-tabs button').nth(4).click();await page.locator('#volunteerArticlesList button').first().click();assert.equal(await page.locator('#volunteerEditId').inputValue(),'903');await page.locator('#volunteerArticleForm .aq-rich-editor').fill('تصحيح تجريبي');await page.locator('#volunteerArticleForm button[type=submit]').click();await page.waitForTimeout(500);assert.equal(await page.evaluate(()=>AQDemo.log.filter(a=>a==='resubmit_article').length),1);
  await page.locator('#volunteerWorkspace .aq-workspace-link').nth(2).click();await page.screenshot({path:'/mnt/data/aq-workspace-preview/volunteer-profile.png'});
  for(const width of [390,768,1024]){
    await page.setViewportSize({width,height:844});for(const lang of ['ar','nl','tr','en']){

@@ -1,0 +1,16 @@
+/* AQ rich content v1: stored as typed JSON, never interpreted as arbitrary HTML. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AQArticleFormat=api;})(typeof globalThis==='undefined'?this:globalThis,function(){
+ 'use strict';const prefix='AQ-RICH-V1\n',tags=new Set(['p','div','h2','h3','strong','em','u','ul','ol','li','blockquote','a','br','img']);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function url(s,image=false){try{if(!String(s||'').trim())return '';const u=new URL(s,'https://aq-law.nl');if(u.protocol!=='https:'||u.username||u.password||(!image&&!/^https:\/\//i.test(String(s)))||(image&&(u.hostname!=='aq-law.nl'||u.port)))return '';return u.href}catch{return ''}}
+ function normalize(nodes,depth=0){if(!Array.isArray(nodes)||depth>16)throw Error('Invalid content');return nodes.map(n=>{if(typeof n==='string')return n;if(!n||typeof n!=='object'||!tags.has(n.t))throw Error('Invalid content');if(n.t==='br')return {t:'br'};if(n.t==='img'){const src=url(n.src,true);if(!src||!String(n.alt||'').trim())throw Error('Invalid image');return {t:'img',src,alt:String(n.alt).slice(0,200)}}const c=normalize(n.c,depth+1);if(n.t==='a'){const href=url(n.href);if(!href)throw Error('Invalid link');return {t:'a',href,c}}return {t:n.t,c}})}
+ function decode(value){if(!String(value).startsWith(prefix))return null;if(String(value).length>30000)throw Error('Article too long');return normalize(JSON.parse(String(value).slice(prefix.length)))}
+ function encode(nodes){const v=prefix+JSON.stringify(normalize(nodes));if(v.length>30000)throw Error('Article too long');return v;}
+ const html=n=>typeof n==='string'?esc(n):n.t==='br'?'<br>':n.t==='img'?'<img src="'+esc(n.src)+'" alt="'+esc(n.alt)+'" loading="lazy" referrerpolicy="no-referrer">':n.t==='a'?'<a href="'+esc(n.href)+'" target="_blank" rel="noopener noreferrer">'+n.c.map(html).join('')+'</a>':'<'+n.t+'>'+n.c.map(html).join('')+'</'+n.t+'>';
+ const plain=n=>typeof n==='string'?n:n.t==='img'?n.alt:n.t==='br'?'\n':n.c.map(plain).join('')+(['p','div','h2','h3','li','blockquote'].includes(n.t)?'\n':'');
+ function render(value){const nodes=decode(value);return nodes?nodes.map(html).join(''):esc(value).replace(/\r\n?/g,'\n').replace(/\n/g,'<br>');}
+ function text(value){try{const nodes=decode(value);return nodes?nodes.map(plain).join(''):String(value??'')}catch{return String(value??'')}}
+ function paint(element,value){try{element.innerHTML=render(value)}catch{element.textContent=String(value??'');}return element;}
+ function fromDom(element){const walk=n=>{if(n.nodeType===3)return [n.nodeValue];if(n.nodeType!==1)return [];const t=({b:'strong',i:'em'}[n.localName]||n.localName);if(['script','style','iframe','object','embed','svg','math'].includes(t))return [];const c=[...n.childNodes].flatMap(walk);if(!tags.has(t))return c;if(t==='br')return [{t}];if(t==='img'){const src=url(n.getAttribute('src'),true),alt=n.getAttribute('alt')||'';return src&&alt.trim()?[{t,src,alt}]:[alt]};if(t==='a'){const href=url(n.getAttribute('href'));return href?[{t,href,c}]:c}return [{t,c}]};return [...element.childNodes].flatMap(walk)}
+ return {prefix,encode,decode,render,text,paint,fromDom,url};
+});
