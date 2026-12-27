@@ -39,7 +39,7 @@ function createSpace(role,workspace,labels,identity,logout){
  function open(key){
   if(!panes[key])return;if(role==='volunteer'&&current==='editor'&&key!=='editor'&&state.volunteer.dirty&&!save('volunteer'))return;current=key;if(role==='volunteer')workspace.dataset.studioOpen=String(key==='editor');Object.entries(panes).forEach(([k,p])=>{p.hidden=k!==key;buttons[k].setAttribute('aria-current',k===key?'page':'false')});label(heading,labels[key]);nav.classList.remove('is-open');menu.setAttribute('aria-expanded','false');top.dataset.pane=key;if(key==='list')renderDrafts(role);if(role==='admin'&&key==='glossary')document.dispatchEvent(new Event('aq:glossary-open'));
  }
- for(const [key,i] of Object.entries(labels)){let p=node('section','aq-workspace-pane');p.dataset.pane=key;content.append(p);panes[key]=p;let b=button(i,()=>open(key),'aq-workspace-link');b.dataset.nav=key;links.append(b);buttons[key]=b}
+ for(const [key,i] of Object.entries(labels)){let p=node('section','aq-workspace-pane');p.dataset.pane=key;content.append(p);panes[key]=p;let b=button(i,()=>{if(role==='volunteer'&&key==='editor'&&current!=='editor')fresh(role);else open(key)},'aq-workspace-link');b.dataset.nav=key;links.append(b);buttons[key]=b}
  if(logout)nav.append(logout);
  const s={role,workspace,panes,open,top,heading,refresh(){const info=identity();name.textContent=info[0];sub.textContent=info[1];},get current(){return current}};
  spaces[role]=s;s.refresh();open(current);
@@ -54,7 +54,7 @@ const oldColumns=admin.querySelector('.two-col');if(oldColumns&&!oldColumns.chil
 const vForm=$('volunteerArticleForm'),vWrap=node('div','panel'),vHeading=vForm.previousElementSibling;
 vWrap.append(vForm);if(vHeading?.matches('h3'))vHeading.remove();
 const v=createSpace('volunteer',vol,{list:6,editor:7,profile:8},()=>[$('volunteerWelcomeName').textContent||tr(8),tr(11)],$('volunteerLogout').parentElement);
-const vArticles=vol.querySelector('.aq-volunteer-articles');$('volunteerWelcome').hidden=true;mount('volunteer',v,'list',vArticles);mount('volunteer',v,'editor',vWrap);
+const listDescription=node('p','aq-document-description');v.panes.list.prepend(listDescription);const vArticles=vol.querySelector('.aq-volunteer-articles');$('volunteerWelcome').hidden=true;mount('volunteer',v,'list',vArticles);mount('volunteer',v,'editor',vWrap);
 const expiry=$('volunteerExpiry');v.panes.profile.append(expiry);
 function attachDynamic(){
  if(!admin.classList.contains('hidden')){
@@ -110,7 +110,27 @@ function save(role,force=false){const s=state[role];if(!s.active||!s.key)return 
 function restore(role,d){const s=state[role];if(!s.active)return;s.draftId=d.id;s.dirty=false;if(role==='admin'){const article=articles.find(a=>a.id===String(d.values.articleId));$('articleSeriesTitle').value=article?.seriesTitle||'';$('articleSeriesPosition').value=article?.seriesPosition??'';$('articleCredentials').value=article?.authorCredentials||'';}else{const article=volunteerArticles.rows.find(a=>String(a.id)===String(d.values.volunteerEditId));$('volunteerArticleCredentials').value=article?.author_credentials||'';}for(const [id,value] of Object.entries(d.values)){if(!$(id)||!editorFields[role].includes(id))continue;if($(id).type==='checkbox')$(id).checked=!!value;else $(id).value=value;if(id==='articleLegalArea'||id==='articleLegalBranch')syncLegalOptions(articleEditor,true);if(id==='volunteerLegalArea'||id==='volunteerLegalBranch')syncLegalOptions(vLegal,true)}spaces[role].open('editor');if(role==='volunteer')studioStatus('saved',d.at);else s.status.textContent=tr(15)+' · '+new Date(d.at).toLocaleString(document.documentElement.lang)}
 function clearPrivateForm(role){let s=state[role];if(!s)return;clearTimeout(s.timer);s.active=false;s.key=null;s.draftId=null;s.dirty=false;s.status.textContent='';if(role==='volunteer'){s.saveKind='ready';s.savedAt=null;}(role==='admin'?aForm:vForm).reset();if(role==='admin')$('articleId').value='';else $('volunteerEditId').value='';renderDrafts(role)}
 async function activateDrafts(role){const s=state[role];let client=role==='admin'?db:volunteerDb;const {data}=await client?.auth.getSession()||{};if(!data?.session?.user?.id||spaces[role].workspace.classList.contains('hidden'))return;s.key=prefix(role)+data.session.user.id;s.active=true;renderDrafts(role);const draft=read(role)[0];if(draft&&!hasText(role,snapshot(role))){restore(role,draft);spaces[role].open('list')}}
-function renderDrafts(role){const s=state[role];if(!s?.draftList)return;s.draftList.replaceChildren();let rows=s.active?read(role):[];if(!rows.length){s.draftList.append(label(node('p'),23));return}for(let d of rows){let row=node('div','aq-draft-row'),title=node('div');title.textContent=(d.values[role==='admin'?'articleTitle':'volunteerArticleTitle']||tr(13))+' · '+new Date(d.at).toLocaleDateString(document.documentElement.lang);row.append(title,button(24,()=>restore(role,d)));if(role==='volunteer'){row.append(button(34,()=>deleteLocalDraft(role,d),'btn danger small'));}s.draftList.append(row)}}
+const dashboardCopy={
+ ar:{draftNote:'مسودات محفوظة على هذا الجهاز فقط.',draftStatus:'مسودة محلية',description:'تابع مقالاتك من المسودة إلى النشر.',document:'مقال',view:'عرض المقال',delete:'حذف المسودة'},
+ nl:{draftNote:'Concepten zijn alleen op dit apparaat opgeslagen.',draftStatus:'Lokaal concept',description:'Volg je artikelen van concept tot publicatie.',document:'Artikel',view:'Artikel bekijken',delete:'Concept verwijderen'},
+ en:{draftNote:'Drafts are saved on this device only.',draftStatus:'Local draft',description:'Follow your articles from draft to publication.',document:'Article',view:'View article',delete:'Delete draft'},
+ tr:{draftNote:'Taslaklar yalnızca bu cihazda saklanır.',draftStatus:'Yerel taslak',description:'Makalelerinizi taslaktan yayına kadar takip edin.',document:'Makale',view:'Makaleyi göster',delete:'Taslağı sil'}
+};
+const dashCopy=()=>dashboardCopy[document.documentElement.lang]||dashboardCopy.ar;
+listDescription.textContent=dashCopy().description;
+const docIcon=()=>{const el=node('span','aq-doc-icon');el.setAttribute('aria-hidden','true');el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg>';return el};
+const actionMenu=()=>{const menu=node('details','aq-row-actions'),summary=node('summary'),body=node('div','aq-volunteer-actions');summary.textContent='⋯';summary.setAttribute('aria-label',tr(25));menu.append(summary,body);return{menu,body}};
+function renderDrafts(role){
+ const s=state[role];if(!s?.draftList)return;s.draftList.replaceChildren();let rows=s.active?read(role):[];
+ if(role==='volunteer'){const help=node('p','aq-local-drafts-note');help.textContent=dashCopy().draftNote;s.draftList.append(help)}
+ if(!rows.length){s.draftList.append(label(node('p','aq-list-empty'),23));return}
+ for(let d of rows){
+  if(role!=='volunteer'){let row=node('div','aq-draft-row'),title=node('div');title.textContent=(d.values.articleTitle||tr(13))+' · '+new Date(d.at).toLocaleDateString(document.documentElement.lang);row.append(title,button(24,()=>restore(role,d)));s.draftList.append(row);continue;}
+  const row=node('article','aq-draft-row aq-volunteer-document'),main=node('div','aq-document-main'),title=node('h4'),meta=node('div','aq-volunteer-meta'),badge=node('span','aq-review-status'),date=node('time'),actions=node('div','aq-document-actions');
+  title.dir='auto';title.textContent=d.values.volunteerArticleTitle||tr(13);badge.dataset.status='draft';badge.textContent=dashCopy().draftStatus;date.dateTime=d.at;date.textContent=new Intl.DateTimeFormat(document.documentElement.lang,{dateStyle:'medium'}).format(new Date(d.at));meta.append(badge,date);main.append(title,meta);
+  const resume=button(24,()=>restore(role,d),'btn secondary small aq-document-primary');const {menu,body}=actionMenu();body.append(button(34,()=>deleteLocalDraft(role,d),'btn danger small'));actions.append(resume,menu);row.append(docIcon(),main,actions);s.draftList.append(row);
+ }
+}
 function deleteLocalDraft(role,d){const s=state[role];if(!s.active||!s.key||!window.confirm(t('draftDeleteConfirm')))return;if(!storageWrite(role,read(role).filter(row=>row.id!==d.id))){window.alert(t('draftDeleteError'));return;}if(s.draftId===d.id){clearTimeout(s.timer);s.timer=null;s.draftId=null;s.dirty=false;vForm.reset();$('volunteerEditId').value='';syncLegalOptions(vLegal,true);studioStatus('ready');}renderDrafts(role);}
 function fresh(role){if(role==='volunteer'&&!save(role))return;else if(role!=='volunteer')save(role);const s=state[role];s.draftId=null;s.dirty=false;(role==='admin'?aForm:vForm).reset();if(role==='admin'){$('articleId').value='';setEditorClassification()}else{$('volunteerEditId').value='';syncLegalOptions(vLegal,true)}s.status.textContent='';if(role==='volunteer')studioStatus('ready');spaces[role].open('editor')}
 function preview(role){if(role==='volunteer'&&$('volunteerArticleBody').dataset.aqInvalid==='true'){studioStatus('invalid');vForm.querySelector('.aq-rich-editor').focus();return;}let d=node('dialog','aq-editor-preview'),bar=node('div','actions'),body=node('div','aq-preview-copy');let values=snapshot(role),p=role==='admin'?'article':'volunteerArticle';let title=node('h2');title.textContent=values[p+'Title'];let subtitle=node('p');subtitle.textContent=values[p+'Subtitle'];let by=node('p');by.textContent=role==='admin'?values.articleAuthor:$('volunteerWelcomeName').textContent;let text=node('div');text.className='aq-formatted-body';AQArticleFormat.paint(text,values[p+'Body']);body.dir=values[p+'Lang']==='ar'?'rtl':'ltr';body.lang=values[p+'Lang'];const credentials=node('p','aq-author-credentials');credentials.textContent=values[p+'Credentials']||'';body.append(title,subtitle,by);if(credentials.textContent)body.append(credentials);body.append(text);for(let link of [values[p+'Source'],...(values[p+'Sources']||'').split('\n')]){if(!link)continue;let url=safeHttpUrl(link.trim());if(url){let a=node('a');a.textContent=link;a.href=url;a.target='_blank';a.rel='noopener noreferrer';body.append(a)}}bar.append(button(17,()=>body.classList.add('mobile')),button(18,()=>body.classList.remove('mobile')),button(19,()=>d.close()));d.append(bar,body);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal()}
@@ -153,11 +173,11 @@ function installRichEditor(field,form,language){
 }
 for(const [role,s] of Object.entries(spaces)){
  let f=role==='admin'?aForm:vForm,st=state[role],actions=node('div','actions form-row full');st.status=node('div','aq-draft-status');st.status.setAttribute('aria-live','polite');actions.append(button(14,()=>save(role,true)),button(16,()=>preview(role)),st.status);f.insertBefore(actions,f.querySelector('button[type=submit]').closest('.form-row'));
- const newBtn=button(12,()=>fresh(role),'btn aq-workspace-primary');s.top.append(newBtn);
+ if(role==='admin'){const newBtn=button(12,()=>fresh(role),'btn aq-workspace-primary');s.top.append(newBtn);}
  let draftList=node('section','panel');st.draftList=draftList;draftList.hidden=true;s.panes.list.prepend(draftList);
  let tabs=node('div','aq-status-tabs'),filter=role==='admin'?$('aqAdminArticleStatus'):$('volunteerArticlesFilter'),orig=role==='admin'?manager:vArticles;
  for(const [value,i] of [['all',26],['draft',13],['pending_review',27],['published',28],['rejected',29],['withdrawn',40]]){let b=button(i,()=>{Array.from(tabs.children).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));let local=value==='draft';draftList.hidden=!local;orig.hidden=local;if(local)renderDrafts(role);else{filter.value=value;filter.dispatchEvent(new Event('change',{bubbles:true}))}},'');b.setAttribute('aria-pressed',String(value==='all'));tabs.append(b)}
- s.panes.list.prepend(tabs);
+ s.panes.list.prepend(tabs);if(role==='volunteer')tabs.before(listDescription);
  filter.addEventListener('change',()=>{if(!draftList.hidden)return;for(const [i,val] of ['all','draft','pending_review','published','rejected','withdrawn'].entries())tabs.children[i].setAttribute('aria-pressed',String(filter.value===val))});
  if(role==='admin') $('aqAdminArticleReset').addEventListener('click',()=>tabs.children[0].click());
  const changed=()=>{st.dirty=true;if(role==='volunteer')studioStatus($('volunteerArticleBody').dataset.aqInvalid==='true'?'invalid':'pending');clearTimeout(st.timer);st.timer=setTimeout(()=>save(role),500)};
@@ -226,17 +246,19 @@ function decorateAdmin(){
  }
  listHead.hidden=!adminList.querySelector('.aq-editorial-row');
 }
+vol.addEventListener('toggle',event=>{const target=event.target;if(target.matches?.('.aq-row-actions[open]'))for(const d of vol.querySelectorAll('.aq-row-actions[open]'))if(d!==target)d.open=false;},true);
 function decorateVolunteer(){
  for(const [i,row] of [...volList.querySelectorAll(':scope > .article-item')].entries()){
   if(row.classList.contains('aq-editorial-row'))continue;
   const article=volunteerArticles.rows[i],title=row.querySelector('h4'),badge=row.querySelector('.aq-review-status');if(!title||!badge)continue;
-  const main=node('div','aq-row-title'),line=node('div','aq-volunteer-meta'),menu=node('details','aq-row-actions'),summary=node('summary'),body=node('div','aq-volunteer-actions');
-  summary.textContent='⋯';summary.setAttribute('aria-label',tr(25));menu.append(summary,body);line.append(badge);
-  if(article?.updated_at||article?.created_at){const d=node('span');d.textContent=articleDate(article.updated_at||article.created_at,true);d.title=articleDateLabel[document.documentElement.lang]+': '+d.textContent;line.append(d)}
+  const main=node('div','aq-document-main'),line=node('div','aq-volunteer-meta'),actions=node('div','aq-document-actions'),{menu,body}=actionMenu();
+  line.append(badge);
+  if(article?.updated_at||article?.created_at){const d=node('time');d.dateTime=article.updated_at||article.created_at;d.textContent=new Intl.DateTimeFormat(document.documentElement.lang,{dateStyle:'medium'}).format(new Date(d.dateTime));d.title=articleDateLabel[document.documentElement.lang]+': '+d.textContent;line.append(d)}
   main.append(title,line);
-  const edit=row.querySelector(':scope > [data-aq-volunteer-edit]');if(edit)main.append(edit);
+  const edit=row.querySelector(':scope > [data-aq-volunteer-edit]');if(edit){edit.classList.add('aq-document-primary');actions.append(edit)}
+  const detail=row.querySelector(':scope > details');if(detail&&!edit){const view=node('button','btn secondary small aq-document-primary');view.type='button';view.textContent=dashCopy().view;view.onclick=()=>{const dialog=node('dialog','aq-editor-preview aq-document-preview'),bar=node('div','actions'),reading=node('div','aq-preview-copy'),head=node('h2');head.textContent=title.textContent;head.dir='auto';const source=detail.querySelector('.aq-review-content');if(source)reading.append(head,source.cloneNode(true));else reading.append(head);reading.dir=article?.language==='ar'?'rtl':'ltr';bar.append(button(19,()=>dialog.close(),'btn secondary'));dialog.setAttribute('aria-label',dashCopy().view);dialog.append(bar,reading);document.body.append(dialog);dialog.addEventListener('close',()=>{dialog.remove();view.focus()},{once:true});dialog.showModal()};actions.append(view)}
   for(const child of [...row.children])if(!child.matches('.aq-review-reason'))body.append(child);
-  row.prepend(main,menu);row.classList.add('aq-editorial-row');
+  actions.append(menu);row.prepend(docIcon(),main,actions);row.classList.add('aq-editorial-row','aq-volunteer-document');
  }
 }
 new MutationObserver(decorateAdmin).observe(adminList,{childList:true});
@@ -251,7 +273,7 @@ window.AQWorkspace={
  editVolunteer(article){if(!['rejected','withdrawn'].includes(article.status))return;this.beginEdit('volunteer',article.id);$('volunteerEditId').value=article.id;$('volunteerArticleTitle').value=article.title;$('volunteerArticleSubtitle').value=article.subtitle||'';$('volunteerArticleCredentials').value=article.author_credentials||'';$('volunteerArticleBody').value=article.content;$('volunteerArticleLang').value=article.language;$('volunteerArticleCategory').value=article.category||'general';$('volunteerArticleSource').value=article.source_url||'';$('volunteerArticleSources').value=(article.source_urls||[]).join('\n');vLegal.category.value=article.legal_area||'all';syncLegalOptions(vLegal,true);vLegal.branch.value=article.legal_branch||'all';syncLegalOptions(vLegal,true);vLegal.subject.value=article.legal_subject||'all';syncLegalOptions(vLegal,true)},
  tr
 };
-function updateLang(){document.querySelectorAll('[data-aq-extra]').forEach(x=>x.textContent=ex(+x.dataset.aqExtra));document.querySelectorAll('[data-aq-workspace-label]').forEach(x=>x.textContent=tr(+x.dataset.aqWorkspaceLabel));a.refresh();v.refresh();syncLegalOptions(vLegal,true);renderDrafts('admin');renderDrafts('volunteer')}
+function updateLang(){document.querySelectorAll('[data-aq-extra]').forEach(x=>x.textContent=ex(+x.dataset.aqExtra));document.querySelectorAll('[data-aq-workspace-label]').forEach(x=>x.textContent=tr(+x.dataset.aqWorkspaceLabel));a.refresh();v.refresh();listDescription.textContent=dashCopy().description;syncLegalOptions(vLegal,true);renderDrafts('admin');renderDrafts('volunteer')}
 new MutationObserver(updateLang).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 $('volunteerLogout').addEventListener('click',event=>{const s=state.volunteer;if(s.dirty&&!save('volunteer')){const confirmText={ar:'لم تُحفظ التعديلات الأخيرة. هل تريد تسجيل الخروج دون حفظها؟',nl:'De laatste wijzigingen zijn niet opgeslagen. Toch uitloggen?',en:'The latest changes were not saved. Log out anyway?',tr:'Son değişiklikler kaydedilmedi. Yine de çıkış yapılsın mı?'};if(!window.confirm(confirmText[currentLang]||confirmText.ar)){event.preventDefault();event.stopImmediatePropagation();}}},true);
 window.addEventListener('beforeunload',event=>{const s=state.volunteer;if(s.active&&s.dirty&&!save('volunteer')){event.preventDefault();event.returnValue='';}});

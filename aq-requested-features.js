@@ -459,28 +459,72 @@ const admin=document.getElementById('page-admin');if(admin){const q=document.cre
 const profile=document.getElementById('aqVolunteerProfileForm');
 const profileLanguageNames={ar:['العربية','الهولندية','الإنجليزية','التركية'],nl:['Arabisch','Nederlands','Engels','Turks'],en:['Arabic','Dutch','English','Turkish'],tr:['Arapça','Felemenkçe','İngilizce','Türkçe']};
 const profileHints={ar:['الاسم بالعربية','نبذة بالعربية','لا توجد نسخة محفوظة بهذه اللغة.'],nl:['Naam in het Nederlands','Biografie in het Nederlands','Er is nog geen versie in deze taal.'],en:['Name in English','Biography in English','No version has been saved in this language yet.'],tr:['Türkçe ad','Türkçe biyografi','Bu dilde henüz kayıtlı sürüm yok.']};
-let profileFormLanguage=null,profileRequest=0,profileReady=false;
+const profileUiCopy={
+ ar:{photo:'صورتك الشخصية',photoHint:'PNG أو JPG أو WebP · 2 ميغابايت كحد أقصى',choose:'اختيار صورة',noPhoto:'لم تختر صورة جديدة',details:'الملف الشخصي',detailsHint:'احفظ اسمك ونبذتك بشكل مستقل لكل لغة.',version:'لغة بيانات الملف',settings:'التفضيلات',settingsHint:'تُطبّق اللغة المفضلة على الحساب، وليست لغة الملف الذي تعدّله.',save:'حفظ التعديلات',saved:'تم حفظ التعديلات',loading:'جارٍ تحميل الملف…',saving:'جارٍ حفظ التعديلات…',retry:'إعادة المحاولة',intro:'أدر بياناتك وتفضيلات حسابك.',avatarAlt:'الصورة الشخصية'},
+ nl:{photo:'Profielfoto',photoHint:'PNG, JPG of WebP · maximaal 2 MB',choose:'Foto kiezen',noPhoto:'Geen nieuwe foto gekozen',details:'Persoonlijk profiel',detailsHint:'Bewaar je naam en biografie per taal.',version:'Taal van profielgegevens',settings:'Voorkeuren',settingsHint:'De voorkeurstaal geldt voor je account, niet voor de profielversie die je bewerkt.',save:'Wijzigingen opslaan',saved:'Wijzigingen opgeslagen',loading:'Profiel laden…',saving:'Wijzigingen opslaan…',retry:'Opnieuw proberen',intro:'Beheer je gegevens en voorkeuren.',avatarAlt:'Profielfoto'},
+ en:{photo:'Profile photo',photoHint:'PNG, JPG or WebP · max 2 MB',choose:'Choose photo',noPhoto:'No new photo selected',details:'Personal profile',detailsHint:'Save your name and bio separately for each language.',version:'Profile language',settings:'Preferences',settingsHint:'Your preferred language applies to your account, not the profile version you are editing.',save:'Save changes',saved:'Changes saved',loading:'Loading profile…',saving:'Saving changes…',retry:'Try again',intro:'Manage your details and account preferences.',avatarAlt:'Profile photo'},
+ tr:{photo:'Profil fotoğrafı',photoHint:'PNG, JPG veya WebP · en fazla 2 MB',choose:'Fotoğraf seç',noPhoto:'Yeni fotoğraf seçilmedi',details:'Kişisel profil',detailsHint:'Adınızı ve biyografinizi her dil için ayrı kaydedin.',version:'Profil bilgileri dili',settings:'Tercihler',settingsHint:'Tercih edilen dil hesabınıza uygulanır; düzenlediğiniz profil sürümüne değil.',save:'Değişiklikleri kaydet',saved:'Değişiklikler kaydedildi',loading:'Profil yükleniyor…',saving:'Değişiklikler kaydediliyor…',retry:'Yeniden dene',intro:'Bilgilerinizi ve hesap tercihlerinizi yönetin.',avatarAlt:'Profil fotoğrafı'}
+};
+const profileLocales=['ar','nl','en','tr'];
+const profileUi=()=>profileUiCopy[currentLang]||profileUiCopy.ar;
+let profileFormLanguage=null,profileRequest=0,profileReady=false,profileSaving=false,profileInterfaceLang=currentLang,profilePreferredDraft=null;
 const profileDrafts=new Map();
 const profileName=()=>document.getElementById('aqVolunteerName'),profileBio=()=>document.getElementById('aqVolunteerBio'),profileLang=()=>document.getElementById('aqVolunteerLang');
-function profileLocaleUi(language){if(!profile)return;const hints=profileHints[language];for(const [el,hint] of [[profileName(),hints[0]],[profileBio(),hints[1]]]){el.placeholder=hint;el.dir=language==='ar'?'rtl':'ltr';el.lang=language;}for(const option of profileLang().options){option.textContent=profileLanguageNames[language][['ar','nl','en','tr'].indexOf(option.value)]}}
-function setProfileReady(ready){profileReady=ready;for(const e of profile.elements)e.disabled=!ready;}
-
+const profileEl=(tag,cls,key)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(key){n.dataset.aqProfileCopy=key;n.textContent=profileUi()[key]}return n};
+let profileTabs,profileRetry,profileFileName,profileFileInput,profilePhotoPreview,profileAvatarPlaceholder;
+function profileFileLabel(){if(profileFileName)profileFileName.textContent=profileFileInput.files?.[0]?.name||profileUi().noPhoto;}
+function profilePhotoState(){if(profileAvatarPlaceholder)profileAvatarPlaceholder.hidden=!profilePhotoPreview.hidden;}
+function decorateProfile(){
+ if(!profile||profile.classList.contains('aq-profile-settings'))return;
+ profile.classList.add('aq-profile-settings');
+ const nameLabel=profile.querySelector('label[for=aqVolunteerName]'),bioLabel=profile.querySelector('label[for=aqVolunteerBio]'),langLabel=profile.querySelector('label[for=aqVolunteerLang]');
+ const originalAvatarLabel=profile.querySelector('label[for=aqVolunteerAvatar]'),save=profile.querySelector('button[type=submit]'),result=document.getElementById('aqVolunteerProfileStatus');
+ profileFileInput=document.getElementById('aqVolunteerAvatar');profilePhotoPreview=document.getElementById('aqVolunteerAvatarPreview');
+ const photo=profileEl('section','aq-profile-box aq-profile-photo'),photoBody=profileEl('div','aq-profile-photo-content'),avatar=profileEl('div','aq-profile-avatar');
+ profileAvatarPlaceholder=profileEl('span','aq-profile-avatar-placeholder');profileAvatarPlaceholder.setAttribute('aria-hidden','true');profileAvatarPlaceholder.innerHTML='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="24" cy="17" r="8"/><path d="M9 39c0-7 6.7-12 15-12s15 5 15 12"/></svg>';
+ avatar.append(profileAvatarPlaceholder,profilePhotoPreview);const photoTitle=profileEl('h3','','photo'),photoHint=profileEl('p','aq-profile-hint','photoHint'),picker=profileEl('div','aq-profile-picker');originalAvatarLabel.removeAttribute('data-aq-x');originalAvatarLabel.dataset.aqProfileCopy='choose';originalAvatarLabel.textContent=profileUi().choose;originalAvatarLabel.classList.add('aq-profile-file-label');profileFileInput.classList.add('aq-profile-file-input');profileFileName=profileEl('span','aq-profile-filename','noPhoto');profileFileName.removeAttribute('data-aq-profile-copy');picker.append(profileFileInput,originalAvatarLabel,profileFileName);photoBody.append(photoTitle,photoHint,picker);photo.append(avatar,photoBody);profileFileInput.addEventListener('change',profileFileLabel);new MutationObserver(profilePhotoState).observe(profilePhotoPreview,{attributes:true,attributeFilter:['hidden']});
+ const details=profileEl('section','aq-profile-box aq-profile-details'),fields=profileEl('div','aq-profile-fields');details.append(profileEl('h3','','details'),profileEl('p','aq-profile-hint','detailsHint'));
+ const langCaption=profileEl('p','aq-profile-caption','version');langCaption.id='aqProfileVersionCaption';profileTabs=profileEl('div','aq-profile-language-tabs');profileTabs.setAttribute('role','group');profileTabs.setAttribute('aria-labelledby',langCaption.id);
+ for(const l of profileLocales){const button=profileEl('button','aq-profile-language-tab');button.type='button';button.dataset.profileLanguage=l;button.addEventListener('click',()=>{if(l!==profileFormLanguage&&!profileSaving)loadVolunteerProfile(l)});profileTabs.append(button)}
+ const fieldA=profileEl('div','aq-profile-field'),fieldB=profileEl('div','aq-profile-field');fieldA.append(nameLabel,profileName());fieldB.append(bioLabel,profileBio());fields.append(fieldA,fieldB);details.append(langCaption,profileTabs,fields);
+ const prefs=profileEl('section','aq-profile-box aq-profile-prefs'),prefField=profileEl('div','aq-profile-field');prefField.append(langLabel,profileLang());prefs.append(profileEl('h3','','settings'),profileEl('p','aq-profile-hint','settingsHint'),prefField);
+ const controls=profileEl('div','aq-profile-savebar');save.removeAttribute('data-aq-x');save.dataset.aqProfileCopy='save';save.textContent=profileUi().save;profileRetry=profileEl('button','aq-profile-retry','retry');profileRetry.type='button';profileRetry.hidden=true;profileRetry.addEventListener('click',()=>loadVolunteerProfile(profileFormLanguage||currentLang));controls.append(result,profileRetry,save);profile.replaceChildren(photo,details,prefs,controls);
+ const intro=profileEl('p','aq-profile-intro','intro');profile.before(intro);profileLocaleUi(currentLang);profilePhotoState();
+}
+function profileLocaleUi(language){if(!profile)return;const hints=profileHints[language];for(const [el,hint] of [[profileName(),hints[0]],[profileBio(),hints[1]]]){el.placeholder=hint;el.dir=language==='ar'?'rtl':'ltr';el.lang=language;}
+ for(const option of profileLang().options){option.textContent=profileLanguageNames[currentLang][profileLocales.indexOf(option.value)]}
+ for(const el of document.querySelectorAll('[data-aq-profile-copy]'))el.textContent=profileUi()[el.dataset.aqProfileCopy];
+ if(profileTabs)for(const button of profileTabs.children){const l=button.dataset.profileLanguage;button.textContent=profileLanguageNames[currentLang][profileLocales.indexOf(l)];button.setAttribute('aria-pressed',String(l===language))}
+ if(profilePhotoPreview)profilePhotoPreview.alt=profileUi().avatarAlt;profileFileLabel();
+}
+function setProfileReady(ready){profileReady=ready;for(const e of profile.elements)e.disabled=!ready;if(profileTabs)for(const button of profileTabs.children)button.disabled=profileSaving;if(profileRetry)profileRetry.disabled=false;}
+function profileStatus(msg,error=false){status('aqVolunteerProfileStatus',msg,error);if(profileRetry)profileRetry.hidden=!error;}
 async function volunteerToken(){if(!featureDb)return null;const {data,error}=await volunteerDb.auth.getSession();if(error||!data.session||!volunteerExpiresAt||Date.now()>=volunteerExpiresAt)return null;return data.session}
-async function loadVolunteerProfile(){
- if(!profile||!featureDb)return;const workspace=document.getElementById('volunteerWorkspace');if(workspace.classList.contains('hidden'))return;
- const language=currentLang,request=++profileRequest;const prev=profileFormLanguage;
+async function loadVolunteerProfile(language=currentLang){
+ if(!profile||!featureDb||profileSaving||!profileLocales.includes(language))return;const workspace=document.getElementById('volunteerWorkspace');if(workspace.classList.contains('hidden'))return;
+ const request=++profileRequest,prev=profileFormLanguage;
  if(prev&&profileReady)profileDrafts.set(prev,{name:profileName().value,bio:profileBio().value});
- const preferred=profileReady?profileLang().value:null;
- profileLocaleUi(language);profileFormLanguage=language;setProfileReady(false);profileName().value='';profileBio().value='';
+ if(profileReady)profilePreferredDraft=profileLang().value;const preferred=profilePreferredDraft;
+ profileFormLanguage=language;profileLocaleUi(language);setProfileReady(false);profileName().value='';profileBio().value='';profileStatus(profileUi().loading);
  const session=await volunteerToken();if(!session||request!==profileRequest)return;
  try{const p=await volunteerRequest('get_profile',{profileLanguage:language},session.access_token);if(request!==profileRequest||workspace.classList.contains('hidden'))return;
   if(p.profile.profile_language!==language)throw Error('Profile localization service not ready.');
   const draft=profileDrafts.get(language);profileName().value=draft?.name??p.profile.display_name??'';profileBio().value=draft?.bio??p.profile.bio??'';profileLang().value=preferred??p.profile.preferred_language??'ar';setProfileReady(true);
-  status('aqVolunteerProfileStatus',profileName().value||profileBio().value?'':profileHints[language][2]);
-  if(p.profile.avatar_path){const {data}=await volunteerDb.storage.from('aq-volunteer-avatars').createSignedUrl(p.profile.avatar_path,900);if(data?.signedUrl&&request===profileRequest){const img=document.getElementById('aqVolunteerAvatarPreview');img.src=data.signedUrl;img.hidden=false}}
- }catch{if(request===profileRequest)status('aqVolunteerProfileStatus',t('reviewError'),true)}
+  profileStatus(profileName().value||profileBio().value?'':profileHints[currentLang][2]);
+  if(p.profile.avatar_path){const {data}=await volunteerDb.storage.from('aq-volunteer-avatars').createSignedUrl(p.profile.avatar_path,900);if(data?.signedUrl&&request===profileRequest){profilePhotoPreview.src=data.signedUrl;profilePhotoPreview.hidden=false}}
+ }catch{if(request===profileRequest)profileStatus(t('reviewError'),true)}
 }
-if(profile){profile.addEventListener('submit',async e=>{e.preventDefault();if(!profileReady||!featureDb)return;const language=profileFormLanguage,request=profileRequest;const session=await volunteerToken();if(!session||request!==profileRequest)return;const payload={profileLanguage:language,displayName:profileName().value.trim(),bio:profileBio().value.trim(),preferredLanguage:profileLang().value};const file=document.getElementById('aqVolunteerAvatar').files[0];let avatarPath=undefined;if(file){if(file.size>2*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type)){status('aqVolunteerProfileStatus',t('reviewError'),true);return}const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';avatarPath=session.user.id+'/avatar.'+ext;const {error}=await volunteerDb.storage.from('aq-volunteer-avatars').upload(avatarPath,file,{upsert:true,contentType:file.type});if(error){status('aqVolunteerProfileStatus',error.message,true);return}}if(avatarPath)payload.avatarPath=avatarPath;try{const result=await volunteerRequest('update_profile',payload,session.access_token);if(result.profile.profile_language!==language)throw Error('Profile localization service not ready.');profileDrafts.delete(language);if(request!==profileRequest)return;status('aqVolunteerProfileStatus',t('profileSaved'));if(avatarPath){const {data}=await volunteerDb.storage.from('aq-volunteer-avatars').createSignedUrl(avatarPath,900);if(data?.signedUrl&&request===profileRequest){const img=document.getElementById('aqVolunteerAvatarPreview');img.src=data.signedUrl;img.hidden=false}}}catch(err){if(request===profileRequest)status('aqVolunteerProfileStatus',err.message||t('reviewError'),true)}});const vp=document.getElementById('volunteerWorkspace');if(vp)new MutationObserver(()=>{if(!vp.classList.contains('hidden'))loadVolunteerProfile();else{profileRequest++;profileDrafts.clear();profileFormLanguage=null;setProfileReady(false);profile.reset();const img=document.getElementById('aqVolunteerAvatarPreview');img.removeAttribute('src');img.hidden=true}}).observe(vp,{attributes:true,attributeFilter:['class']});profileLocaleUi(currentLang);}
+if(profile){decorateProfile();profile.addEventListener('submit',async e=>{
+ e.preventDefault();if(!profileReady||!featureDb||profileSaving)return;const language=profileFormLanguage,request=profileRequest;
+ const payload={profileLanguage:language,displayName:profileName().value.trim(),bio:profileBio().value.trim(),preferredLanguage:profileLang().value};const file=profileFileInput.files[0];let avatarPath=undefined;
+ profileSaving=true;setProfileReady(false);profileStatus(profileUi().saving);
+ try{
+ const session=await volunteerToken();if(!session||request!==profileRequest)throw Error(t('reviewError'));
+ if(file){if(file.size>2*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error(t('reviewError'));const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';avatarPath=session.user.id+'/avatar.'+ext;const {error}=await volunteerDb.storage.from('aq-volunteer-avatars').upload(avatarPath,file,{upsert:true,contentType:file.type});if(error)throw error}
+ if(avatarPath)payload.avatarPath=avatarPath;const result=await volunteerRequest('update_profile',payload,session.access_token);if(result.profile.profile_language!==language)throw Error('Profile localization service not ready.');profileDrafts.delete(language);if(request!==profileRequest)return;
+ profilePreferredDraft=payload.preferredLanguage;profileStatus(profileUi().saved);if(avatarPath){profileFileInput.value='';profileFileLabel();const {data}=await volunteerDb.storage.from('aq-volunteer-avatars').createSignedUrl(avatarPath,900);if(data?.signedUrl&&request===profileRequest){profilePhotoPreview.src=data.signedUrl;profilePhotoPreview.hidden=false}}
+ }catch(err){if(request===profileRequest)profileStatus(err.message||t('reviewError'),true)}finally{profileSaving=false;if(request===profileRequest){setProfileReady(true);if(profileRetry)profileRetry.hidden=true}}
+ });const vp=document.getElementById('volunteerWorkspace');if(vp)new MutationObserver(()=>{if(!vp.classList.contains('hidden'))loadVolunteerProfile();else{profileRequest++;profileDrafts.clear();profileFormLanguage=null;profilePreferredDraft=null;profileSaving=false;setProfileReady(false);profile.reset();profileFileLabel();profilePhotoPreview.removeAttribute('src');profilePhotoPreview.hidden=true;profileStatus('')}}).observe(vp,{attributes:true,attributeFilter:['class']});profileLocaleUi(currentLang);}
 
 const conditionsCopy={
  ar:['شروط التطوع المنشورة','إدارة شروط التطوع','حفظ مسودة','نشر الشروط','تم الحفظ.','أكمل اللغات الأربع قبل النشر.'],
@@ -570,7 +614,7 @@ if(adminWorkspace)new MutationObserver(()=>{if(isAdmin&&!adminWorkspace.classLis
 if(isAdmin&&featureDb)conditionsEditor(adminWorkspace);
 loadConditions();
 const previousExtraTranslations=window.aqApplyExtraTranslations;
-window.aqApplyExtraTranslations=(lang)=>{previousExtraTranslations?.(lang);applyX();if(profile&&profileFormLanguage!==currentLang)loadVolunteerProfile();drawGlossary();glossaryAdmin?.translate();loadConditions();refreshReaderReviews();refreshRatingLanguage();readerWorkspace.refresh();if(readerSession)loadReaderData()};
+window.aqApplyExtraTranslations=(lang)=>{previousExtraTranslations?.(lang);applyX();if(profile){if(profileInterfaceLang!==currentLang){profileInterfaceLang=currentLang;profileLocaleUi(profileFormLanguage||currentLang);if(!profileSaving)loadVolunteerProfile(currentLang)}else profileLocaleUi(profileFormLanguage||currentLang);}drawGlossary();glossaryAdmin?.translate();loadConditions();refreshReaderReviews();refreshRatingLanguage();readerWorkspace.refresh();if(readerSession)loadReaderData()};
 applyX();drawGlossary();loadGlossary();
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#glossary'))loadGlossary()});
 window.addEventListener('focus',()=>{if(location.hash.startsWith('#glossary'))loadGlossary()});
