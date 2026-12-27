@@ -4,7 +4,7 @@ base=Path(__file__).resolve().parents[1]
 src=(base/'index.html').read_text()
 adapter=(base/'tests/workspace-preview-adapter.js').read_text()
 src=re.sub(r'<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>',lambda _: '<script>'+adapter+'</script>',src,count=1)
-for name in ['aq-requested-features.js','aq-requested-navigation.js','aq-alerts.js','aq-workspace.js']:
+for name in ['aq-article-format.js','aq-requested-features.js','aq-requested-navigation.js','aq-alerts.js','aq-workspace.js']:
  src=re.sub(r'<script src="'+re.escape(name)+r'(?:\?[^"]*)?"></script>',lambda _:'<script>'+ (base/name).read_text()+'</script>',src)
 for name in ['aq-requested-features.css','aq-workspace.css']:
  src=re.sub(r'<link[^>]*href="'+re.escape(name)+r'(?:\?[^"]*)?"[^>]*>',lambda _:'<style>'+(base/name).read_text()+'</style>',src)

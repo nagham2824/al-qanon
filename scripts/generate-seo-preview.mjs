@@ -1,6 +1,7 @@
 // Preview-only generator. Run locally with SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.
 // Writes to seo-preview-output/ only; does not modify production files.
 import { mkdir, writeFile, rm } from 'node:fs/promises';
+import format from '../aq-article-format.js';
 const base = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_PUBLISHABLE_KEY;
 if (!base || !key || !/^https:\/\//.test(base)) throw Error('Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY');
@@ -68,8 +69,8 @@ for (const a of rows) {
   const lang = langs.has(a.language) ? a.language : 'ar';
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
   const title = plain(a.title) || 'مقال قانوني';
-  const body = plain(a.content);
-  const formattedBody = renderArticle(a.content);
+  const body = plain(format.text(a.content));
+  let formattedBody;try{formattedBody=format.decode(a.content)?format.render(a.content):renderArticle(a.content)}catch{formattedBody=renderArticle(a.content)}
   if (!body || !plain(a.title)) throw Error('Published article missing title/content: '+a.id);
   const path = '/articles/'+a.id+'.html';
   const canonical = 'https://aq-law.nl'+path;
@@ -91,7 +92,7 @@ for (const a of rows) {
   const jsonLd = JSON.stringify(schema).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
   const html = `<!doctype html><html lang="${lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title>${escape(title)} | منصة القانون AQ</title><meta name="description" content="${escape(body.slice(0,155))}"><link rel="canonical" href="${canonical}"><meta property="og:type" content="article"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><script type="application/ld+json">${jsonLd}</script><style>
 :root{--navy:#0b2033;--navy2:#102d43;--gold:#c89a50;--ivory:#f8f4e9;--ink:#193346}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#fffaf0 0%,#f5f0e3 62%,#efe8d9 100%);color:var(--ink);font:clamp(16px,1.3vw,18px)/1.95 system-ui,Tahoma,Arial,sans-serif}
+*{box-sizing:border-box}article img{max-width:100%;height:auto}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#fffaf0 0%,#f5f0e3 62%,#efe8d9 100%);color:var(--ink);font:clamp(16px,1.3vw,18px)/1.95 system-ui,Tahoma,Arial,sans-serif}
 a{color:inherit}header{position:relative;background:linear-gradient(115deg,#091d2f 0%,#133750 65%,#091d2f 100%);border-bottom:2px solid var(--gold);box-shadow:0 8px 24px #0719271f}
 .nav{max-width:1100px;margin:auto;min-height:82px;padding:15px clamp(20px,4vw,44px);display:flex;align-items:center;justify-content:space-between;gap:20px}
 .brand{display:flex;align-items:center;gap:13px;text-decoration:none;color:var(--ivory);font-weight:700;letter-spacing:.01em}

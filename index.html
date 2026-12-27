@@ -2,6 +2,7 @@
 
 <html dir="rtl" lang="ar">
 <head>
+<script src="aq-article-format.js?v=1"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#0B2033" name="theme-color"/>
@@ -3011,7 +3012,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
   for(const [lang,labels] of Object.entries(libraryCopy))Object.assign(translations[lang],labels);
   const expandedLibraryArticles=new Set();
   function libraryExcerpt(content){
-    const paragraphs=String(content||'').trim().split(/\n\s*\n/).map(x=>x.replace(/\*\*/g,'').trim()).filter(Boolean);
+    const paragraphs=AQArticleFormat.text(content).trim().split(/\n\s*\n/).map(x=>x.replace(/\*\*/g,'').trim()).filter(Boolean);
     const first=paragraphs.find(x=>!/(?:^بقلم:|^بِقَلَم|^الدراسات القانونية|^by:|^door:|^yazar:)/i.test(x))||paragraphs[0]||'';
     const plain=first.replace(/\s+/g,' ');return plain.length>200?plain.slice(0,200).trim().replace(/\s+\S*$/,'')+'…':plain;
   }
@@ -3219,7 +3220,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
     function display(language){
       const version=versions.get(language);
       title.textContent=version.title;
-      body.textContent=version.content;
+      AQArticleFormat.paint(body,version.content);
       title.lang=body.lang=language;
       title.dir=body.dir=language==='ar'?'rtl':'ltr';
       for(const button of choices.children){
@@ -3388,7 +3389,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
         read.addEventListener('click',event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;event.preventDefault();showPage('articles',true,article.id);});
         actions.append(read);item.append(actions);root.append(item);return;
       }
-      const body=document.createElement('p');body.lang=article.language||'ar';body.dir=body.lang==='ar'?'rtl':'ltr';body.textContent=article.body;if(adminView){const detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent=window.AQWorkspace?.tr(32)||t('articleBody');detail.append(summary,body);item.append(detail);}else{if(article.subtitle){const sub=document.createElement('p');sub.className='article-subtitle';sub.lang=article.language||'ar';sub.dir=sub.lang==='ar'?'rtl':'ltr';sub.textContent=article.subtitle;contentRoot.append(sub);}contentRoot.append(body);}
+      const body=document.createElement('div');body.className='aq-formatted-body';body.lang=article.language||'ar';body.dir=body.lang==='ar'?'rtl':'ltr';AQArticleFormat.paint(body,article.body);if(adminView){const detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent=window.AQWorkspace?.tr(32)||t('articleBody');detail.append(summary,body);item.append(detail);}else{if(article.subtitle){const sub=document.createElement('p');sub.className='article-subtitle';sub.lang=article.language||'ar';sub.dir=sub.lang==='ar'?'rtl':'ltr';sub.textContent=article.subtitle;contentRoot.append(sub);}contentRoot.append(body);}
       for(const raw of [...new Set([article.source_url,...(Array.isArray(article.source_urls)?article.source_urls:[])])]){if(!raw)continue;const source=safeHttpUrl(raw);if(source){const link=document.createElement('a');link.className='article-source';link.href=source;link.target='_blank';link.rel='noopener noreferrer';link.textContent=t('sourceLabel')+': '+source;contentRoot.append(link);}}
       renderSeriesArticle(contentRoot,article,adminView);
       if(adminView&&isAdmin){
@@ -3403,7 +3404,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
       if(adminView&&isAdmin&&article.status!=='withdrawn')renderTranslationEditor(item,article);
       if(!adminView)renderArticleLanguage(contentRoot,article,title,body);
       if(libraryView){
-        const excerpt=document.createElement('p');excerpt.className='aq-library-excerpt';excerpt.lang=body.lang;excerpt.dir=body.dir;excerpt.textContent=article.subtitle||libraryExcerpt(body.textContent);item.append(excerpt);
+        const excerpt=document.createElement('p');excerpt.className='aq-library-excerpt';excerpt.lang=body.lang;excerpt.dir=body.dir;excerpt.textContent=article.subtitle||libraryExcerpt(AQArticleFormat.text(publishedTranslations.find(row=>String(row.article_id)===article.id&&row.language===body.lang)?.content||article.body));item.append(excerpt);
         const actions=document.createElement('div');actions.className='aq-library-actions';
         const read=document.createElement('button');read.type='button';read.className='aq-library-read-toggle';read.setAttribute('aria-controls',contentRoot.id);read.addEventListener('click',()=>{if(item.classList.contains('aq-library-expanded'))aqBack(true);else showPage('articles',true,article.id,true)});actions.append(read);item.append(actions,contentRoot);
         setLibraryOpen(item,expandedLibraryArticles.has(article.id)||requestedArticle===article.id);
@@ -3418,7 +3419,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
     if (query) {
       for (const row of publishedTranslations) {
         const key = String(row.article_id);
-        const text = [row.title,row.content].filter(Boolean).join(' ');
+        const text = [row.title,AQArticleFormat.text(row.content)].filter(Boolean).join(' ');
         translated.set(key, [translated.get(key),text].filter(Boolean).join(' '));
       }
     }
@@ -3427,7 +3428,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
       if (branch.value !== 'all' && article.legalBranch !== branch.value) return false;
       if (subject.value !== 'all' && article.legalSubject !== subject.value) return false;
       if (!query) return true;
-      return [article.title,article.body,article.author_name,articleCategoryName(article.category),translated.get(article.id)]
+      return [article.title,AQArticleFormat.text(article.body),article.author_name,articleCategoryName(article.category),translated.get(article.id)]
         .some(text => text?.toLocaleLowerCase(currentLang).includes(query));
     });
   }
@@ -3482,7 +3483,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
       const version=publishedTranslations.find(row=>String(row.article_id)===article.id&&row.language===currentLang&&row.language!==article.language);
       const language=version?.language||article.language||'ar';
       const title=document.createElement('h3');title.textContent=version?.title||article.title;title.lang=language;title.dir=language==='ar'?'rtl':'ltr';card.append(title);
-      const summary=document.createElement('p');const content=(version?.content||article.body||'').replace(/\s+/g,' ');
+      const summary=document.createElement('p');const content=AQArticleFormat.text(version?.content||article.body||'').replace(/\s+/g,' ');
       summary.textContent=content.slice(0,135)+(content.length>135?'…':'');summary.lang=language;summary.dir=title.dir;card.append(summary);
       const notice=missingTranslationNotice(article);if(notice)card.append(notice);
       const foot=document.createElement('div');foot.className='aq-latest-card-foot';
@@ -3703,7 +3704,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
       if(branch.value!=='all'&&article.legalBranch!==branch.value)return false;
       if(subject.value!=='all'&&article.legalSubject!==subject.value)return false;
       if(!query)return true;
-      return [article.title,article.body,article.author_name,articleCategoryName(article.category),article.rejectionReason].some(value=>String(value||'').toLocaleLowerCase(currentLang).includes(query));
+      return [article.title,AQArticleFormat.text(article.body),article.author_name,articleCategoryName(article.category),article.rejectionReason].some(value=>String(value||'').toLocaleLowerCase(currentLang).includes(query));
     }):[];
     renderArticleTarget('adminArticles',matches,true);
     const counter=document.getElementById('aqAdminArticleCount');
@@ -3719,7 +3720,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
     if(!q)return true;
     const a=articles.find(row=>row.status==='published'&&row.id===String(id));
     if(!a)return false;
-    const texts=[a.title,a.subtitle,a.body,a.author_name,a.authorCredentials,articleCategoryName(a.category),...publishedTranslations.filter(row=>String(row.article_id)===a.id).flatMap(row=>[row.title,row.content])];
+    const texts=[a.title,a.subtitle,AQArticleFormat.text(a.body),a.author_name,a.authorCredentials,articleCategoryName(a.category),...publishedTranslations.filter(row=>String(row.article_id)===a.id).flatMap(row=>[row.title,AQArticleFormat.text(row.content)])];
     return texts.some(value=>String(value||'').toLocaleLowerCase(currentLang).includes(q));
   };
   // Public-only data bridge for the approved floating search. No admin records exposed.
@@ -3729,7 +3730,7 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
     return published.filter(a=>{
       if(!q)return true;
       const translations=publishedTranslations.filter(row=>String(row.article_id)===String(a.id));
-      return [a.title,a.body,a.author_name,...translations.flatMap(row=>[row.title,row.content])]
+      return [a.title,AQArticleFormat.text(a.body),a.author_name,...translations.flatMap(row=>[row.title,AQArticleFormat.text(row.content)])]
         .some(value=>String(value||'').toLocaleLowerCase().includes(q));
     }).slice(0,30).map(a=>{const version=publishedTranslations.find(row=>String(row.article_id)===a.id&&row.language===currentLang);return {id:String(a.id),title:String(version?.title||a.title||''),language:version?.language||a.language,category:String(a.category||''),notice:missingTranslationNotice(a)?.textContent||''}});
   };
@@ -3966,11 +3967,11 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
       const details=document.createElement('details');
       const summary=document.createElement('summary');
       summary.textContent=t('articleTextLabel');
-      const content=document.createElement('p');
-      content.className='aq-review-content';
+      const content=document.createElement('div');
+      content.className='aq-review-content aq-formatted-body';
       content.lang=article.language;
       content.dir='auto';
-      content.textContent=article.content;
+      AQArticleFormat.paint(content,article.content);
       details.append(summary,content);
       item.append(details);
       root.append(item);
@@ -4687,7 +4688,7 @@ sync();
  .aq-reference-header .brand img{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:60px!important;object-fit:contain!important}
 }
 </style>
-<style id="aq-undocumented-style">#page-undocumented.aq-students-page{max-width:none;padding:0;background:#f6f0e8;color:#122638;overflow:hidden}#page-undocumented .aq-students-hero{position:relative;display:block;background:linear-gradient(110deg,#071723,#102b40);color:#fff;isolation:isolate;overflow:hidden}#page-undocumented .aq-students-hero-copy{position:relative;max-width:1220px;margin:auto;padding:40px 24px 95px;z-index:1}#page-undocumented .aq-students-hero h1{font-size:clamp(1.7rem,4vw,3rem);line-height:1.35;color:#e5bd73;margin:12px 0;max-width:850px;overflow-wrap:anywhere}#page-undocumented .aq-students-hero p{color:#f4f0e9;max-width:700px;line-height:1.7}#page-undocumented .aq-volunteer-scene{position:absolute;inset-inline-end:4%;bottom:28px;width:32%;opacity:.18;pointer-events:none}#page-undocumented .aq-volunteer-wave{position:absolute;inset-inline:0;bottom:-1px;width:100%;height:55px;pointer-events:none}#page-undocumented .aq-students-content{max-width:1240px;margin:auto;padding:36px 24px 56px}#page-undocumented .aq-students-heading{border-bottom:1px solid #c9923e;padding-bottom:10px;margin-bottom:16px;color:#102a43}#page-undocumented .aq-students-heading h2{font-size:clamp(1.25rem,2.4vw,1.8rem);margin:0}#page-undocumented .aq-undocumented-branch{margin-bottom:30px}#page-undocumented .article-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}#page-undocumented .article-list .empty{grid-column:1/-1}#page-undocumented .aq-students-back{margin-top:12px}@media(max-width:600px){#page-undocumented .aq-students-hero-copy{padding:24px 18px 72px}#page-undocumented .aq-students-content{padding:24px 16px 40px}} </style><script src="aq-requested-features.js?v=20261226-section-library"></script><script src="aq-requested-navigation.js"></script><script src="aq-alerts.js?v=20261222-device-test-2"></script><link rel="stylesheet" href="aq-workspace.css?v=20261226-volunteer-edit"><script src="aq-workspace.js?v=20261226-volunteer-edit"></script><style id="aq-localization-priority-20261227">
+<style id="aq-undocumented-style">#page-undocumented.aq-students-page{max-width:none;padding:0;background:#f6f0e8;color:#122638;overflow:hidden}#page-undocumented .aq-students-hero{position:relative;display:block;background:linear-gradient(110deg,#071723,#102b40);color:#fff;isolation:isolate;overflow:hidden}#page-undocumented .aq-students-hero-copy{position:relative;max-width:1220px;margin:auto;padding:40px 24px 95px;z-index:1}#page-undocumented .aq-students-hero h1{font-size:clamp(1.7rem,4vw,3rem);line-height:1.35;color:#e5bd73;margin:12px 0;max-width:850px;overflow-wrap:anywhere}#page-undocumented .aq-students-hero p{color:#f4f0e9;max-width:700px;line-height:1.7}#page-undocumented .aq-volunteer-scene{position:absolute;inset-inline-end:4%;bottom:28px;width:32%;opacity:.18;pointer-events:none}#page-undocumented .aq-volunteer-wave{position:absolute;inset-inline:0;bottom:-1px;width:100%;height:55px;pointer-events:none}#page-undocumented .aq-students-content{max-width:1240px;margin:auto;padding:36px 24px 56px}#page-undocumented .aq-students-heading{border-bottom:1px solid #c9923e;padding-bottom:10px;margin-bottom:16px;color:#102a43}#page-undocumented .aq-students-heading h2{font-size:clamp(1.25rem,2.4vw,1.8rem);margin:0}#page-undocumented .aq-undocumented-branch{margin-bottom:30px}#page-undocumented .article-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}#page-undocumented .article-list .empty{grid-column:1/-1}#page-undocumented .aq-students-back{margin-top:12px}@media(max-width:600px){#page-undocumented .aq-students-hero-copy{padding:24px 18px 72px}#page-undocumented .aq-students-content{padding:24px 16px 40px}} </style><script src="aq-requested-features.js?v=20261227-localized-profile"></script><script src="aq-requested-navigation.js"></script><script src="aq-alerts.js?v=20261222-device-test-2"></script><link rel="stylesheet" href="aq-workspace.css?v=20261226-volunteer-edit"><script src="aq-workspace.js?v=20261227-rich-editor"></script><style id="aq-localization-priority-20261227">
 /* Keep the existing masthead/photo geometry, but let readable copy follow the document language. */
 html[dir=ltr] body #page-home :is(.aq-latest-v2,.aq-latest-heading,.aq-about-copy,.aq-volunteer-copy,.aq-hero-copy,.aq-audience .card-body),
 html[dir=ltr] body .aq-students-hero-copy{direction:ltr!important;text-align:start!important}
@@ -4696,5 +4697,6 @@ html[dir=ltr] body #page-home .aq-latest-heading :is(h2,p){direction:ltr!importa
 html[dir=ltr] body .aq-reference-header :is(.navlinks,.aq-mobile-open,.aq-member-options){direction:ltr!important;text-align:start!important}
 .aq-missing-translation{display:block;width:fit-content;max-width:100%;margin:8px 0;padding:5px 9px;border:1px solid #d5bc8d;border-radius:8px;background:#faf3e4;color:#654b24!important;font-weight:600;line-height:1.5;font-size:.78rem;text-align:start;overflow-wrap:anywhere;white-space:normal}
 </style>
+<style id="aq-rich-body-css">.aq-formatted-body{white-space:normal!important;text-align:start;overflow-wrap:anywhere;line-height:2;color:#263746}.aq-formatted-body :is(h2,h3){color:#102a43;margin:1.2em 0 .45em}.aq-formatted-body :is(ul,ol){padding-inline-start:1.8em}.aq-formatted-body img,.aq-rich-editor img{display:block;max-width:100%;height:auto}.aq-formatted-body blockquote,.aq-rich-editor blockquote{margin-inline:0;padding-inline-start:1em;border-inline-start:3px solid #c9923e}.aq-formatted-body a{color:#70541e;text-decoration:underline}.aq-rich-editor{min-height:180px;padding:12px;background:#fffdf8;border:1px solid #d5bc8d;border-radius:8px;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.8}.aq-rich-editor:focus{outline:2px solid #c9923e}.aq-rich-toolbar{display:flex;flex-wrap:wrap;gap:4px;padding-block:6px}.aq-rich-toolbar button{min-height:40px;padding:6px 10px;border:1px solid #d5bc8d;background:#fffdf8;color:#102a43;border-radius:6px;cursor:pointer}.aq-rich-source{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none}.aq-rich-error{color:#9e2525;font-size:.85rem}</style>
 </body>
 </html>
