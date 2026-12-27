@@ -4456,25 +4456,30 @@ function sync(){const lang=flags[select.value]?select.value:'ar';desktop.innerHT
 select.addEventListener('change',sync);sync();
 })();
 </script>
-<button aria-label="فتح البحث" id="aqFloatingSearch" title="بحث" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg></button>
+<div id="aqSearchDock"><button aria-label="فتح البحث" aria-haspopup="dialog" aria-controls="aqSearchOverlay" aria-expanded="false" id="aqFloatingSearch" title="بحث" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><span id="aqSearchDockLabel">ابحث في المقالات</span></button></div>
 <div hidden="" id="aqSearchOverlay"><div aria-labelledby="aqSearchTitle" aria-modal="true" id="aqSearchDialog" role="dialog"><div id="aqSearchHead"><h2 id="aqSearchTitle">البحث في المقالات</h2><button aria-label="إغلاق" id="aqSearchClose" type="button">×</button></div><input autocomplete="off" id="aqSearchInput" placeholder="ابحث في المقالات" type="search"/><div aria-live="polite" id="aqSearchResults"></div></div></div>
 <script id="aq-floating-search-behavior-20261113">
 (()=>{const $=id=>document.getElementById(id),button=$('aqFloatingSearch'),overlay=$('aqSearchOverlay'),input=$('aqSearchInput'),results=$('aqSearchResults'),selector=$('langSelect');
 const copy={ar:['البحث في المقالات','ابحث في المقالات','لا توجد نتائج','جاري تحميل المقالات'],nl:['Artikelen zoeken','Zoek in artikelen','Geen resultaten','Artikelen laden'],en:['Search articles','Search articles','No results','Loading articles'],tr:['Makalelerde ara','Makalelerde ara','Sonuç bulunamadı','Makaleler yükleniyor']};
+const isMobile=window.matchMedia('(max-width:767px)');
+let returnSearch=null;
 function lang(){return copy[selector?.value]?selector.value:'ar'}
-function update(){const l=lang(),t=copy[l];button.classList.toggle('aq-left',l!=='ar');$('aqSearchTitle').textContent=t[0];input.placeholder=t[1];button.setAttribute('aria-label',t[0]);button.title=t[0];overlay.dir=l==='ar'?'rtl':'ltr';const params=new URLSearchParams((location.hash.split('?')[1]||''));
+function update(){const l=lang(),t=copy[l];button.classList.toggle('aq-left',l!=='ar');$('aqSearchTitle').textContent=t[0];input.placeholder=t[1];button.setAttribute('aria-label',t[0]);button.title=t[0];$('aqSearchDockLabel').textContent=t[1];overlay.dir=l==='ar'?'rtl':'ltr';const params=new URLSearchParams((location.hash.split('?')[1]||''));
 const articleId=params.get('article');
 const viewing=!!(articleId&&location.hash.startsWith('#articles?'));
-button.hidden=viewing;
-if(viewing)close();}
-function render(){const t=copy[lang()],found=window.aqFloatingSearchPublished?.(input.value);results.replaceChildren();if(!found){const p=document.createElement('p');p.textContent=t[3];results.append(p);return;}if(!found.length){const p=document.createElement('p');p.textContent=t[2];results.append(p);return;}for(const article of found){const item=document.createElement('button');item.type='button';item.textContent=article.title;item.lang=article.language;item.dir=article.language==='ar'?'rtl':'ltr';if(article.notice){const n=document.createElement('span');n.className='aq-missing-translation';n.textContent=article.notice;n.lang=lang();n.dir=lang()==='ar'?'rtl':'ltr';item.append(n);}item.addEventListener('click',()=>{close();showPage('articles',true,String(article.id));update();});results.append(item);}}
-function close(){overlay.hidden=true;}
-button.addEventListener('click',()=>{overlay.hidden=false;input.value='';render();input.focus();});
+button.hidden=viewing&&!isMobile.matches;}
+function render(){const t=copy[lang()],found=window.aqFloatingSearchPublished?.(input.value);results.replaceChildren();if(!found){const p=document.createElement('p');p.textContent=t[3];results.append(p);return;}if(!found.length){const p=document.createElement('p');p.textContent=t[2];results.append(p);return;}for(const article of found){const item=document.createElement('button');item.type='button';item.textContent=article.title;item.lang=article.language;item.dir=article.language==='ar'?'rtl':'ltr';if(article.notice){const n=document.createElement('span');n.className='aq-missing-translation';n.textContent=article.notice;n.lang=lang();n.dir=lang()==='ar'?'rtl':'ltr';item.append(n);}item.addEventListener('click',()=>{const origin=history.state?.aqNavigation?.id,query=input.value;close();showPage('articles',true,String(article.id));const destination=history.state?.aqNavigation?.id;if(origin&&destination&&origin!==destination)returnSearch={origin,destination,query};update();});results.append(item);}}
+function close(){overlay.hidden=true;button.setAttribute('aria-expanded','false');}
+function openSearch(query='',focusInput=true){overlay.hidden=false;button.setAttribute('aria-expanded','true');input.value=query;render();(focusInput?input:$('aqSearchClose')).focus({preventScroll:true});}
+button.addEventListener('click',()=>{returnSearch=null;openSearch();});
 $('aqSearchClose').addEventListener('click',()=>{close();button.focus();});
 overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden){close();button.focus()}});
 input.addEventListener('input',render);selector?.addEventListener('change',()=>{update();if(!overlay.hidden)render()});
-window.addEventListener('hashchange',()=>{update();requestAnimationFrame(update)});window.addEventListener('popstate',update);
+window.addEventListener('hashchange',()=>{update();requestAnimationFrame(update)});window.addEventListener('popstate',()=>{update();const id=history.state?.aqNavigation?.id;if(returnSearch&&id===returnSearch.origin){const query=returnSearch.query;returnSearch=null;openSearch(query,false);}else if(!overlay.hidden)close();});
+isMobile.addEventListener('change',update);
+document.addEventListener('focusin',e=>{const target=e.target;document.body.classList.toggle('aq-search-form-focus',!!(target?.matches?.('input, textarea, select, [contenteditable=true]')&&!overlay.contains(target)));});
+document.addEventListener('focusout',()=>requestAnimationFrame(()=>{const target=document.activeElement;document.body.classList.toggle('aq-search-form-focus',!!(target?.matches?.('input, textarea, select, [contenteditable=true]')&&!overlay.contains(target)));}));
 // Hide the floating button while scrolling down; restore on upward scroll or after returning near the top.
 let previousY=Math.max(0,window.scrollY), scrollQueued=false, accumulated=0;
 function syncFloatingVisibility(){
@@ -4830,5 +4835,25 @@ body #page-home section.aq-audience article.card .card-body a.btn::after{pointer
 #page-volunteer .aq-volunteer-benefits{grid-column:1/-1!important}
 body #page-home section.aq-audience .aq-section-head{width:min(720px,100%)!important;max-width:720px!important;margin:0 auto 20px!important;text-align:center!important}
 </style>
+<style id="aq-connectc-mobile-search-20261227">
+/* Full-width dock on phones. Desktop search keeps its established appearance. */
+#aqSearchDockLabel{display:none}
+@media(max-width:767px){
+  html{scroll-padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  body:has(#aqFloatingSearch:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
+  #aqSearchDock{position:fixed;inset:auto 0 0;z-index:800;background:#0d2438;border-top:1px solid #c9923e;padding:5px 12px calc(5px + env(safe-area-inset-bottom,0px));box-shadow:0 -3px 14px #102a4322;box-sizing:border-box}
+  #aqSearchDock:has(#aqFloatingSearch[hidden]){display:none}
+  body #aqSearchDock #aqFloatingSearch:not([hidden]),body #aqSearchDock #aqFloatingSearch.aq-scroll-hidden:not([hidden]),body #aqSearchDock #aqFloatingSearch.aq-left:not([hidden]){
+    position:static!important;inset:auto!important;width:100%!important;min-width:0!important;height:44px!important;min-height:44px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;padding:0 14px!important;border:1px solid #c9923e!important;border-radius:12px!important;background:#fffaf2!important;color:#102a43!important;box-shadow:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;box-sizing:border-box!important;text-align:start!important;direction:inherit;transition:none!important;
+  }
+  body #aqSearchDock #aqFloatingSearch svg{width:20px!important;height:20px!important;flex:none;color:#916525!important}
+  #aqSearchDockLabel{display:block;color:#102a43;font:600 14px/1.35 Cairo,system-ui,Arial,sans-serif}
+  body #aqSearchDock #aqFloatingSearch:focus-visible{outline:2px solid #f2cc82;outline-offset:2px}
+  #aqSearchOverlay{padding:10px 12px max(10px,env(safe-area-inset-bottom,0px));z-index:810}
+  #aqSearchDialog{max-height:min(85vh,85dvh);overscroll-behavior:contain}
+  body.aq-search-form-focus #aqSearchDock{visibility:hidden;pointer-events:none}
+}
+</style>
+
 </body>
 </html>
