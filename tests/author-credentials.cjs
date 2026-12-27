@@ -7,6 +7,7 @@ await page.locator('#demoVolunteer').click();await page.locator('#volunteerWorks
 await page.locator('#volunteerWorkspace [data-nav=editor]').click();
 await page.locator('#volunteerArticleTitle').fill('Synthetic credential test');
 await page.locator('#volunteerArticleForm .aq-rich-editor').fill('Synthetic article only.');
+await page.locator('#volunteerArticleForm .aq-editor-group').first().locator('summary').click();
 await page.locator('#volunteerArticleCredentials').fill('Studies only <b> not degree');
 await page.waitForTimeout(700);
 await page.locator('#volunteerArticleForm button[type=submit]').click();

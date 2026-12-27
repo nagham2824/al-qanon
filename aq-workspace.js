@@ -102,20 +102,36 @@ function fresh(role){save(role);const s=state[role];s.draftId=null;s.dirty=false
 function preview(role){let d=node('dialog','aq-editor-preview'),bar=node('div','actions'),body=node('div','aq-preview-copy');let values=snapshot(role),p=role==='admin'?'article':'volunteerArticle';let title=node('h2');title.textContent=values[p+'Title'];let subtitle=node('p');subtitle.textContent=values[p+'Subtitle'];let by=node('p');by.textContent=role==='admin'?values.articleAuthor:$('volunteerWelcomeName').textContent;let text=node('div');text.className='aq-formatted-body';AQArticleFormat.paint(text,values[p+'Body']);body.dir=values[p+'Lang']==='ar'?'rtl':'ltr';body.lang=values[p+'Lang'];const credentials=node('p','aq-author-credentials');credentials.textContent=values[p+'Credentials']||'';body.append(title,subtitle,by);if(credentials.textContent)body.append(credentials);body.append(text);for(let link of [values[p+'Source'],...(values[p+'Sources']||'').split('\n')]){if(!link)continue;let url=safeHttpUrl(link.trim());if(url){let a=node('a');a.textContent=link;a.href=url;a.target='_blank';a.rel='noopener noreferrer';body.append(a)}}bar.append(button(17,()=>body.classList.add('mobile')),button(18,()=>body.classList.remove('mobile')),button(19,()=>d.close()));d.append(bar,body);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal()}
 const richEditors=[];
 function installRichEditor(field,form,language){
+ const studio=form.id==='volunteerArticleForm';
  const api=AQArticleFormat,toolbar=node('div','aq-rich-toolbar'),edit=node('div','aq-rich-editor'),notice=node('p','aq-rich-error');edit.contentEditable='true';edit.setAttribute('role','textbox');edit.setAttribute('aria-multiline','true');edit.setAttribute('aria-label','Article text');notice.setAttribute('role','status');
- field.before(toolbar,edit,notice);field.classList.add('aq-rich-source');field.tabIndex=-1;field.setAttribute('aria-hidden','true');field.required=false;
- const descriptor=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value');let syncing=false,invalid=false;
+ const canvas=node('div','aq-writing-canvas'),paper=node('div','aq-writing-paper'),footer=node('div','aq-writing-counter'),count=node('span'),canvasTag=node('span');
+ if(studio){toolbar.setAttribute('role','toolbar');canvas.append(toolbar,paper,footer);paper.append(edit,notice);footer.append(canvasTag,count);field.before(canvas);}else field.before(toolbar,edit,notice);field.classList.add('aq-rich-source');field.tabIndex=-1;field.setAttribute('aria-hidden','true');field.required=false;
+ const descriptor=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value');let syncing=false,invalid=false,lastRange=null;
  const setDir=()=>{edit.dir=language.value==='ar'?'rtl':'ltr';edit.lang=language.value;};
- const render=()=>{api.paint(edit,descriptor.get.call(field));setDir();invalid=false;notice.textContent='';};
+ const render=()=>{api.paint(edit,descriptor.get.call(field));setDir();lastRange=null;invalid=false;notice.textContent='';if(studio)updateCount();};
  Object.defineProperty(field,'value',{get(){return descriptor.get.call(this)},set(v){descriptor.set.call(this,v);if(!syncing)render();},configurable:true});
  const copy={ar:['فقرة','عنوان 2','عنوان 3','عريض','مائل','تسطير','قائمة','ترقيم','اقتباس','رابط','صورة','تراجع','إعادة','رابط HTTPS','وصف الصورة','تجاوز المقال الحد المسموح.','نص المقال'],nl:['Alinea','Kop 2','Kop 3','Vet','Cursief','Onderstrepen','Lijst','Nummering','Citaat','Link','Afbeelding','Ongedaan','Opnieuw','HTTPS-link','Afbeeldingsbeschrijving','Artikel is te lang.','Artikeltekst'],en:['Paragraph','Heading 2','Heading 3','Bold','Italic','Underline','List','Numbered list','Quote','Link','Image','Undo','Redo','HTTPS link','Image description','Article is too long.','Article text'],tr:['Paragraf','Başlık 2','Başlık 3','Kalın','İtalik','Altı çizili','Liste','Numaralı liste','Alıntı','Bağlantı','Görsel','Geri al','Yinele','HTTPS bağlantı','Görsel açıklaması','Makale çok uzun.','Makale metni']};
  const labels=()=>copy[currentLang]||copy.ar;
- const sync=()=>{try{const nodes=api.fromDom(edit);const formatted=!!edit.querySelector('h2,h3,b,strong,i,em,u,ul,ol,blockquote,a,img');const value=formatted?api.encode(nodes):edit.innerText.trim()?edit.innerText:'';if(value.length>30000)throw Error();syncing=true;descriptor.set.call(field,value);syncing=false;invalid=false;notice.textContent='';field.dispatchEvent(new Event('input',{bubbles:true}));}catch{invalid=true;notice.textContent=labels()[15];}};
+ const studioCopy={ar:['ابدأ كتابة مقالك هنا…','مساحة الكتابة','كلمة','أدوات التحرير','اكتب مقالك'],nl:['Begin hier met schrijven…','Schrijfruimte','woorden','Bewerkingswerkbalk','Schrijf je artikel'],en:['Start writing your article…','Writing space','words','Formatting toolbar','Write your article'],tr:['Makalenizi burada yazmaya başlayın…','Yazma alanı','kelime','Biçimlendirme araçları','Makalenizi yazın']};
+ const studioLabels=()=>studioCopy[currentLang]||studioCopy.ar;
+ function updateCount(){const l=studioLabels(),text=edit.innerText.trim();count.textContent=new Intl.NumberFormat(currentLang).format(text?text.split(/\s+/u).length:0)+' '+l[2];}
+ const remember=()=>{const sel=getSelection();if(sel?.rangeCount&&edit.contains(sel.anchorNode)&&edit.contains(sel.focusNode))lastRange=sel.getRangeAt(0).cloneRange()};
+ if(studio){edit.addEventListener('keyup',remember);edit.addEventListener('pointerup',remember);document.addEventListener('selectionchange',remember);}
+
+ const sync=()=>{try{const nodes=api.fromDom(edit);const formatted=!!edit.querySelector('h2,h3,b,strong,i,em,u,ul,ol,blockquote,a,img');const value=formatted?api.encode(nodes):edit.innerText.trim()?edit.innerText:'';if(value.length>30000)throw Error();syncing=true;descriptor.set.call(field,value);syncing=false;invalid=false;notice.textContent='';field.dispatchEvent(new Event('input',{bubbles:true}));if(studio){updateCount();remember();}}catch{invalid=true;notice.textContent=labels()[15];}};
  edit.addEventListener('input',sync);edit.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));sync();});edit.addEventListener('drop',e=>e.preventDefault());
  form.addEventListener('submit',e=>{if(invalid||!field.value.trim()){e.preventDefault();e.stopImmediatePropagation();edit.focus();}},true);form.addEventListener('reset',()=>queueMicrotask(render));language.addEventListener('change',setDir);
  const commands=[['formatBlock','p'],['formatBlock','h2'],['formatBlock','h3'],['bold'],['italic'],['underline'],['insertUnorderedList'],['insertOrderedList'],['formatBlock','blockquote'],['link'],['image'],['undo'],['redo']];
- const buttons=commands.map(([command,value],i)=>{const b=node('button');b.type='button';b.dataset.aqRichCommand=command+(value?'-'+value:'');b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>{edit.focus();if(command==='link'){const href=api.url(prompt(labels()[13])||'');if(!href)return;document.execCommand('createLink',false,href)}else if(command==='image'){const src=api.url(prompt(labels()[13]+' (aq-law.nl)')||'',true);if(!src)return;const alt=prompt(labels()[14])||'';if(!alt.trim())return;const img=node('img');img.src=src;img.alt=alt;document.execCommand('insertHTML',false,img.outerHTML)}else document.execCommand(command,false,value||null);sync();};toolbar.append(b);return b});
- const translate=()=>{buttons.forEach((b,i)=>{b.textContent=labels()[i];b.setAttribute('aria-label',labels()[i])});edit.setAttribute('aria-label',labels()[16]);setDir();};richEditors.push(translate);new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});render();translate();
+ const buttons=commands.map(([command,value],i)=>{const b=node('button');b.type='button';b.dataset.aqRichCommand=command+(value?'-'+value:'');b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>{edit.focus();if(studio&&lastRange&&edit.contains(lastRange.commonAncestorContainer)){const sel=getSelection();sel.removeAllRanges();sel.addRange(lastRange);} if(command==='link'){const href=api.url(prompt(labels()[13])||'');if(!href)return;document.execCommand('createLink',false,href)}else if(command==='image'){const src=api.url(prompt(labels()[13]+' (aq-law.nl)')||'',true);if(!src)return;const alt=prompt(labels()[14])||'';if(!alt.trim())return;const img=node('img');img.src=src;img.alt=alt;document.execCommand('insertHTML',false,img.outerHTML)}else document.execCommand(command,false,value||null);sync();};if(studio){b.classList.add('aq-tool-button');if([0,3,6,9,11].includes(i))b.classList.add('aq-tool-group-start');}toolbar.append(b);return b});
+ const iconShapes=['<span class="aq-tool-type">¶</span>','<span class="aq-tool-type">H<sub>2</sub></span>','<span class="aq-tool-type">H<sub>3</sub></span>','<b>B</b>','<i>I</i>','<u>U</u>',
+  '<svg viewBox="0 0 24 24"><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/><path d="M9 6h11M9 12h11M9 18h11"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M3 4h1v4M3 11c0-2 3-2 3 0 0 1-3 2-3 3h3M3 17h3l-2 2c2-1 3 2-1 2"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M5 6h6v7H5zM5 13c4 0 5-2 5-6M15 6h6v7h-6zM15 13c4 0 5-2 5-6"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M10 13l4-4M7 16l-2 2a4 4 0 0 0 6 6l4-4a4 4 0 0 0 0-6M17 8l2-2a4 4 0 0 0-6-6l-4 4a4 4 0 0 0 0 6" transform="translate(0 1) scale(.9)"/></svg>',
+  '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.7"/><path d="M4 17l5-5 4 4 3-3 5 5"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M9 4L4 9l5 5M4 9h10a6 6 0 0 1 0 12"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M15 4l5 5-5 5M20 9H10a6 6 0 0 0 0 12"/></svg>'];
+ const translate=()=>{buttons.forEach((b,i)=>{if(studio)b.innerHTML=iconShapes[i];else b.textContent=labels()[i];b.setAttribute('aria-label',labels()[i]);b.title=labels()[i];});edit.setAttribute('aria-label',labels()[16]);if(studio){const l=studioLabels();edit.dataset.placeholder=l[0];toolbar.setAttribute('aria-label',l[3]);canvasTag.textContent=l[1];updateCount();}setDir();};richEditors.push(translate);new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});render();translate();
 }
 for(const [role,s] of Object.entries(spaces)){
  let f=role==='admin'?aForm:vForm,st=state[role],actions=node('div','actions form-row full');st.status=node('div','aq-draft-status');st.status.setAttribute('aria-live','polite');actions.append(button(14,()=>save(role,true)),button(16,()=>preview(role)),st.status);f.insertBefore(actions,f.querySelector('button[type=submit]').closest('.form-row'));
@@ -131,6 +147,15 @@ for(const [role,s] of Object.entries(spaces)){
  f.addEventListener('reset',()=>{clearTimeout(st.timer)});
  const tbody=$(role==='admin'?'articleBody':'volunteerArticleBody');
  installRichEditor(tbody,f,$(role==='admin'?'articleLang':'volunteerArticleLang'));
+ if(role==='volunteer'){
+  f.classList.add('aq-writing-studio');
+  const intro=node('section','aq-studio-intro'),brand=node('span','aq-studio-brand'),heading=node('h3'),desc=node('p'),mark=node('span','aq-studio-mark');brand.textContent='AQ  /  EDITORIAL STUDIO';mark.textContent='AQ';intro.append(brand,heading,desc,mark);
+  const titleRow=$('volunteerArticleTitle').closest('.form-row');f.insertBefore(intro,titleRow);
+  const text={ar:['استوديو التحرير','مساحة هادئة للكتابة والتنسيق ومراجعة المقال قبل إرساله.','عنوان واضح لمقالك','عنوان فرعي (اختياري)'],nl:['Redactiestudio','Een rustige ruimte om je artikel te schrijven, op te maken en te bekijken.','Een duidelijke titel','Ondertitel (optioneel)'],en:['Editorial studio','A quiet space to write, format and review your article.','A clear article title','Subtitle (optional)'],tr:['Editör stüdyosu','Makalenizi yazmak, biçimlendirmek ve incelemek için sakin bir alan.','Makaleniz için açık bir başlık','Alt başlık (isteğe bağlı)']};
+  const studioText=()=>{const c=text[currentLang]||text.ar;heading.textContent=c[0];desc.textContent=c[1];$('volunteerArticleTitle').placeholder=c[2];$('volunteerArticleSubtitle').placeholder=c[3];};new MutationObserver(studioText).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});studioText();
+  const submit=f.querySelector('button[type=submit]');actions.classList.add('aq-studio-actions');actions.querySelector('[data-aq-workspace-label="14"]').classList.add('aq-studio-save');actions.querySelector('[data-aq-workspace-label="16"]').classList.add('aq-studio-preview');const submitRow=submit.closest('.form-row');submit.classList.add('aq-studio-submit');actions.append(submit);if(submitRow&&submitRow!==actions&&!submitRow.children.length)submitRow.remove();
+ }
+
 
  if(!s.workspace.classList.contains('hidden'))void activateDrafts(role)
 }
@@ -144,8 +169,16 @@ function collapseFields(form,ids,idx,before){
 }
 for(const [f,pre,legal] of [[aForm,'article',['articleLegalArea','articleLegalBranch','articleLegalSubject']],[vForm,'volunteerArticle',['volunteerLegalArea','volunteerLegalBranch','volunteerLegalSubject']]]){
  const body=$(pre+'Body').closest('.form-row');
- collapseFields(f,[pre+'Category',...legal,pre+'Lang'],1,body);
- collapseFields(f,[pre+'Source',pre+'Sources'],2,body.nextSibling);
+ if(f===vForm){
+  const title=$(pre+'Title').closest('.form-row'),subtitle=$(pre+'Subtitle').closest('.form-row'),language=$(pre+'Lang').closest('.form-row');
+  title.after(subtitle);language.classList.add('aq-studio-language');body.before(language);
+  const meta=collapseFields(f,[pre+'Category',...legal,pre+'Credentials'],1,body.nextSibling);
+  const metaSummary=meta.querySelector('summary');delete metaSummary.dataset.aqExtra;const metaLabels={ar:'التصنيف وبيانات الكاتب',nl:'Classificatie en auteursgegevens',en:'Classification and author details',tr:'Sınıflandırma ve yazar bilgileri'};const updateMeta=()=>metaSummary.textContent=metaLabels[currentLang]||metaLabels.ar;new MutationObserver(updateMeta).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});updateMeta();
+  collapseFields(f,[pre+'Source',pre+'Sources'],2,meta.nextSibling);
+ }else{
+  collapseFields(f,[pre+'Category',...legal,pre+'Lang'],1,body);
+  collapseFields(f,[pre+'Source',pre+'Sources'],2,body.nextSibling);
+ }
 }
 const adminFilter=$('aqAdminFilterGroup'),searchRow=$('aqAdminArticleSearch').closest('.form-row'),filterStatus=$('aqAdminArticleStatus').closest('.form-row');
 filterStatus.hidden=true;
