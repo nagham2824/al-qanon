@@ -368,3 +368,42 @@
 #page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-language>select{align-self:center!important;flex:0 1 auto!important;}
 #page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-intro .aq-studio-brand{font-family:system-ui,Tahoma,sans-serif!important;}
 @media(max-width:600px){#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-intro{padding:15px 16px!important;}#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-intro h3{font-size:23px!important;}}
+
+/* Editorial workflow: tighter presentation, persistent prompts and true save feedback. */
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm{gap:9px!important;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-intro{padding:13px 18px!important;border-radius:12px!important;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-intro .aq-studio-brand{font-size:11px!important;letter-spacing:normal!important;text-align:start!important;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-intro h3{margin:3px 0 2px!important;font-size:clamp(22px,2.4vw,27px)!important;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-intro p{font-size:12px!important;line-height:1.55!important;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .form-row>label{margin:0 0 4px!important;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm #volunteerArticleTitle{min-height:44px!important;padding-block:7px!important;font-size:clamp(18px,2.2vw,24px)!important;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm #volunteerArticleSubtitle{min-height:39px!important;padding-block:6px!important;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-writing-canvas{margin:3px 0 0!important;overflow:clip;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-rich-toolbar{padding:5px!important;gap:2px!important;position:sticky;top:66px;z-index:5;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-tool-button[aria-pressed=true]{background:#e8c68a30!important;color:#f4d18c!important;border-color:#d6ad66!important;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-writing-paper{margin:clamp(7px,1.6vw,16px)!important;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-writing-counter{display:flex!important;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px 12px;padding:0 12px 9px!important;font-size:12px!important;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-live-status{flex:1 1 36%!important;min-height:0!important;font-size:12px!important;text-align:start;color:#53636b!important;margin:0!important;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-live-status[data-save-state=saved]{color:#30624a!important;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-live-status[data-save-state=error],#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-live-status[data-save-state=invalid]{color:#9e2525!important;font-weight:700;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-shortcut{font-size:11px;color:#687681;white-space:nowrap;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-editor-group>summary{min-height:40px!important;padding-block:7px!important;}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-actions{padding:8px!important;gap:8px!important;}
+/* The public search still behaves normally everywhere else; it is unnecessary in a signed-in writing workspace. */
+body:has(#page-volunteer-login.active #volunteerWorkspace[data-studio-open=true]:not(.hidden)) #aqFloatingSearch{display:none!important;}
+@media(max-width:600px){
+ #page-volunteer-login #volunteerWorkspace #volunteerArticleForm{gap:8px!important;}
+ #page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-intro{padding:11px 13px!important;}
+ #page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-intro h3{font-size:22px!important;}
+ #page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-rich-toolbar{top:84px;}
+ #page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-rich-editor{min-height:clamp(250px,42vh,350px)!important;}
+ #page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-live-status{flex:1 1 100%!important;font-size:11px!important;}
+ #page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-shortcut{display:none!important;}
+}
+@media(max-height:600px){#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-rich-toolbar{position:static!important;}}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-tool-help{color:#eacb8b!important;font-size:17px!important;border:1px solid #d5bc8d66!important;}
+.aq-studio-help-dialog{width:min(92vw,480px);max-height:85dvh;overflow:auto;background:#fffdf8;color:#102a43;border:1px solid #c9a665;border-radius:14px;padding:20px;}
+.aq-studio-help-dialog::backdrop{background:#0b203399;}
+.aq-studio-help-dialog h3{margin:0 0 6px;font-size:19px;color:#102a43;}.aq-studio-help-dialog p{font-size:14px;line-height:1.75;color:#4c606c;}
+.aq-studio-tools-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0 18px;font-size:13px;}
+.aq-studio-tools-guide>div{display:flex;align-items:center;gap:7px;background:#f2ecdf;padding:8px;border-radius:6px;}.aq-studio-tools-guide>div>span:first-child{width:24px;min-width:24px;text-align:center;}.aq-studio-tools-guide svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
