@@ -407,3 +407,121 @@ body:has(#page-volunteer-login.active #volunteerWorkspace[data-studio-open=true]
 .aq-studio-help-dialog h3{margin:0 0 6px;font-size:19px;color:#102a43;}.aq-studio-help-dialog p{font-size:14px;line-height:1.75;color:#4c606c;}
 .aq-studio-tools-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0 18px;font-size:13px;}
 .aq-studio-tools-guide>div{display:flex;align-items:center;gap:7px;background:#f2ecdf;padding:8px;border-radius:6px;}.aq-studio-tools-guide>div>span:first-child{width:24px;min-width:24px;text-align:center;}.aq-studio-tools-guide svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+
+/* AQ Writer workspace — document library, scoped to the volunteer account. */
+#page-volunteer-login #volunteerWorkspace .aq-workspace-shell{grid-template-columns:minmax(180px,205px) minmax(0,1fr);gap:22px!important;align-items:start}
+#page-volunteer-login #volunteerWorkspace .aq-workspace-nav{min-height:0!important;border-radius:12px!important;padding:12px!important}
+#page-volunteer-login #volunteerWorkspace .aq-workspace-identity{padding:10px 6px!important;margin:0 0 10px!important;overflow-wrap:anywhere}
+#page-volunteer-login #volunteerWorkspace .aq-workspace-link{border-radius:8px!important;min-height:44px!important;font-size:14px!important}
+#page-volunteer-login #volunteerWorkspace .aq-workspace-nav>.actions{margin-top:12px!important;padding-top:12px!important}
+#page-volunteer-login #volunteerWorkspace .aq-workspace-top[data-pane=list]{border:0!important;padding:5px 0!important;margin:0 0 2px!important}
+#page-volunteer-login #volunteerWorkspace .aq-workspace-top[data-pane=list]>button{background:#dcb365!important;border:1px solid #dcb365!important;color:#102a43!important;font-size:14px!important;min-height:44px!important;border-radius:9px!important;padding:7px 17px!important}
+#page-volunteer-login #volunteerWorkspace .aq-document-description{font-size:14px!important;color:#52636f!important;margin:0 0 13px!important;line-height:1.55!important}
+#page-volunteer-login #volunteerWorkspace .aq-status-tabs{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px!important;border:1px solid #e3d9c9!important;border-radius:11px!important;background:#fffdf9!important;padding:4px!important;margin:0 0 12px!important}
+#page-volunteer-login #volunteerWorkspace .aq-status-tabs button{font-size:13px!important;min-height:44px!important;line-height:1.3!important;overflow-wrap:anywhere;border:0!important;border-radius:7px!important;padding:6px 5px!important;color:#485965!important}
+#page-volunteer-login #volunteerWorkspace .aq-status-tabs button[aria-pressed=true]{color:#fffdf9!important;background:#112c43!important;font-weight:650!important}
+#page-volunteer-login #volunteerWorkspace .aq-volunteer-articles>.actions{margin:0!important;min-height:0!important;justify-content:flex-end!important;padding:0!important}
+#page-volunteer-login #volunteerWorkspace #volunteerRemovalStatus:empty{display:none!important}
+#page-volunteer-login #volunteerWorkspace #volunteerArticlesList{margin:0!important;display:grid!important;gap:8px!important}
+#page-volunteer-login #volunteerWorkspace .aq-volunteer-document,#page-volunteer-login #volunteerWorkspace #volunteerArticlesList>.aq-volunteer-document{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto;align-items:center!important;gap:10px!important;background:#fffdf9!important;border:1px solid #e2d9cb!important;border-radius:11px!important;padding:12px!important;margin:0 0 8px!important;box-shadow:none!important;overflow:visible!important;text-align:start!important;min-width:0}
+#page-volunteer-login #volunteerWorkspace #volunteerArticlesList>.aq-volunteer-document{margin:0!important}
+#page-volunteer-login #volunteerWorkspace .aq-doc-icon{width:38px;height:42px;border-radius:8px;display:grid;place-items:center;background:#f3ebdc;color:#936c2e;align-self:start}
+#page-volunteer-login #volunteerWorkspace .aq-doc-icon svg{width:22px;height:22px}
+#page-volunteer-login #volunteerWorkspace .aq-document-main{min-width:0;overflow-wrap:anywhere}
+#page-volunteer-login #volunteerWorkspace .aq-document-main h4,#page-volunteer-login #volunteerWorkspace #volunteerArticlesList .aq-document-main h4{font-size:15px!important;font-weight:700!important;line-height:1.65!important;color:#102a43!important;margin:0 0 5px!important;text-align:start!important}
+#page-volunteer-login #volunteerWorkspace .aq-volunteer-meta{display:flex!important;flex-wrap:wrap;gap:6px 9px!important;align-items:center!important;font-size:12px!important;color:#546570!important}
+#page-volunteer-login #volunteerWorkspace .aq-volunteer-meta .aq-review-status{border:0!important;border-radius:5px!important;padding:2px 7px!important;font-size:12px!important;line-height:1.6!important;background:#e8edf0!important;color:#425965!important;white-space:normal!important;margin:0!important}
+#page-volunteer-login #volunteerWorkspace .aq-volunteer-meta .aq-review-status[data-status=published]{background:#e2eee5!important;color:#25613d!important}
+#page-volunteer-login #volunteerWorkspace .aq-volunteer-meta .aq-review-status[data-status=pending_review]{background:#f8ecd5!important;color:#76501a!important}
+#page-volunteer-login #volunteerWorkspace .aq-volunteer-meta .aq-review-status[data-status=rejected]{background:#f8e6e3!important;color:#8b3933!important}
+#page-volunteer-login #volunteerWorkspace .aq-volunteer-meta .aq-review-status[data-status=draft]{background:#e8edf4!important;color:#344b70!important}
+#page-volunteer-login #volunteerWorkspace .aq-document-actions{display:flex!important;align-items:center;gap:4px;justify-content:flex-end;min-width:0}
+#page-volunteer-login #volunteerWorkspace .aq-document-primary,#page-volunteer-login #volunteerWorkspace #volunteerArticlesList .aq-document-primary{min-height:44px!important;width:auto!important;min-width:0!important;margin:0!important;padding:5px 10px!important;box-shadow:none!important;border:1px solid #c8b48d!important;background:#fffdf9!important;color:#102a43!important;border-radius:7px!important;white-space:normal!important;font-size:13px!important;font-weight:700!important;line-height:1.4!important}
+#page-volunteer-login #volunteerWorkspace .aq-document-actions .aq-row-actions{margin:0!important}
+#page-volunteer-login #volunteerWorkspace .aq-document-actions .aq-row-actions>summary{border-radius:7px!important;width:44px!important;min-height:44px!important;background:#f3eee5!important;font-size:25px!important}
+#page-volunteer-login #volunteerWorkspace .aq-document-actions .aq-row-actions[open]>.aq-volunteer-actions{z-index:30!important;width:min(280px,76vw)!important;border-radius:9px!important;font-size:14px!important}
+#page-volunteer-login #volunteerWorkspace .aq-document-actions .aq-volunteer-actions button{min-height:44px!important;box-shadow:none!important;font-size:13px!important}
+#page-volunteer-login #volunteerWorkspace .aq-document-actions .aq-volunteer-actions .danger{color:#8e2c29!important;background:#fff7f5!important;border-color:#e8bcb7!important}
+#page-volunteer-login #volunteerWorkspace #volunteerArticlesList .aq-review-reason{grid-column:2/-1!important;font-size:12px!important;margin:0!important;padding:7px 9px!important;border-radius:7px!important;background:#f7ede6!important;color:#79443e!important}
+#page-volunteer-login #volunteerWorkspace .aq-local-drafts-note{color:#586771!important;font-size:13px!important;margin:0 0 10px!important}
+#page-volunteer-login #volunteerWorkspace .aq-list-empty{padding:20px!important;color:#586771!important;text-align:center!important;border:1px dashed #d5c9b5!important;background:#fffdf9!important;border-radius:9px!important;font-size:14px!important}
+body:has(#page-volunteer-login.active #volunteerWorkspace:not(.hidden)) #aqFloatingSearch{display:none!important}
+@media (max-width:1100px), (pointer:coarse) and (max-width:1400px){
+ #page-volunteer-login #volunteerWorkspace .aq-workspace-shell{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ #page-volunteer-login #volunteerWorkspace .aq-workspace-nav{position:static!important;padding:9px!important}
+ #page-volunteer-login #volunteerWorkspace .aq-workspace-mobilebar{display:flex!important}
+ #page-volunteer-login #volunteerWorkspace .aq-workspace-mobilebar .aq-workspace-identity{display:block!important;flex:1;min-width:0;padding:2px 4px!important;margin:0!important;border:0!important}
+ #page-volunteer-login #volunteerWorkspace .aq-workspace-menu{display:block!important;width:auto!important;min-height:44px!important;color:#fffdf9!important;flex:none;font-size:13px!important}
+ #page-volunteer-login #volunteerWorkspace .aq-workspace-nav>.aq-workspace-links,#page-volunteer-login #volunteerWorkspace .aq-workspace-nav:not(.is-open)>.aq-workspace-links{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important;margin-top:8px!important}
+ #page-volunteer-login #volunteerWorkspace .aq-workspace-link{justify-content:center;text-align:center!important;gap:5px!important;min-width:0;padding:5px 3px!important;font-size:13px!important;line-height:1.3!important}
+ #page-volunteer-login #volunteerWorkspace .aq-workspace-link::before{width:auto!important;font-size:17px!important}
+ #page-volunteer-login #volunteerWorkspace .aq-workspace-nav:not(.is-open)>.actions{display:none!important}
+ #page-volunteer-login #volunteerWorkspace .aq-workspace-nav.is-open>.actions{display:block!important}
+}
+@media(max-width:600px){
+ #page-volunteer-login #volunteerWorkspace .aq-status-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #page-volunteer-login #volunteerWorkspace .aq-volunteer-document,#page-volunteer-login #volunteerWorkspace #volunteerArticlesList>.aq-volunteer-document{grid-template-columns:34px minmax(0,1fr)!important;padding:10px!important;gap:8px 10px!important}
+ #page-volunteer-login #volunteerWorkspace .aq-doc-icon{width:34px;height:38px}
+ #page-volunteer-login #volunteerWorkspace .aq-document-actions{grid-column:2/-1;justify-content:space-between}
+ #page-volunteer-login #volunteerWorkspace .aq-document-actions .aq-document-primary{flex:1;max-width:240px}
+ #page-volunteer-login #volunteerWorkspace .aq-document-description{font-size:13px!important}
+}
+body:has(#page-volunteer-login.active #volunteerWorkspace:not(.hidden)){min-height:100dvh!important;display:flex!important;flex-direction:column!important}
+body:has(#page-volunteer-login.active #volunteerWorkspace:not(.hidden))>main{flex:1 0 auto!important;min-width:0!important}
+body:has(#page-volunteer-login.active #volunteerWorkspace:not(.hidden))>footer{flex:none!important;margin-top:auto!important}
+.aq-document-preview .aq-review-content{max-height:none!important;overflow:visible!important;margin:0!important}
+.aq-document-preview .actions{display:flex;justify-content:flex-end}
+
+/* Volunteer account — small editable sections, localized profile versions. */
+#page-volunteer-login #volunteerWorkspace .aq-workspace-top[data-pane=profile]{border:0!important;padding:5px 0!important;margin:0 0 4px!important}
+#page-volunteer-login #volunteerWorkspace .aq-workspace-pane[data-pane=profile]{display:flex;flex-direction:column;gap:12px!important}
+#page-volunteer-login #volunteerWorkspace .aq-workspace-pane[data-pane=profile][hidden]{display:none!important}
+#page-volunteer-login #volunteerWorkspace #volunteerExpiry{order:10;text-align:start!important;font-size:12px!important;line-height:1.55!important;color:#566775!important;margin:0!important;padding:4px 5px!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-intro{text-align:start!important;font-size:14px!important;color:#52636f!important;margin:0 0 12px!important}
+#page-volunteer-login #volunteerWorkspace #aqVolunteerProfileForm.aq-profile-settings{max-width:none!important;width:100%!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px!important;padding:0!important;margin:0!important;align-items:start!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-box{display:flex;flex-direction:column;gap:9px!important;min-width:0!important;margin:0!important;padding:15px!important;background:#fffdf9!important;border:1px solid #e1d7c6!important;border-radius:12px!important;box-shadow:none!important;text-align:start!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-box h3{display:block!important;font-size:17px!important;color:#102a43!important;line-height:1.45!important;font-weight:700!important;margin:0!important;text-align:start!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-hint{margin:0!important;font-size:13px!important;line-height:1.55!important;color:#61717b!important;text-align:start!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-photo{grid-column:1/-1!important;display:grid!important;grid-template-columns:66px minmax(0,1fr);align-items:center!important;gap:12px!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-photo-content{display:flex;flex-direction:column;gap:5px!important;min-width:0}
+#page-volunteer-login #volunteerWorkspace .aq-profile-avatar{height:64px;width:64px;border:1px solid #dbc8a7;border-radius:50%;background:#f1e7d5;color:#84653a;display:grid;place-items:center;overflow:hidden}
+#page-volunteer-login #volunteerWorkspace .aq-profile-avatar-placeholder{display:grid;place-items:center;width:100%;height:100%}
+#page-volunteer-login #volunteerWorkspace .aq-profile-avatar-placeholder svg{width:37px;height:37px}
+#page-volunteer-login #volunteerWorkspace #aqVolunteerAvatarPreview{width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center}
+#page-volunteer-login #volunteerWorkspace .aq-profile-picker{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+#page-volunteer-login #volunteerWorkspace .aq-profile-file-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;min-height:0!important;clip-path:inset(50%);overflow:hidden;white-space:nowrap;opacity:0}
+#page-volunteer-login #volunteerWorkspace .aq-profile-file-label{display:inline-flex!important;align-items:center;min-height:44px!important;padding:5px 12px!important;justify-content:center;border-radius:6px;border:1px solid #ceb88f;background:#fffdf9;color:#102a43!important;font-size:13px!important;font-weight:700!important;cursor:pointer;margin:0!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-picker:focus-within .aq-profile-file-label{outline:2px solid #a87d45;outline-offset:2px}
+#page-volunteer-login #volunteerWorkspace .aq-profile-picker:has(.aq-profile-file-input:disabled) .aq-profile-file-label{opacity:.55;cursor:not-allowed}
+#page-volunteer-login #volunteerWorkspace .aq-profile-filename{font-size:12px;color:#64727c;overflow-wrap:anywhere;min-width:0}
+#page-volunteer-login #volunteerWorkspace .aq-profile-details{grid-column:1/2!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-prefs{grid-column:2/3!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-caption{margin:3px 0 0!important;font-size:13px!important;font-weight:650;color:#405665;text-align:start!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-language-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px!important;padding:4px!important;border:1px solid #e0d6c6;background:#f5f0e7;border-radius:8px;min-width:0}
+#page-volunteer-login #volunteerWorkspace .aq-profile-language-tab{font:inherit!important;font-size:13px!important;font-weight:600!important;min-height:44px!important;padding:4px!important;background:transparent!important;color:#52636c!important;border:0!important;border-radius:5px!important;box-shadow:none!important;overflow-wrap:anywhere;line-height:1.3!important;cursor:pointer}
+#page-volunteer-login #volunteerWorkspace .aq-profile-language-tab[aria-pressed=true]{background:#102a43!important;color:#fffdf9!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-fields{display:grid;gap:9px;min-width:0}
+#page-volunteer-login #volunteerWorkspace .aq-profile-field{display:flex;flex-direction:column;gap:4px;min-width:0;text-align:start!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-field label{display:block!important;text-align:start!important;font-weight:650!important;font-size:13px!important;margin:0!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-field :is(input,textarea,select){min-height:44px!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;border-radius:8px!important;background:#fff!important;padding:8px 11px!important;border:1px solid #cfc7b8!important;margin:0!important;color:#102a43!important;font-family:inherit!important;font-size:16px!important;text-align:start!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-field textarea{min-height:94px!important;resize:vertical;line-height:1.6!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-savebar{grid-column:1/-1!important;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px!important;padding:3px 0!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-savebar #aqVolunteerProfileStatus{min-width:0!important;flex:1 1 152px!important;text-align:start!important;margin:0!important;font-size:13px!important;color:#42634e!important;line-height:1.6!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-savebar #aqVolunteerProfileStatus.error{color:#8e2c29!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-savebar button[type=submit]{width:auto!important;min-width:146px!important;min-height:44px!important;padding:8px 16px!important;font-size:14px!important;border-radius:8px!important;background:#102a43!important;color:#fffdf9!important;border:1px solid #102a43!important;box-shadow:none!important;margin:0!important}
+#page-volunteer-login #volunteerWorkspace .aq-profile-retry{min-height:44px;color:#8e2c29;border:1px solid #dcb0a5;border-radius:8px;background:#fff8f5;padding:6px 12px;font:inherit;font-size:13px}
+@media(max-width:850px){
+ #page-volunteer-login #volunteerWorkspace #aqVolunteerProfileForm.aq-profile-settings{grid-template-columns:minmax(0,1fr)!important}
+ #page-volunteer-login #volunteerWorkspace .aq-profile-details,#page-volunteer-login #volunteerWorkspace .aq-profile-prefs{grid-column:1/-1!important}
+ #page-volunteer-login #volunteerWorkspace .aq-profile-box{padding:12px!important}
+ #page-volunteer-login #volunteerWorkspace .aq-profile-box h3{font-size:16px!important}
+ #page-volunteer-login #volunteerWorkspace .aq-profile-savebar #aqVolunteerProfileStatus:empty{display:none!important}
+}
+#page-volunteer-login #volunteerWorkspace #aqVolunteerProfile .aq-profile-intro{display:block!important;width:100%!important;max-width:none!important;text-align:start!important;margin:0 0 10px!important}
+@media(min-width:851px){
+ #page-volunteer-login #volunteerWorkspace #aqVolunteerProfileForm.aq-profile-settings{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;align-items:stretch!important}
+ #page-volunteer-login #volunteerWorkspace .aq-profile-details{grid-column:1/2!important;grid-row:1/3!important}
+ #page-volunteer-login #volunteerWorkspace .aq-profile-photo{grid-column:2/3!important;grid-row:1!important;align-content:center!important}
+ #page-volunteer-login #volunteerWorkspace .aq-profile-prefs{grid-column:2/3!important;grid-row:2!important}
+ #page-volunteer-login #volunteerWorkspace .aq-profile-savebar{grid-row:3!important}
+}
