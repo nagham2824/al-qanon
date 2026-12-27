@@ -525,3 +525,14 @@ body:has(#page-volunteer-login.active #volunteerWorkspace:not(.hidden))>footer{f
  #page-volunteer-login #volunteerWorkspace .aq-profile-prefs{grid-column:2/3!important;grid-row:2!important}
  #page-volunteer-login #volunteerWorkspace .aq-profile-savebar{grid-row:3!important}
 }
+
+/* V2: preview and save stay adjacent at the logical end; submit remains distinct. */
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-actions{flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-end!important;align-items:center!important}
+#page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-actions>.aq-studio-submit{order:-1!important;margin-inline-end:auto!important}
+@media(max-width:600px){
+ #page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-actions>.aq-studio-submit{order:3!important;margin-inline-end:0!important;grid-column:1/-1!important}
+}
+@media(min-width:601px){
+ #page-volunteer-login #volunteerWorkspace #volunteerArticleForm .aq-studio-actions>button{flex:0 1 auto!important;max-width:100%!important}
+}
