@@ -146,3 +146,19 @@ body #main :is(#page-glossary,#page-reader-account,#page-newsletter) .aq-feature
   body #main :is(#page-glossary,#page-reader-account,#page-newsletter) .aq-feature-hero :is(.aq-lead,.aq-alert-lead){max-width:100%;font-size:.92rem!important}
   body #main :is(#page-glossary,#page-reader-account,#page-newsletter) .aq-feature-hero .aq-volunteer-scene{opacity:.20;inset-inline-end:0;bottom:26px;width:45%}
 }
+
+/* Align the approved full-bleed feature hero with the actual card, even when the
+   inherited public card is a centered flex container. Keep the form comfortable. */
+body #main :is(#page-glossary,#page-reader-account:not(.aq-reader-signed-in))>.aq-feature-card>.aq-feature-hero{
+  align-self:stretch!important;
+  width:calc(100% + var(--aq-feature-pad) + var(--aq-feature-pad))!important;
+  max-width:none!important;box-sizing:border-box;
+}
+body #main #page-reader-account:not(.aq-reader-signed-in) #aqReaderAuth{
+  align-self:center;width:100%!important;max-width:560px!important;
+}
+body #main #page-reader-account:not(.aq-reader-signed-in) #aqReaderAuthForm{width:100%!important}
+body #main #page-reader-account:not(.aq-reader-signed-in) .aq-reader-guest-reviews{
+  align-self:center;width:100%;max-width:560px;box-sizing:border-box;
+}
+body #main #page-glossary label[for=aqGlossarySearch]{align-self:stretch;text-align:start!important}
