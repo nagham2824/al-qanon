@@ -3069,10 +3069,18 @@ html[lang="ar"] #page-volunteer .aq-volunteer-status [data-volunteer-lang="ar"],
       const wrap=document.createElement('div');wrap.className='password-field-wrap';
       input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
       const toggle=document.createElement('button');toggle.type='button';toggle.className='password-toggle';
-      toggle.textContent='👁';toggle.setAttribute('aria-label','إظهار كلمة المرور');toggle.title='إظهار / إخفاء كلمة المرور';
+      const reader=input.id==='aqReaderPassword';
+      const readerPasswordLabels={ar:['إظهار كلمة المرور','إخفاء كلمة المرور'],nl:['Wachtwoord tonen','Wachtwoord verbergen'],en:['Show password','Hide password'],tr:['Şifreyi göster','Şifreyi gizle']};
+      const paintReaderToggle=()=>{
+        const showing=input.type==='text',labels=readerPasswordLabels[currentLang]||readerPasswordLabels.ar;
+        toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'+(showing?'<path d="m3 3 18 18"/>':'')+'</svg>';
+        toggle.setAttribute('aria-label',labels[showing?1:0]);toggle.setAttribute('aria-pressed',String(showing));toggle.title=labels[showing?1:0];
+      };
+      if(reader){paintReaderToggle();document.getElementById('langSelect')?.addEventListener('change',()=>queueMicrotask(paintReaderToggle));}
+      else{toggle.textContent='👁';toggle.setAttribute('aria-label','إظهار كلمة المرور');toggle.title='إظهار / إخفاء كلمة المرور';}
       toggle.addEventListener('click',()=>{
         const showing=input.type==='password';input.type=showing?'text':'password';
-        toggle.textContent=showing?'🙈':'👁';toggle.setAttribute('aria-label',showing?'إخفاء كلمة المرور':'إظهار كلمة المرور');
+        if(reader)paintReaderToggle();else{toggle.textContent=showing?'🙈':'👁';toggle.setAttribute('aria-label',showing?'إخفاء كلمة المرور':'إظهار كلمة المرور');}
       });
       wrap.appendChild(toggle);
     });
@@ -4855,5 +4863,6 @@ body #page-home section.aq-audience .aq-section-head{width:min(720px,100%)!impor
 }
 </style>
 
+<link rel="stylesheet" href="/aq-editorial-feature-pages.css?v=20261230">
 </body>
 </html>

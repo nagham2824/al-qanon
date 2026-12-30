@@ -1,0 +1,99 @@
+/* Editorial public feature pages. Scoped to glossary, guest reader and alerts only. */
+body #main :is(#page-glossary,#page-reader-account:not(.aq-reader-signed-in))>.aq-feature-card,
+body #main #page-newsletter .aq-alert-card{
+  background:#fffdf8!important;border:1px solid #e0d6c3!important;border-radius:12px!important;
+  box-shadow:0 6px 24px #102a4310!important;padding:clamp(20px,4vw,36px)!important;
+  width:100%;max-width:760px;margin:20px auto 36px!important;box-sizing:border-box;
+}
+body #main #page-glossary>.aq-feature-card{max-width:1040px!important}
+body #main #page-newsletter .aq-alert-card{max-width:700px}
+body #main :is(#page-glossary,#page-reader-account:not(.aq-reader-signed-in))>.aq-feature-card>h1,
+body #main #page-newsletter .aq-alert-title{
+  position:relative;display:flex;align-items:center;justify-content:flex-start;gap:12px;
+  background:transparent!important;color:#102a43!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;padding:0 0 15px!important;
+  margin:0 0 18px!important;text-align:start!important;font-size:clamp(23px,3vw,34px)!important;
+  font-weight:700;line-height:1.45!important;overflow-wrap:anywhere;width:100%;border-bottom:1px solid #e7dece!important;
+}
+body #main :is(#page-glossary,#page-reader-account:not(.aq-reader-signed-in))>.aq-feature-card>h1::after,
+body #main #page-newsletter .aq-alert-title::after{
+  position:absolute;content:"";inset-inline-start:0;bottom:-1px;width:52px;height:2px;background:#b88b43;
+}
+body #main #page-newsletter .aq-alert-title h2{
+  color:#102a43!important;font-size:inherit!important;font-weight:inherit;margin:0!important;padding:0!important;
+}
+body #main #page-newsletter .aq-alert-title svg{color:#987038!important;width:26px;height:26px;flex:none;order:-1}
+body #main :is(#page-glossary,#page-reader-account:not(.aq-reader-signed-in),#page-newsletter) :is(.aq-lead,.aq-alert-lead){
+  text-align:start!important;color:#455665!important;max-width:65ch;margin:0 0 20px!important;
+  font-size:clamp(15px,1.4vw,17px)!important;line-height:1.8!important;
+}
+body #main #page-reader-account:not(.aq-reader-signed-in) #aqReaderAuth{max-width:100%!important}
+body #main #page-reader-account:not(.aq-reader-signed-in) #aqReaderAuthForm{
+  display:grid!important;grid-template-columns:1fr;gap:8px;max-width:100%!important;margin:0!important;
+}
+body #main #page-reader-account:not(.aq-reader-signed-in) #aqReaderAuthForm label,
+body #main #page-glossary label[for=aqGlossarySearch]{
+  text-align:start!important;font-size:15px!important;color:#102a43!important;font-weight:600;margin:0 0 2px!important;
+}
+body #main :is(#page-reader-account:not(.aq-reader-signed-in) #aqReaderAuthForm,#page-glossary) input{
+  box-sizing:border-box;width:100%;max-width:100%!important;min-height:48px!important;
+  border:1px solid #c9c4b8!important;background:#fff!important;border-radius:7px!important;
+  color:#102a43!important;box-shadow:none!important;margin:0!important;font-size:16px!important;
+}
+body #main #page-reader-account:not(.aq-reader-signed-in) #aqReaderEmail{margin-bottom:10px!important}
+body #main #aqReaderAuthForm .password-field-wrap{margin:0!important}
+body #main #aqReaderAuthForm .password-field-wrap input{padding-inline-end:54px!important}
+body #main #aqReaderAuthForm .password-toggle{
+  color:#795b2e!important;background:transparent!important;border:0!important;box-shadow:none!important;
+  width:44px!important;height:44px!important;min-height:44px!important;padding:9px!important;inset-inline-end:3px!important;
+}
+body #main #aqReaderAuthForm .password-toggle svg{width:24px;height:24px;display:block}
+body #main #aqReaderAuthForm .aq-feature-actions{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important;margin:12px 0 0!important;
+}
+body #main #aqReaderAuthForm .aq-feature-btn,
+body #main #page-newsletter .aq-alert-actions button{
+  min-height:46px!important;min-width:0!important;border-radius:7px!important;padding:10px 12px!important;
+  font-size:15px!important;line-height:1.5!important;box-shadow:none!important;text-align:center!important;
+  background:#102a43!important;color:#fffdf8!important;border:1px solid #102a43!important;
+}
+body #main #aqReaderAuthForm .aq-feature-btn.secondary,
+body #main #page-newsletter .aq-alert-actions .aq-alert-test{
+  background:transparent!important;color:#102a43!important;border:1px solid #c4a26a!important;
+}
+body #main #aqReaderAuthForm .aq-feature-status:empty,
+body #main #page-newsletter :is(.aq-alert-state,[role=status]):empty{display:none!important}
+body #main #page-reader-account .aq-reader-guest-reviews{margin-top:24px;padding-top:12px;border-top:1px solid #e7dece}
+body #main #page-glossary .aq-feature-list{gap:12px!important;margin-block:16px 0!important}
+body #main #page-glossary .aq-feature-item{
+  padding:clamp(14px,2vw,20px)!important;border-radius:8px!important;border:1px solid #e2dacb!important;
+  background:#fff!important;box-shadow:none!important;min-width:0;
+}
+body #main #page-glossary .aq-feature-item h3{margin:0 0 8px!important;font-size:19px!important;color:#102a43!important}
+body #main #page-glossary .aq-feature-item p{margin:0 0 8px!important;font-size:15px!important;line-height:1.65!important;overflow-wrap:anywhere}
+body #main #page-glossary .aq-feature-item .aq-feature-meta{font-size:13px!important;line-height:1.55!important;color:#586572!important;margin:4px 0!important}
+body #main #page-glossary .aq-feature-item .aq-glossary-translations{padding-top:10px;border-top:1px solid #eee6d8}
+body #main #page-glossary .aq-feature-item .aq-glossary-review{color:#795421!important;font-weight:600}
+body #main #page-newsletter .aq-alert-card{display:block!important}
+body #main #page-newsletter .aq-alert-actions{display:flex!important;flex-wrap:wrap;gap:10px;width:100%!important;margin-top:12px}
+body #main #page-newsletter .aq-alert-actions .aq-alert-state{
+  order:-1;flex-basis:100%;font-size:14px;color:#28573a;background:#edf3eb;border-inline-start:2px solid #487456;
+  border-radius:4px;padding:8px 12px;line-height:1.6;
+}
+body #main #page-newsletter .aq-alert-actions button{flex:1 1 190px}
+body #main #page-newsletter .aq-alert-actions button[hidden]{display:none!important}
+body #main #page-newsletter .aq-alert-actions [role=status]{
+  flex-basis:100%;font-size:14px!important;line-height:1.55!important;color:#795421!important;padding:8px 10px;
+  border-inline-start:2px solid #c4a26a;background:#f7f1e5;border-radius:4px;
+}
+body #main #page-newsletter .aq-alert-explainer{margin-top:22px;border-top:1px solid #e7dece;padding-top:12px}
+body #main #page-newsletter .aq-alert-explainer summary{cursor:pointer;color:#795421;font-size:14px;font-weight:600;padding:8px 0;min-height:44px;box-sizing:border-box}
+body #main #page-newsletter .aq-alert-explainer small{font-size:13px!important;line-height:1.7!important;margin:4px 0 0!important}
+body #main :is(#aqReaderAuthForm,#page-glossary,#page-newsletter) :is(button,input,summary,a):focus-visible{
+  outline:2px solid #987038!important;outline-offset:3px!important;
+}
+@media(max-width:767px){
+  body #main :is(#page-glossary,#page-reader-account:not(.aq-reader-signed-in))>.aq-feature-card,
+  body #main #page-newsletter .aq-alert-card{width:calc(100% - 24px)!important;margin:16px auto 30px!important;padding:20px 17px!important}
+  body #main #page-glossary .aq-feature-list{grid-template-columns:minmax(0,1fr)!important}
+}

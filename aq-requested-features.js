@@ -196,7 +196,7 @@ function drawGlossary(){
  if(glossaryLoadState!=='ready'){glossaryList.append(glossaryNode('p',gc(glossaryLoadState==='loading'?17:14)));return}
  publicGlossary.filter(x=>x.status==='published'&&glossaryMatch(x,q)).forEach(x=>{
   const card=glossaryNode('article',null,'aq-feature-item');
-  card.append(glossaryNode('h3',x['term_'+lang]),glossaryNode('p',x['definition_'+lang]),glossaryNode('p',glossaryLanguages.filter(l=>l!==lang).map(l=>x['term_'+l]).join(' · '),'aq-feature-meta'),glossaryNode('p',gc(19),'aq-feature-meta'));
+  card.append(glossaryNode('h3',x['term_'+lang]),glossaryNode('p',x['definition_'+lang]),glossaryNode('p',glossaryLanguages.filter(l=>l!==lang).map(l=>x['term_'+l]).join(' · '),'aq-feature-meta aq-glossary-translations'),glossaryNode('p',gc(19),'aq-feature-meta aq-glossary-review'));
   const url=safeGlossaryUrl(x.source_url);if(url){const link=glossaryNode('a',gc(20),'aq-feature-meta');link.href=url;link.target='_blank';link.rel='noopener noreferrer';card.append(link)}else if(x.legacy_seed)card.append(glossaryNode('p',gc(21),'aq-feature-meta'));
   glossaryList.append(card);
  });
