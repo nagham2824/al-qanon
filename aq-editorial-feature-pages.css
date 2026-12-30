@@ -97,3 +97,52 @@ body #main :is(#aqReaderAuthForm,#page-glossary,#page-newsletter) :is(button,inp
   body #main #page-newsletter .aq-alert-card{width:calc(100% - 24px)!important;margin:16px auto 30px!important;padding:20px 17px!important}
   body #main #page-glossary .aq-feature-list{grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* Revised public feature header: approved private-law hero language, not a boxed title.
+   Reuses its exact gradient, Cairo type, eyebrow, scene class and original SVG wave. */
+body #main :is(#page-glossary,#page-reader-account:not(.aq-reader-signed-in))>.aq-feature-card,
+body #main #page-newsletter .aq-alert-card{
+  --aq-feature-pad:clamp(20px,4vw,36px);
+  background:#faf8f2!important;overflow:hidden;padding:0 var(--aq-feature-pad) var(--aq-feature-pad)!important;
+}
+body #main #page-reader-account.aq-reader-signed-in .aq-feature-hero{display:none!important}
+body #main :is(#page-glossary,#page-reader-account,#page-newsletter) .aq-feature-hero{
+  position:relative;display:block;overflow:hidden;isolation:isolate;
+  background:radial-gradient(ellipse at 14% 75%,#37698e,#0c2f50 44%,#081d2f 78%)!important;
+  margin:0 calc(-1 * var(--aq-feature-pad)) 20px;width:auto;min-height:0;
+}
+body #main :is(#page-glossary,#page-reader-account,#page-newsletter) .aq-feature-hero .aq-students-hero-copy{
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;z-index:1;
+  max-width:1220px;margin:auto;padding:clamp(19px,3vw,31px) var(--aq-feature-pad) clamp(55px,6vw,70px);
+}
+body #main :is(#page-glossary,#page-reader-account,#page-newsletter) .aq-feature-hero .aq-students-eyebrow{
+  color:#dfb35d;font-size:.72rem;letter-spacing:2px;direction:ltr;line-height:1.55;
+}
+body #main :is(#page-glossary,#page-reader-account,#page-newsletter) .aq-feature-hero :is(h1,h2){
+  font-family:Cairo,sans-serif!important;font-size:clamp(1.7rem,3.8vw,2.6rem)!important;font-weight:800;
+  line-height:1.25!important;margin:.55rem 0 .65rem!important;display:block;overflow-wrap:anywhere;max-width:100%;
+  background:linear-gradient(105deg,#c9923e 5%,#f7d88c 38%,#fff 72%,#d6a44e 100%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent;
+}
+body #main #page-newsletter .aq-feature-hero .aq-alert-title{
+  border:none!important;margin:0!important;padding:0!important;display:block!important;width:auto!important;
+}
+body #main #page-newsletter .aq-feature-hero .aq-alert-title::after{display:none!important}
+body #main :is(#page-glossary,#page-reader-account,#page-newsletter) .aq-feature-hero :is(.aq-lead,.aq-alert-lead){
+  font-family:inherit!important;font-size:clamp(.95rem,1.4vw,1.05rem)!important;
+  color:#f4f0e9!important;text-align:start!important;line-height:1.7!important;max-width:70%;margin:0!important;
+}
+body #main :is(#page-glossary,#page-reader-account,#page-newsletter) .aq-feature-hero .aq-volunteer-scene{
+  position:absolute;inset-inline-end:2%;bottom:22px;width:min(34%,300px);height:auto;opacity:.72;pointer-events:none;
+}
+body #main :is(#page-glossary,#page-reader-account,#page-newsletter) .aq-feature-hero .aq-volunteer-wave{
+  position:absolute;inset-inline:0;bottom:-1px;width:100%;height:clamp(34px,5vw,47px);pointer-events:none;
+}
+@media(max-width:767px){
+  body #main :is(#page-glossary,#page-reader-account:not(.aq-reader-signed-in))>.aq-feature-card,
+  body #main #page-newsletter .aq-alert-card{--aq-feature-pad:17px;padding:0 var(--aq-feature-pad) 20px!important}
+  body #main :is(#page-glossary,#page-reader-account,#page-newsletter) .aq-feature-hero .aq-students-hero-copy{padding:18px var(--aq-feature-pad) 47px}
+  body #main :is(#page-glossary,#page-reader-account,#page-newsletter) .aq-feature-hero :is(h1,h2){font-size:clamp(1.45rem,6.4vw,2rem)!important;max-width:100%}
+  body #main :is(#page-glossary,#page-reader-account,#page-newsletter) .aq-feature-hero :is(.aq-lead,.aq-alert-lead){max-width:100%;font-size:.92rem!important}
+  body #main :is(#page-glossary,#page-reader-account,#page-newsletter) .aq-feature-hero .aq-volunteer-scene{opacity:.20;inset-inline-end:0;bottom:26px;width:45%}
+}
