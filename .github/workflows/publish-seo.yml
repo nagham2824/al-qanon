@@ -1,9 +1,10 @@
 name: Publish AL-QANON Pages with SEO
 on:
-  push:
-    branches: [main]
-  schedule:
-    - cron: '17 */6 * * *'
+  # Automatic publishing paused; uncomment these triggers to restore it.
+  # push:
+  #   branches: [main]
+  # schedule:
+  #   - cron: '17 */6 * * *'
   workflow_dispatch:
 permissions:
   contents: read
