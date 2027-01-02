@@ -14,7 +14,7 @@ test('SEO generator emits only published articles and escaped crawlable HTML', a
     if (u.searchParams.get('status') !== 'eq.published') throw Error('Missing published filter');
     return {ok:true,json:async()=>[{
       id:'16',
-      title:'اختبار <script>alert(1)</script>',content:'نص **قانوني** تجريبي',language:'ar',author_name:'مؤلف',author_credentials:'دراسة قانون <img src=x onerror=alert(1)>',status:'published',created_at:'2026-12-01T10:00:00Z',updated_at:'2026-12-02T10:00:00Z',series_title:'حقوق العامل في هولندا',series_position:2
+      title:'اختبار <script>alert(1)</script>',content:'نص **قانوني** تجريبي',language:'ar',author_name:'مؤلف',author_credentials:'دراسة قانون <img src=x onerror=alert(1)>',status:'published',created_at:'2026-12-01T10:00:00Z',updated_at:'2026-12-02T10:00:00Z',series_title:'حقوق العامل في هولندا',series_position:2,subtitle:'ملخص منشور للمقال',source_url:'https://example.org/law?a=1&b=2',source_urls:['https://example.org/law?a=1&b=2','https://example.org/official','javascript:alert(1)','/private','https://user:pass@example.org/']
     },{id:15,title:'First',content:'Synthetic',language:'ar',status:'published',series_title:'حقوق العامل في هولندا',series_position:1},{id:17,title:'Third',content:'Synthetic',language:'ar',status:'published',series_title:'حقوق العامل في هولندا',series_position:3},{id:18,title:'Other series',content:'Synthetic',language:'ar',status:'published',series_title:'Other',series_position:1}]};
   };`);
   const script = new URL('./generate-seo-preview.mjs', import.meta.url).pathname;
@@ -43,6 +43,13 @@ test('SEO generator emits only published articles and escaped crawlable HTML', a
     assert.equal(schema['@graph'][0].headline,'اختبار alert(1)');
     assert.equal(schema['@graph'][0].dateCreated,'2026-12-01T10:00:00.000Z');
     assert.equal(schema['@graph'][1]['@type'],'BreadcrumbList');
+    assert.equal(schema['@graph'][0].description,'ملخص منشور للمقال');
+    assert.deepEqual(schema['@graph'][0].citation,['https://example.org/law?a=1&b=2','https://example.org/official']);
+    assert.ok(schema['@graph'][0].publisher.sameAs.includes('https://www.linkedin.com/company/al-qanun-aq/'));
+    assert.match(html,/<h2>المصادر<\/h2>/);
+    assert.match(html,/href="https:\/\/example\.org\/law\?a=1&amp;b=2"/);
+    assert.match(html,/href="https:\/\/example\.org\/official"/);
+    assert.doesNotMatch(html,/href="javascript:|href="\/private"|https:\/\/user:pass@/);
     assert.equal(schema['@graph'][0].dateModified,'2026-12-02T10:00:00.000Z');
     assert.match(html,/آخر تحديث: <time datetime="2026-12-02T10:00:00.000Z">/);
     assert.match(sitemap,/<lastmod>2026-12-02T10:00:00.000Z<\/lastmod>/);
