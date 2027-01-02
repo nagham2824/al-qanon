@@ -91,7 +91,9 @@ for (const a of rows) {
   const author = String(a.author_name || '').trim();
   const credentials = String(a.author_credentials || '').trim();
   const labels = {ar:['الصفحة الرئيسية','تاريخ إنشاء المقال','آخر تحديث'],nl:['Home','Aangemaakt','Laatst bijgewerkt'],en:['Home','Created','Last updated'],tr:['Ana sayfa','Oluşturulma tarihi','Son güncelleme']}[lang];
-  const description = (plain(a.subtitle) || body).slice(0,155);
+  // Ignore short labels and accidental editorial placeholders in the published subtitle.
+  const subtitle=plain(a.subtitle);
+  const description = (subtitle.length>=30 && !/^العنوان الرئيسي\s*:/u.test(subtitle) ? subtitle : body).slice(0,155);
   const sources = publicSources(a);
   const sourceSection = sources.length ? '<section class="article-sources"><h2>'+escape(sourceHeadings[lang])+'</h2><ul>'+sources.map(u=>'<li><a href="'+escape(u)+'" rel="noopener noreferrer" target="_blank">'+escape(u)+'</a></li>').join('')+'</ul></section>' : '';
   const date = (value,withTime=false) => value ? new Intl.DateTimeFormat(lang,{dateStyle:'long',...(withTime?{timeStyle:'short'}:{}),timeZone:'Europe/Amsterdam'}).format(new Date(value)) : '';
